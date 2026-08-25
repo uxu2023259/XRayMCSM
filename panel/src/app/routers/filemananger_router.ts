@@ -1,0 +1,831 @@
+import Router from "@koa/router";
+import type Koa from "koa";
+import { ROLE } from "../entity/user";
+import { $t } from "../i18n";
+import { speedLimit } from "../middleware/limit";
+import permission from "../middleware/permission";
+import validator from "../middleware/validator";
+import {
+  getErrorMessage,
+  logInstanceFileOperation,
+  stringifyPath,
+  stringifyPathList,
+  stringifyPathPairs
+} from "../service/file_operation_logger";
+import { getUserPermission, getUserUuid } from "../service/passport_service";
+import { timeUuid } from "../service/password";
+import { isHaveInstanceByUuid, isTopPermissionByUuid } from "../service/permission_service";
+import RemoteRequest from "../service/remote_command";
+import RemoteServiceSubsystem from "../service/remote_service";
+import { systemConfig } from "../setting";
+
+const router = new Router({ prefix: "/files" });
+
+function getFileIds(ctx: Koa.ParameterizedContext) {
+  return {
+    daemonId: String(ctx.query.daemonId),
+    instanceUuid: String(ctx.query.uuid)
+  };
+}
+
+function getFileContext(ctx: Koa.ParameterizedContext) {
+  const { daemonId, instanceUuid } = getFileIds(ctx);
+  const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
+  return {
+    daemonId,
+    instanceUuid,
+    remoteService,
+    request: new RemoteRequest(remoteService)
+  };
+}
+
+router.use(async (ctx, next) => {
+  const { daemonId, instanceUuid } = getFileIds(ctx);
+  const userUuid = getUserUuid(ctx);
+  if (systemConfig?.canFileManager === false && getUserPermission(ctx) < 10) {
+    ctx.status = 403;
+    ctx.body = new Error($t("TXT_CODE_router.file.off"));
+    return;
+  }
+  if (isHaveInstanceByUuid(userUuid, daemonId, instanceUuid)) {
+    await next();
+  } else {
+    ctx.status = 403;
+    ctx.body = $t("TXT_CODE_permission.forbiddenInstance");
+  }
+});
+
+router.get(
+  "/status",
+  speedLimit(0.1),
+  permission({ level: ROLE.USER, speedLimit: false }),
+  validator({
+    query: { daemonId: String, uuid: String }
+  }),
+  async (ctx) => {
+    try {
+      const { instanceUuid, request } = getFileContext(ctx);
+      const result = await request.request("file/status", {
+        instanceUuid
+      });
+      if (!Array.isArray(result.disks)) result.disks = [];
+      if (!isTopPermissionByUuid(getUserUuid(ctx))) result.disks = [];
+      ctx.body = result;
+    } catch (err) {
+      ctx.body = err;
+    }
+  }
+);
+
+router.get(
+  "/list",
+  speedLimit(0.1),
+  permission({ level: ROLE.USER, speedLimit: false }),
+  validator({
+    query: { daemonId: String, uuid: String, target: String, page: Number, page_size: Number }
+  }),
+  async (ctx) => {
+    try {
+      const target = String(ctx.query.target);
+      const { instanceUuid, request } = getFileContext(ctx);
+      const page = Math.max(0, Number(ctx.query.page) || 0);
+      const pageSize = Math.min(100, Math.max(1, Number(ctx.query.page_size) || 10));
+      const fileName = String(ctx.query.file_name);
+      const result = await request.request("file/list", {
+        instanceUuid,
+        target,
+        pageSize,
+        page,
+        fileName
+      });
+      ctx.body = result;
+    } catch (err) {
+      ctx.body = err;
+    }
+  }
+);
+
+router.put(
+  "/chmod",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({
+    query: { daemonId: String, uuid: String },
+    body: { target: String, chmod: Number, deep: Boolean }
+  }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const target = String(ctx.request.body.target);
+      const chmod = Number(ctx.request.body.chmod);
+      const deep = Boolean(ctx.request.body.deep);
+      const result = await request.request("file/chmod", {
+        target,
+        instanceUuid,
+        chmod,
+        deep
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_chmod",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileChmod"),
+        detail: $t("TXT_CODE_operation_logger.fileChmodDetail", {
+          target,
+          chmod,
+          deep: deep
+            ? $t("TXT_CODE_operation_logger.yes")
+            : $t("TXT_CODE_operation_logger.no")
+        }),
+        file: target,
+        chmod,
+        deep,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const target = stringifyPath(ctx.request.body?.target);
+      const chmod = Number(ctx.request.body?.chmod);
+      const deep = Boolean(ctx.request.body?.deep);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_chmod",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileChmod"),
+        detail: $t("TXT_CODE_operation_logger.fileChmodDetail", {
+          target,
+          chmod,
+          deep: deep
+            ? $t("TXT_CODE_operation_logger.yes")
+            : $t("TXT_CODE_operation_logger.no")
+        }),
+        file: target,
+        chmod,
+        deep,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.put(
+  "/chmod_batch",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({
+    query: { daemonId: String, uuid: String },
+    body: { targets: Array, chmod: Number, deep: Boolean }
+  }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const targets = (ctx.request.body.targets as string[]).map((target) => String(target));
+      const chmod = Number(ctx.request.body.chmod);
+      const deep = Boolean(ctx.request.body.deep);
+      const timeout = Math.min(5 * 60 * 1000, Math.max(15 * 1000, targets.length * 2 * 1000));
+      const result = await request.request(
+        "file/chmod_batch",
+        {
+          targets,
+          instanceUuid,
+          chmod,
+          deep
+        },
+        timeout
+      );
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_chmod_batch",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileChmodBatch"),
+        detail: $t("TXT_CODE_operation_logger.fileChmodBatchDetail", {
+          targets: stringifyPathList(targets),
+          chmod,
+          deep: deep
+            ? $t("TXT_CODE_operation_logger.yes")
+            : $t("TXT_CODE_operation_logger.no")
+        }),
+        file: targets,
+        chmod,
+        deep,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const targets = Array.isArray(ctx.request.body?.targets)
+        ? (ctx.request.body.targets as unknown[]).map((target) => String(target))
+        : [];
+      const chmod = Number(ctx.request.body?.chmod);
+      const deep = Boolean(ctx.request.body?.deep);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_chmod_batch",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileChmodBatch"),
+        detail: $t("TXT_CODE_operation_logger.fileChmodBatchDetail", {
+          targets: stringifyPathList(targets),
+          chmod,
+          deep: deep
+            ? $t("TXT_CODE_operation_logger.yes")
+            : $t("TXT_CODE_operation_logger.no")
+        }),
+        file: targets,
+        chmod,
+        deep,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/touch",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({ query: { daemonId: String, uuid: String }, body: { target: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const target = String(ctx.request.body.target);
+      const result = await request.request("file/touch", {
+        target,
+        instanceUuid
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_touch",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileTouch"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        file: target,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const target = stringifyPath(ctx.request.body?.target);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_touch",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileTouch"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        file: target,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/mkdir",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({ query: { daemonId: String, uuid: String }, body: { target: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const target = String(ctx.request.body.target);
+      const result = await request.request("file/mkdir", {
+        target,
+        instanceUuid
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_mkdir",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileMkdir"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        file: target,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const target = stringifyPath(ctx.request.body?.target);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_mkdir",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileMkdir"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        file: target,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.put(
+  "/",
+  speedLimit(1),
+  permission({ level: ROLE.USER }),
+  validator({ query: { daemonId: String, uuid: String }, body: { target: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const target = String(ctx.request.body.target);
+      const text = ctx.request.body.text;
+      const result = await request.request(
+        "file/edit",
+        {
+          instanceUuid,
+          target,
+          text
+        },
+        100000
+      );
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_update",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileUpdate"),
+        detail: $t("TXT_CODE_operation_logger.fileUpdateDetail", {
+          target,
+          size: typeof text === "string" ? text.length : 0
+        }),
+        file: target,
+        size: typeof text === "string" ? text.length : undefined,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const target = stringifyPath(ctx.request.body?.target);
+      const text = ctx.request.body?.text;
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_update",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileUpdate"),
+        detail: $t("TXT_CODE_operation_logger.fileUpdateDetail", {
+          target,
+          size: typeof text === "string" ? text.length : 0
+        }),
+        file: target,
+        size: typeof text === "string" ? text.length : undefined,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/copy",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({ query: { daemonId: String, uuid: String }, body: { targets: Array } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const targets = ctx.request.body.targets as [];
+      const result = await request.request("file/copy", {
+        instanceUuid,
+        targets
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_copy",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileCopy"),
+        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
+          targets: stringifyPathPairs(targets)
+        }),
+        file: stringifyPathPairs(targets),
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const targets = ctx.request.body?.targets;
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_copy",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileCopy"),
+        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
+          targets: stringifyPathPairs(targets)
+        }),
+        file: stringifyPathPairs(targets),
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/download_from_url",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({
+    query: { uuid: String, daemonId: String },
+    body: { url: String, file_name: String }
+  }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const url = String(ctx.request.body.url);
+      const fileName = String(ctx.request.body.file_name);
+
+      const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
+      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+
+      const downloadId = timeUuid();
+      ctx.body = downloadId;
+
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download_from_url",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrl"),
+        detail: $t("TXT_CODE_operation_logger.fileDownloadFromUrlDetail", {
+          url,
+          fileName
+        }),
+        file: fileName,
+        url,
+        fileName,
+        taskId: downloadId,
+        success: true
+      });
+
+      await new RemoteRequest(remoteService).request("file/download_from_url", {
+        url,
+        fileName,
+        instanceUuid
+      });
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const url = stringifyPath(ctx.request.body?.url);
+      const fileName = stringifyPath(ctx.request.body?.file_name);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download_from_url",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrl"),
+        detail: $t("TXT_CODE_operation_logger.fileDownloadFromUrlDetail", {
+          url,
+          fileName
+        }),
+        file: fileName,
+        url,
+        fileName,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/download_from_url_stop",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({
+    query: { uuid: String, daemonId: String },
+    body: { taskId: String }
+  }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const taskId = String(ctx.request.body.taskId);
+
+      const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
+      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+
+      const result = await new RemoteRequest(remoteService).request("file/download_from_url_stop", {
+        taskId,
+        instanceUuid
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download_from_url_stop",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrlStop"),
+        detail: $t("TXT_CODE_operation_logger.fileDownloadStopDetail", { taskId }),
+        taskId,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const taskId = stringifyPath(ctx.request.body?.taskId);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download_from_url_stop",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrlStop"),
+        detail: $t("TXT_CODE_operation_logger.fileDownloadStopDetail", { taskId }),
+        taskId,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.put(
+  "/move",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({ query: { daemonId: String, uuid: String }, body: { targets: Array } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const targets = ctx.request.body.targets as [];
+      const result = await request.request("file/move", {
+        instanceUuid,
+        targets
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_move",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileMove"),
+        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
+          targets: stringifyPathPairs(targets)
+        }),
+        file: stringifyPathPairs(targets),
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const targets = ctx.request.body?.targets;
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_move",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileMove"),
+        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
+          targets: stringifyPathPairs(targets)
+        }),
+        file: stringifyPathPairs(targets),
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.delete(
+  "/",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({ query: { daemonId: String, uuid: String }, body: { targets: Object } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const targets = ctx.request.body.targets;
+      const result = await request.request("file/delete", {
+        instanceUuid,
+        targets
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_delete",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDelete"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetsDetail", {
+          targets: stringifyPathList(targets)
+        }),
+        file: Array.isArray(targets) ? targets.map((target) => String(target)) : stringifyPath(targets),
+        success: true,
+        level: "warning"
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const targets = ctx.request.body?.targets;
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_delete",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDelete"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetsDetail", {
+          targets: stringifyPathList(targets)
+        }),
+        file: Array.isArray(targets) ? targets.map((target) => String(target)) : stringifyPath(targets),
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/compress",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({
+    query: { daemonId: String, uuid: String },
+    body: { source: String, targets: Object, type: Number, code: String }
+  }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const source = String(ctx.request.body.source);
+      const targets = ctx.request.body.targets;
+      const type = Number(ctx.request.body.type);
+      const code = String(ctx.request.body.code);
+      const res = await request.request(
+        "file/compress",
+        {
+          instanceUuid,
+          targets,
+          source,
+          type,
+          code
+        },
+        0
+      );
+      const isCompress = type === 1;
+      const action = isCompress
+        ? $t("TXT_CODE_operation_logger.actionFileCompress")
+        : $t("TXT_CODE_operation_logger.actionFileUnzip");
+      logInstanceFileOperation(ctx, {
+        type: isCompress ? "instance_file_compress" : "instance_file_unzip",
+        daemonId,
+        instanceUuid,
+        action,
+        detail: $t("TXT_CODE_operation_logger.fileCompressDetail", {
+          source,
+          targets: stringifyPathList(targets),
+          code
+        }),
+        file: stringifyPathList(targets),
+        source,
+        success: true
+      });
+      ctx.body = res;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const source = stringifyPath(ctx.request.body?.source);
+      const targets = ctx.request.body?.targets;
+      const type = Number(ctx.request.body?.type);
+      const code = String(ctx.request.body?.code || "");
+      const isCompress = type === 1;
+      const action = isCompress
+        ? $t("TXT_CODE_operation_logger.actionFileCompress")
+        : $t("TXT_CODE_operation_logger.actionFileUnzip");
+      logInstanceFileOperation(ctx, {
+        type: isCompress ? "instance_file_compress" : "instance_file_unzip",
+        daemonId,
+        instanceUuid,
+        action,
+        detail: $t("TXT_CODE_operation_logger.fileCompressDetail", {
+          source,
+          targets: stringifyPathList(targets),
+          code
+        }),
+        file: stringifyPathList(targets),
+        source,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.all(
+  "/download",
+  permission({ level: ROLE.USER }),
+  speedLimit(3),
+  validator({ query: { uuid: String, daemonId: String, file_name: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const fileName = String(ctx.query.file_name);
+      const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
+      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      const addr = remoteService.config.fullAddr;
+      const remoteMappings = remoteService.config.getConvertedRemoteMappings();
+      const password = timeUuid();
+      await new RemoteRequest(remoteService).request("passport/register", {
+        name: "download",
+        password: password,
+        parameter: {
+          fileName,
+          instanceUuid
+        }
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownload"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: fileName }),
+        file: fileName,
+        success: true
+      });
+      ctx.body = {
+        password,
+        addr,
+        remoteMappings
+      };
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const fileName = stringifyPath(ctx.query.file_name);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_download",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileDownload"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: fileName }),
+        file: fileName,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.all(
+  "/upload",
+  permission({ level: ROLE.USER }),
+  validator({ query: { uuid: String, daemonId: String, upload_dir: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const uploadDir = String(ctx.query.upload_dir);
+      const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
+      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      const addr = remoteService.config.fullAddr;
+      const remoteMappings = remoteService.config.getConvertedRemoteMappings();
+      const password = timeUuid();
+      await new RemoteRequest(remoteService).request("passport/register", {
+        name: "upload",
+        password: password,
+        parameter: {
+          uploadDir,
+          instanceUuid
+        }
+      });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_upload",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileUpload"),
+        detail: $t("TXT_CODE_operation_logger.fileUploadDetail", { uploadDir }),
+        file: uploadDir,
+        uploadDir,
+        success: true
+      });
+      ctx.body = {
+        password,
+        addr,
+        remoteMappings
+      };
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const uploadDir = stringifyPath(ctx.query.upload_dir);
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_upload",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileUpload"),
+        detail: $t("TXT_CODE_operation_logger.fileUploadDetail", { uploadDir }),
+        file: uploadDir,
+        uploadDir,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+export default router;

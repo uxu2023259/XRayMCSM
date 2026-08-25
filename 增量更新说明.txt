@@ -1,0 +1,63 @@
+XRayMC 增量更新说明
+
+现在可以双击源码目录中的“启动MCSM增量更新器.bat”，通过图形界面选择 MCSM 目录和增量 ZIP 文件完成更新。新生成的增量包也会在 `_update-tools` 中附带同一启动器。更新器会自动校验更新包、保留 data/logs/node_modules，并在覆盖程序文件前创建备份。
+
+以后如果只改了面板后端或前端页面，不需要重新上传整个面板目录。
+
+一、本地生成增量包
+
+在源码目录执行：
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-incremental-update.ps1
+
+生成结果：
+
+update-packages\XRayMC-latest-web-update.zip
+
+通常只上传这个 zip 即可。
+
+二、服务器应用增量包
+
+1. 先停止正在运行的面板进程。
+2. 上传 XRayMC-latest-web-update.zip 到服务器任意临时目录。
+3. 解压 zip。
+4. 进入解压后的 _update-tools 目录。
+5. 执行：
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\apply-incremental-update.ps1 -PackagePath "XRayMC-latest-web-update.zip 的完整路径" -TargetProductionCode "实际 production-code 目录"
+
+6. 重启面板进程。
+7. 浏览器强制刷新缓存。
+
+三、安全范围
+
+默认增量包只包含：
+
+web\app.js
+web\app.js.map
+web\public
+
+不会包含或覆盖：
+
+web\data
+web\logs
+web\node_modules
+web\node_app.exe
+daemon\data
+daemon\logs
+daemon\node_modules
+daemon\node_app.exe
+
+应用更新时会自动备份被替换的程序文件到 backup-before-update-* 目录。
+
+四、如果修改了节点 daemon
+
+生成包含 daemon 程序文件的增量包：
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-incremental-update.ps1 -IncludeDaemon
+
+如果还改了 daemon\lib：
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-incremental-update.ps1 -IncludeDaemon -IncludeDaemonLib
+
+包含 daemon 的更新需要同时停止并重启节点进程。

@@ -1,0 +1,459 @@
+import fs from "fs-extra";
+import { GlobalVariable } from "mcsmanager-common";
+import path from "path";
+import { v4 } from "uuid";
+import storage from "../common/system_storage";
+import { SAVE_DIR_PATH } from "../const";
+import { $t as t } from "../i18n";
+
+const LAYOUT_CONFIG_NAME = "layout.json";
+
+function getRandomId() {
+  return v4();
+}
+
+const REMOVED_LAYOUT_PAGES = new Set([
+  "/market",
+  "/market/editor",
+  "/instances/terminal/mods",
+  "/instances/terminal/serverConfig",
+  "/instances/terminal/serverConfig/fileEdit",
+  "/quickstart",
+  "/quickstart/minecraft",
+  "/customer",
+  "/shop"
+]);
+
+const REMOVED_LAYOUT_CARD_TYPES = new Set([
+  "InstanceModManager",
+  "InstanceServerConfigOverview",
+  "InstanceServerConfigFile",
+  "QuickStartFlow",
+  "McPreset",
+  "MusicCard",
+  "ShelvesCard",
+  "Market",
+  "MarketEditor"
+]);
+
+function sanitizeFrontendLayoutConfig(config: IPageLayoutConfig[]): IPageLayoutConfig[] {
+  return config
+    .filter((page) => !REMOVED_LAYOUT_PAGES.has(page.page))
+    .map((page) => ({
+      ...page,
+      items: (page.items || []).filter((item) => !REMOVED_LAYOUT_CARD_TYPES.has(item.type))
+    }));
+}
+
+export function getFrontendLayoutConfig(): string {
+  let layoutConfig: string = "";
+  if (storage.fileExists(LAYOUT_CONFIG_NAME)) {
+    layoutConfig = storage.readFile(LAYOUT_CONFIG_NAME);
+  }
+  if (layoutConfig) {
+    const currentLayoutConfig = sanitizeFrontendLayoutConfig(
+      JSON.parse(layoutConfig) as IPageLayoutConfig[]
+    );
+    if (GlobalVariable.get("versionChange")) {
+      const latestLayoutConfig = getDefaultFrontendLayoutConfig();
+      for (const page of latestLayoutConfig) {
+        if (!currentLayoutConfig.find((item) => item.page === page.page)) {
+          currentLayoutConfig.push(page);
+        }
+      }
+      GlobalVariable.set("versionChange", null);
+    }
+    setFrontendLayoutConfig(currentLayoutConfig);
+    return JSON.stringify(currentLayoutConfig);
+  } else {
+    return JSON.stringify(getDefaultFrontendLayoutConfig());
+  }
+}
+
+export function setFrontendLayoutConfig(config: IPageLayoutConfig[]) {
+  storage.writeFile(LAYOUT_CONFIG_NAME, JSON.stringify(sanitizeFrontendLayoutConfig(config), null, 2));
+}
+
+export function resetFrontendLayoutConfig() {
+  storage.deleteFile(LAYOUT_CONFIG_NAME);
+  const filesDir = path.join(process.cwd(), SAVE_DIR_PATH);
+  if (fs.existsSync(filesDir)) {
+    for (const fileName of fs.readdirSync(filesDir)) {
+      fs.remove(path.join(filesDir, fileName), () => {});
+    }
+  }
+}
+
+export enum LayoutCardHeight {
+  MINI = "100px",
+  SMALL = "200px",
+  MEDIUM = "400px",
+  BIG = "600px",
+  LARGE = "800px",
+  AUTO = "unset"
+}
+
+function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
+  return [
+    {
+      page: "__settings__",
+      items: [],
+      theme: {
+        pageTitle: "XRayMC服务器管理面板",
+        logoImage: "",
+        backgroundImage: "",
+        sidebarPosition: "right"
+      }
+    },
+    {
+      page: "/overview",
+      items: [
+        {
+          id: getRandomId(),
+          type: "StatusBlock",
+          title: t("TXT_CODE_e627e546"),
+          meta: {
+            type: "node"
+          },
+          width: 3,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          type: "StatusBlock",
+          title: t("TXT_CODE_88e9361a"),
+          meta: {
+            type: "instance"
+          },
+          width: 3,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          type: "StatusBlock",
+          title: t("TXT_CODE_db64faf6"),
+          meta: {
+            type: "users"
+          },
+          width: 3,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          type: "StatusBlock",
+          title: t("TXT_CODE_66056676"),
+          meta: {
+            type: "system"
+          },
+          width: 3,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "DataOverview",
+          title: t("TXT_CODE_721157a3"),
+          width: 12,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.MEDIUM
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "NodeOverview",
+          title: t("TXT_CODE_bfb50126"),
+          width: 8,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.MEDIUM
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "RequestChart",
+          title: t("TXT_CODE_a4037a98"),
+          width: 6,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "InstanceChart",
+          title: t("TXT_CODE_d6d9c42c"),
+          width: 6,
+          description: t("TXT_CODE_55ade942"),
+          height: LayoutCardHeight.SMALL
+        }
+      ]
+    },
+    {
+      page: "/instances",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "InstanceList",
+          title: t("TXT_CODE_e21473bc"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/instances/terminal",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {
+            viewType: "inner"
+          },
+          type: "Terminal",
+          title: t("TXT_CODE_4ccdd3a0"),
+          width: 12,
+          height: LayoutCardHeight.BIG,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "InstanceBaseInfo",
+          title: t("TXT_CODE_eadb4f60"),
+          width: 4,
+          height: LayoutCardHeight.SMALL
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "InstanceManagerBtns",
+          title: t("TXT_CODE_efd37c48"),
+          width: 8,
+          height: LayoutCardHeight.SMALL,
+          disableDelete: true
+        }
+      ]
+    },
+    {
+      page: "/instances/terminal/files",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "InstanceFileManager",
+          title: t("TXT_CODE_ae533703"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/instances/schedule",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "Schedule",
+          title: t("TXT_CODE_b7d026f8"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/users",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "UserList",
+          title: t("TXT_CODE_97d17cce"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/users/resources",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "UserAccessSettings",
+          title: t("TXT_CODE_eb579d63"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/settings",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "Settings",
+          title: t("TXT_CODE_3fe97dcc"),
+          width: 9,
+          height: LayoutCardHeight.LARGE,
+          disableDelete: true
+        }
+      ]
+    },
+    {
+      page: "/node",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "NodeList",
+          title: t("TXT_CODE_20509fa0"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/node/image",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "ImageManager",
+          title: t("TXT_CODE_e6c30866"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/node/image/new",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "NewImage",
+          title: t("TXT_CODE_3d09f0ac"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
+      page: "/login",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "LoginCard",
+          title: t("TXT_CODE_ccb60658"),
+          width: 4,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        }
+      ]
+    },
+    {
+      page: "/404",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "Page404",
+          title: t("TXT_CODE_6aa286df"),
+          width: 6,
+          height: LayoutCardHeight.MINI,
+          disableDelete: true
+        }
+      ]
+    },
+    {
+      page: "/_open_page",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "DefaultCard",
+          title: t("TXT_CODE_463375d2"),
+          width: 6,
+          height: LayoutCardHeight.SMALL
+        }
+      ]
+    }
+  ];
+}
+
