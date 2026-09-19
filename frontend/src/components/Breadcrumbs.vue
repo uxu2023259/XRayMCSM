@@ -67,17 +67,23 @@ const items = computed<BreadcrumbItem[]>(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0 10px;
-  color: var(--color-gray-7);
+  padding: 10px 4px 14px;
+  color: var(--text-color-tertiary);
 
   :deep(.ant-breadcrumb),
   :deep(.ant-breadcrumb a),
   :deep(.ant-breadcrumb-separator) {
-    color: var(--color-gray-7);
+    color: var(--text-color-tertiary);
+    transition: color var(--duration-fast) ease;
   }
 
   :deep(.ant-breadcrumb a:hover) {
-    color: var(--color-blue-6);
+    color: var(--color-blue-7);
+  }
+
+  :deep(.ant-breadcrumb li:last-child) {
+    color: var(--text-color-secondary);
+    font-weight: 550;
   }
 }
 </style>

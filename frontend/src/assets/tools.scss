@@ -202,11 +202,11 @@
 }
 
 .transition-all-6 {
-  transition: none;
+  transition: all var(--duration-slow) var(--ease-standard);
 }
 
 .transition-all-4 {
-  transition: none;
+  transition: all var(--duration-base) var(--ease-standard);
 }
 
 .app-max-width {

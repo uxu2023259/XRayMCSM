@@ -26,16 +26,23 @@ defineProps<{
 <style scoped lang="scss">
 .action-btn-item {
   align-items: center;
-  padding: 14px 12px;
+  padding: 16px 15px;
   border: 1px solid var(--card-border-color);
-  background-color: var(--background-color-white);
+  background-color: rgba(255, 255, 255, 0.025);
   cursor: pointer;
   user-select: none;
-  border-radius: var(--card-radius);
+  border-radius: var(--card-radius-small);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) ease,
+    background-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
 
   &:hover {
-    border-color: var(--color-blue-3);
-    background-color: var(--color-blue-1);
+    transform: translateY(-2px);
+    border-color: var(--card-border-hover-color);
+    background-color: var(--inner-card-hover-bg);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2);
   }
 }
 </style>

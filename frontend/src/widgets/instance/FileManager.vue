@@ -982,6 +982,14 @@ onUnmounted(() => {
   :deep(.ant-tabs-nav) {
     margin-bottom: 6px;
   }
+
+  // Editable-card tabs already render their own borders. The global tabs
+  // container border would create a second, overlapping frame around them.
+  :deep(.ant-tabs-nav-list) {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
 }
 
 .file-path-row {

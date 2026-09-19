@@ -576,6 +576,29 @@ onMounted(async () => {
     width: 100% !important;
     max-width: none;
   }
+
+  .instances-tag-container {
+    justify-content: flex-start;
+    max-height: none;
+  }
+
+  .instances-group-container {
+    flex-wrap: nowrap;
+    margin-inline: -2px;
+    padding: 2px 2px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    :deep(.ant-btn),
+    :deep(.ant-typography) {
+      flex: 0 0 auto;
+    }
+  }
 }
 
 .instances-tag-container {

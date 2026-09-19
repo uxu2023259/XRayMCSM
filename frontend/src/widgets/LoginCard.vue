@@ -194,31 +194,42 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .logging {
   .login-panel {
-    border-color: var(--color-blue-5);
+    border-color: rgba(122, 162, 255, 0.45);
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.42),
+      0 0 0 6px rgba(122, 162, 255, 0.065) !important;
   }
 }
 .login-panel {
   margin: 0 auto;
   width: 100%;
+  max-width: 560px;
   background-color: var(--login-panel-bg);
+  border-radius: 30px;
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.065);
+  backdrop-filter: blur(28px) saturate(125%);
 
   .login-panel-body {
-    padding: 24px 22px;
-    min-height: 300px;
+    padding: 34px 32px;
+    min-height: 330px;
   }
 }
 
 .login-title {
-  font-weight: 600 !important;
+  font-size: 28px !important;
+  font-weight: 680 !important;
+  letter-spacing: -0.04em;
 }
 
 .mcsmanager-link {
-  font-size: var(--font-body);
-  text-align: right;
-  color: var(--color-gray-7);
+  font-size: 12px;
+  text-align: left;
+  color: var(--text-color-tertiary);
   a {
-    color: var(--color-gray-7) !important;
-    text-decoration: underline;
+    color: var(--text-color-secondary) !important;
+    text-decoration: none;
   }
 }
 
@@ -231,5 +242,28 @@ onMounted(async () => {
 
 .login-status-text--success {
   color: var(--color-green-6);
+}
+
+@media (max-width: 992px) {
+  .login-panel {
+    min-height: 0;
+    margin: 14px auto 84px;
+  }
+
+  .login-panel .login-panel-body {
+    min-height: 420px;
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 440px) {
+  .login-panel .login-panel-body {
+    min-height: 390px;
+    padding: 26px 20px;
+  }
+
+  .login-title {
+    font-size: 26px !important;
+  }
 }
 </style>

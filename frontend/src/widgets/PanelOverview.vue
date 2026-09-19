@@ -218,12 +218,28 @@ const overviewList = computed(() => {
 }
 
 .overview-item {
+  min-height: 82px;
+  padding: 14px;
+  border: 1px solid var(--card-border-color);
+  border-radius: var(--card-radius-small);
+  background: rgba(255, 255, 255, 0.022);
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--card-border-hover-color);
+    background: rgba(255, 255, 255, 0.036);
+  }
+
   &__title {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--color-gary-4);
-    font-size: var(--font-body);
+    color: var(--text-color-secondary);
+    font-size: 12px;
     margin-bottom: 8px;
   }
 
@@ -233,11 +249,11 @@ const overviewList = computed(() => {
     align-items: baseline;
     gap: 8px;
     margin-top: 8px;
-    color: var(--color-gary-6);
+    color: var(--text-color);
     font-size: var(--font-h5);
 
     .overview-item__percent {
-      font-weight: 600;
+      font-weight: 650;
       font-variant-numeric: tabular-nums;
     }
 

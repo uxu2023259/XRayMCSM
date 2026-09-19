@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import logo from "@/assets/logo.png";
 import { useHeaderMenus } from "@/hooks/useHeaderMenus";
 import { useScreen } from "@/hooks/useScreen";
 import { t } from "@/lang/i18n";
@@ -49,7 +48,7 @@ const openPhoneMenu = (b = false) => {
       <nav class="btns">
         <a href="." style="margin-right: 12px">
           <div class="logo">
-            <img :src="logoImage" style="height: 18px" />
+            <img :src="logoImage" class="desktop-logo-image" />
           </div>
         </a>
 
@@ -101,15 +100,16 @@ const openPhoneMenu = (b = false) => {
       </div>
     </div>
   </header>
-  <div v-if="!isPhone" style="height: 50px"></div>
+  <div v-if="!isPhone" style="height: 70px"></div>
 
   <!-- Menus for phone -->
   <header v-if="isPhone" class="app-header-content-for-phone">
     <CardPanel class="card-panel">
       <template #body>
         <div style="display: flex; justify-content: space-between; align-items: center">
-          <div style="width: 100px" class="flex">
+          <div class="mobile-header-side mobile-header-side--start">
             <a-button
+              v-if="menus.length > 0"
               type="text"
               :icon="h(MenuUnfoldOutlined)"
               size="small"
@@ -132,10 +132,10 @@ const openPhoneMenu = (b = false) => {
               </a-dropdown>
             </div>
           </div>
-          <div>
-            <img :src="logo" style="height: 18px" />
+          <div class="mobile-brand">
+            <img :src="logoImage" class="mobile-logo-image" />
           </div>
-          <div style="width: 100px" class="justify-end">
+          <div class="mobile-header-side mobile-header-side--end">
             <div v-for="(item, index) in appMenus" :key="index">
               <a-button
                 v-if="item.conditions && !item.onlyPC && !item.menus"
@@ -153,6 +153,7 @@ const openPhoneMenu = (b = false) => {
   </header>
 
   <a-drawer
+    v-if="menus.length > 0"
     :width="500"
     :title="t('TXT_CODE_UI_NAV_MENU')"
     placement="top"
@@ -174,8 +175,6 @@ const openPhoneMenu = (b = false) => {
 </template>
 
 <style lang="scss" scoped>
-@import "@/assets/global.scss";
-
 .nav-button-warning:hover {
   background-color: var(--color-gold-1) !important;
 }
@@ -207,23 +206,65 @@ const openPhoneMenu = (b = false) => {
 }
 
 .app-header-content-for-phone {
-  height: 50px;
+  min-height: 64px;
   width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
 
   .card-panel {
     background-color: var(--app-header-bg);
-    margin-top: 4px;
+    margin-top: 8px;
     border: 1px solid var(--card-border-color);
 
     button {
       color: var(--app-header-text-color) !important;
     }
+
+    :deep(.card-panel-content) {
+      overflow: visible;
+    }
   }
 
   .phone-nav-button,
   .phone-nav-button * {
-      margin: 0px 4px;
+    margin: 0 2px;
   }
+}
+
+.mobile-header-side {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mobile-header-side--start {
+  justify-content: flex-start;
+}
+
+.mobile-header-side--end {
+  justify-content: flex-end;
+}
+
+.mobile-brand {
+  display: flex;
+  flex: 0 1 152px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.desktop-logo-image {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+.mobile-logo-image {
+  display: block;
+  width: 100%;
+  max-width: 148px;
+  height: 36px;
+  object-fit: contain;
 }
 
 .app-header-wrapper {
@@ -232,23 +273,34 @@ const openPhoneMenu = (b = false) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--app-header-bg);
+  background-color: transparent;
   color: var(--app-header-text-color);
   position: fixed;
-  top: 0;
+  top: 10px;
   left: 0;
   right: 0;
   z-index: 20;
-  border-bottom: 1px solid var(--card-border-color);
+  border-bottom: 0;
+  pointer-events: none;
 
   .app-header-content {
-    @extend .global-app-container;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    max-width: var(--app-max-width);
+    margin: 0 auto;
     height: var(--header-height);
+    min-height: 50px;
+    padding: 6px 8px;
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--card-radius-small);
+    background: var(--app-header-bg);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(22px) saturate(125%);
+    pointer-events: auto;
 
     .btns {
       display: flex;
@@ -261,34 +313,43 @@ const openPhoneMenu = (b = false) => {
     font-size: 13px;
     color: var(--app-header-text-color) !important;
     text-align: center;
-    padding: 5px 10px;
-    min-width: 34px;
+    padding: 7px 13px;
+    min-width: 38px;
     cursor: pointer;
     border-radius: var(--button-radius);
     user-select: none;
     border: 1px solid transparent;
+    transition:
+      color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-standard);
   }
 
   .right-nav-button {
     font-size: 13px;
-    padding: 5px 8px;
+    padding: 7px 10px;
   }
 
   .icon-button {
     font-size: 15px !important;
   }
   .nav-button:hover {
-    background-color: var(--color-gray-3);
+    background-color: rgba(255, 255, 255, 0.055);
+    transform: translateY(-1px);
   }
 
   .nav-button-active {
-    color: var(--color-blue-6) !important;
-    background-color: var(--color-blue-1);
-    border-color: var(--color-blue-2);
+    color: #dfe8ff !important;
+    background-color: rgba(122, 162, 255, 0.14);
+    border-color: rgba(122, 162, 255, 0.16);
   }
 
   .logo {
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
   }
 
   .pro-mode-order-container {
@@ -307,6 +368,23 @@ const openPhoneMenu = (b = false) => {
     .app-header-content {
       margin: 0px 8px;
     }
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header-content-for-phone {
+    .card-panel {
+      border-radius: 22px;
+    }
+  }
+
+  .mobile-brand {
+    flex-basis: 158px;
+  }
+
+  .mobile-logo-image {
+    max-width: 140px;
+    height: 34px;
   }
 }
 </style>

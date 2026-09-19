@@ -409,7 +409,7 @@ onUnmounted(() => {
     max-width: 440px;
     border: 1px solid var(--color-gray-6) !important;
     background-color: var(--color-gray-1);
-    border-radius: 4px;
+    border-radius: 10px;
     padding: 12px;
     box-shadow: 0px 0px 2px var(--color-gray-7);
   }
@@ -438,7 +438,7 @@ onUnmounted(() => {
     height: 100%;
     background-color: #1e1e1e;
     padding: 8px;
-    border-radius: 6px;
+    border-radius: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;

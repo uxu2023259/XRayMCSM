@@ -6,31 +6,25 @@
     <meta name="renderer" content="webkit" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#07090d" />
 
     <link rel="icon" href="/favicon.ico" />
     <title>XRayMC服务器管理面板</title>
 
     <style>
       #before-app-mounted {
-        --loading-bg-color: #f3efef;
-        --loading-color: #2a2828;
-        --loading-subtitle-color: #3b3939;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        #before-app-mounted {
-          --loading-bg-color: #242323;
-          --loading-color: #f3efef;
-          --loading-subtitle-color: #9d9999;
-        }
+        --loading-bg-color: #07090d;
+        --loading-color: #eef1f7;
+        --loading-subtitle-color: #8994a6;
       }
 
       #before-app-mounted {
-        background: var(--loading-bg-color);
+        background:
+          radial-gradient(circle at 50% 38%, rgba(122, 162, 255, 0.1), transparent 24rem),
+          var(--loading-bg-color);
         color: var(--loading-color);
         position: fixed;
         left: 0;
@@ -49,23 +43,23 @@
         justify-content: center;
         flex-direction: column;
         align-items: center;
+        min-width: 230px;
+        padding: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: 28px;
+        background: rgba(17, 20, 28, 0.78);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+        backdrop-filter: blur(24px);
       }
 
       #before-app-mounted .loading {
         margin: 20px;
-        width: 48px;
-        height: 48px;
-        border: 4px solid rgba(36, 35, 35, 0.1);
-        border-top-color: var(--loading-color);
+        width: 42px;
+        height: 42px;
+        border: 3px solid rgba(255, 255, 255, 0.08);
+        border-top-color: #8dadff;
         border-radius: 50%;
         animation: spinner-rotate 1s linear infinite;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        #before-app-mounted .loading {
-          border-color: rgba(255, 255, 255, 0.1);
-          border-top-color: var(--loading-color);
-        }
       }
 
       @keyframes spinner-rotate {
@@ -83,7 +77,8 @@
       #before-app-mounted .loading-title {
         margin-top: 0px;
         margin-left: 2px;
-        font-size: 14px;
+        font-size: 13px;
+        letter-spacing: 0.01em;
         color: var(--loading-subtitle-color);
       }
 
@@ -120,20 +115,21 @@
         font-size: 14px;
         font-weight: 500;
         color: #fff;
-        background-color: #3b82f6;
+        background: linear-gradient(135deg, #91b1ff, #6e96f6);
         border: none;
-        border-radius: 6px;
+        border-radius: 999px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: transform 0.18s ease, filter 0.18s ease;
         outline: none;
       }
 
       #before-app-mounted .error-button:hover {
-        background-color: #2563eb;
+        filter: brightness(1.06);
+        transform: translateY(-1px);
       }
 
       #before-app-mounted .error-button:active {
-        background-color: #1d4ed8;
+        transform: translateY(0) scale(0.98);
       }
     </style>
 
@@ -181,7 +177,7 @@
         </div>
       </div>
     </div>
-    <div id="app-mount-point" style="width: 100vw; overflow: auto"></div>
+    <div id="app-mount-point" style="width: 100%; min-height: 100dvh; overflow: auto"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -2,7 +2,7 @@
 
 .bg-extend-css {
   .card-panel {
-    backdrop-filter: none;
+    backdrop-filter: blur(24px) saturate(120%);
   }
 
   .ant-table,
@@ -17,16 +17,16 @@
   .card-panel,
   .ant-pagination-item {
     background-color: var(--level-1-bg-color) !important;
-    backdrop-filter: none !important;
+    backdrop-filter: blur(24px) saturate(120%) !important;
   }
 
   .ant-btn-default {
     background-color: var(--level-1-bg-color);
-    backdrop-filter: none !important;
+    backdrop-filter: blur(16px) !important;
   }
   .ant-btn-primary {
     background-color: var(--primary-btn-color);
-    backdrop-filter: none !important;
+    backdrop-filter: blur(16px) !important;
   }
 
   .ant-btn-dangerous {
@@ -37,12 +37,12 @@
   .ant-input-affix-wrapper,
   .ant-select-selector {
     background-color: var(--level-1-bg-color) !important;
-    backdrop-filter: none !important;
+    backdrop-filter: blur(16px) !important;
   }
 
   .ant-modal-content {
     background-color: var(--level-0-bg-color) !important;
-    backdrop-filter: none !important;
+    backdrop-filter: blur(28px) saturate(120%) !important;
   }
 
   .ant-modal-title,

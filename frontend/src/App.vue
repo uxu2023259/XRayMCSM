@@ -55,7 +55,7 @@ onMounted(async () => {
     </div>
 
     <!-- Mobile Bottom Navigation -->
-    <AppBottomNav v-if="isPhone && !useSidebarLayout" />
+    <AppBottomNav v-if="isPhone && !useSidebarLayout && appState.userInfo" />
 
     <!-- Global Components -->
     <component :is="component" v-for="(component, index) in GLOBAL_COMPONENTS" :key="index" />

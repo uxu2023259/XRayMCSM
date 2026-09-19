@@ -286,5 +286,22 @@ onMounted(() => {
     width: 100% !important;
     max-width: none;
   }
+
+  .node-detail-grid {
+    :deep(.ant-col) {
+      flex: 0 0 50%;
+      max-width: 50%;
+      min-width: 0;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .node-detail-grid {
+    :deep(.ant-col) {
+      flex-basis: 100%;
+      max-width: 100%;
+    }
+  }
 }
 </style>

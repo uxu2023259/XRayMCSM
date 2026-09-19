@@ -1,49 +1,51 @@
 .app-dark-theme {
   @extend .app-dark-base-color;
 
-  --vscode-bg-color: #050505;
-  --blue-background-color: #050505;
+  --vscode-bg-color: #080a0f;
+  --blue-background-color: #07090d;
 
   --background-color: var(--blue-background-color);
-  --background-color-white: #0d1117;
+  --background-color-white: rgba(17, 20, 28, 0.88);
+  --background-color-soft: rgba(255, 255, 255, 0.035);
+  --background-color-elevated: #171b24;
 
-  --drag-background-color: #111827;
-  --new-card-list-background-color: rgba(8, 12, 18, 0.9);
-  --new-card-list-background-color-menu: rgba(13, 17, 23, 0.98);
-  --bottom-nav-background-color: #0b0f14;
-  --bottom-nav-background-color-hover: #111827;
-  --float-box-bg-color: rgba(13, 17, 23, 0.96);
-  --gray-border-color: #243044;
+  --drag-background-color: rgba(122, 162, 255, 0.1);
+  --new-card-list-background-color: rgba(10, 13, 19, 0.86);
+  --new-card-list-background-color-menu: rgba(20, 24, 33, 0.98);
+  --bottom-nav-background-color: rgba(17, 20, 28, 0.94);
+  --bottom-nav-background-color-hover: rgba(122, 162, 255, 0.12);
+  --float-box-bg-color: rgba(21, 25, 34, 0.96);
+  --gray-border-color: rgba(255, 255, 255, 0.1);
 
-  --login-panel-bg: #0d1117;
+  --login-panel-bg: rgba(17, 20, 28, 0.92);
 
-  --app-header-bg: rgba(5, 5, 5, 0.98);
-  --app-header-bg-extend: #0b0f14;
-  --app-header-text-color: var(--color-gray-10);
+  --app-header-bg: rgba(12, 15, 21, 0.78);
+  --app-header-bg-extend: rgba(16, 19, 27, 0.96);
+  --app-header-text-color: #e9edf6;
 
-  --text-color: #e8e8e8;
+  --text-color: #eef1f7;
+  --text-color-secondary: #a3adbd;
+  --text-color-tertiary: #6f7a8c;
 
-  --card-border-color: rgba(148, 163, 184, 0.18);
-  --card-shadow-color: rgba(0, 0, 0, 0);
-  --card-shadow-extend-color: rgba(0, 0, 0, 0);
+  --card-border-color: rgba(255, 255, 255, 0.075);
+  --card-border-hover-color: rgba(157, 181, 255, 0.24);
+  --card-shadow-color: rgba(0, 0, 0, 0.26);
+  --card-shadow-extend-color: rgba(0, 0, 0, 0.38);
+  --card-highlight: rgba(255, 255, 255, 0.055);
+  --focus-ring: rgba(122, 162, 255, 0.18);
 
-  --card-bottom-background-color: rgba(12, 12, 12, 0.8);
+  --card-bottom-background-color: rgba(7, 9, 13, 0.76);
 
-  --inner-card-hover-bg: #111827;
-
-  .app-header-wrapper {
-    border-bottom: 1px solid var(--card-border-color);
-  }
+  --inner-card-hover-bg: rgba(122, 162, 255, 0.075);
 
   // Antdv for dark mode
   .ant-btn-default {
-    background-color: #111827;
+    background-color: rgba(255, 255, 255, 0.055);
     border-color: var(--card-border-color);
-    box-shadow: none;
   }
 
   .ant-btn-primary {
-    border: 1px solid rgba(59, 130, 246, 0.55);
+    border: 1px solid rgba(179, 197, 255, 0.28);
   }
 
   .ant-modal-content {
@@ -62,19 +64,19 @@
   .ant-popover-inner,
   .ant-drawer-content,
   .ant-modal-content {
-    background-color: #0d1117 !important;
+    background-color: rgba(17, 20, 28, 0.96) !important;
     border-color: var(--card-border-color) !important;
   }
 
   .ant-table-tbody > tr > td {
-    background-color: #0d1117 !important;
+    background-color: transparent !important;
     border-bottom-color: var(--card-border-color) !important;
   }
 
   .ant-table-tbody > tr:hover > td,
   .ant-dropdown-menu-item:hover,
   .ant-select-item-option-active {
-    background-color: #111827 !important;
+    background-color: rgba(122, 162, 255, 0.075) !important;
   }
 
   .ant-typography,
@@ -177,12 +179,12 @@
   --color-blue-2: #112545;
   --color-blue-3: #15325b;
   --color-blue-4: #15417e;
-  --color-blue-5: #1554ad;
-  --color-blue-6: #1668dc;
-  --color-blue-7: #3c89e8;
-  --color-blue-8: #65a9f3;
-  --color-blue-9: #8dc5f8;
-  --color-blue-10: #b7dcfa;
+  --color-blue-5: #5f83e8;
+  --color-blue-6: #7aa2ff;
+  --color-blue-7: #94b4ff;
+  --color-blue-8: #aec6ff;
+  --color-blue-9: #c8d8ff;
+  --color-blue-10: #e1e9ff;
   --color-geekblue-1: #131629;
   --color-geekblue-2: #161d40;
   --color-geekblue-3: #1c2755;
@@ -228,7 +230,7 @@
   --color-gray-2: #141414;
   --color-gray-1: #000000;
 
-  --color-primary: var(--color-blue-5);
+  --color-primary: var(--color-blue-6);
   --color-danger: var(--color-red-5);
   --color-warning: var(--color-orange-6);
   --color-success: var(--color-green-5);

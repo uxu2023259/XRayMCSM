@@ -53,7 +53,7 @@ defineExpose({
     </div>
   </div>
 
-  <div v-else class="ml-16 mr-16 mt-8 mb-8">
+  <div v-else class="mobile-menu-body">
     <a-tabs v-model:activeKey="activeKey">
       <a-tab-pane
         v-for="item in props.menus"
@@ -90,6 +90,18 @@ defineExpose({
     overflow: hidden;
     flex-grow: 1;
     text-align: left;
+  }
+}
+
+.mobile-menu-body {
+  min-width: 0;
+  margin: 8px 0;
+
+  :deep(.ant-tabs-content-holder),
+  :deep(.ant-tabs-content),
+  :deep(.ant-tabs-tabpane) {
+    min-width: 0;
+    max-width: 100%;
   }
 }
 </style>

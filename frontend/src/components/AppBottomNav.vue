@@ -56,19 +56,21 @@ const handleMenuItemClick = (path: string) => {
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(15, 23, 42, 0.22);
+  background: rgba(3, 5, 8, 0.54);
+  backdrop-filter: blur(7px);
 }
 
 .fab-container {
   position: fixed;
-  right: 12px;
-  bottom: 16px;
-  left: 12px;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  left: max(14px, env(safe-area-inset-left, 0px));
   z-index: 1002;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
   pointer-events: none;
 
   > * {
@@ -77,16 +79,21 @@ const handleMenuItemClick = (path: string) => {
 }
 
 .fab-menu-panel {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  gap: 4px;
-  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-height: min(58svh, 460px);
+  gap: 7px;
+  padding: 10px;
   border: 1px solid var(--card-border-color);
-  border-radius: var(--card-radius);
+  border-radius: 22px;
   background: var(--bottom-nav-background-color);
-  box-shadow: none;
-  overflow-x: auto;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(24px) saturate(125%);
+  animation: mobile-nav-in var(--duration-base) var(--ease-standard);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .fab-menu-item {
@@ -97,33 +104,42 @@ const handleMenuItemClick = (path: string) => {
   background: none;
   border: 1px solid transparent;
   border-radius: var(--button-radius);
-  padding: 9px 12px;
+  min-height: 48px;
+  padding: 10px 13px;
   cursor: pointer;
   outline: none;
-  min-width: 58px;
+  min-width: 0;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-standard);
+
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
 .fab-menu-text {
   color: var(--text-color);
   font-size: 13px;
   line-height: 1.2;
-  max-width: 64px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fab-menu-item--active {
-  color: var(--color-blue-6);
+  color: var(--color-blue-8);
   background: var(--bottom-nav-background-color-hover);
   border-color: var(--color-blue-2);
 }
 
 .fab-ball {
-  min-width: 58px;
-  height: 44px;
-  border-radius: var(--card-radius);
+  min-width: 72px;
+  height: 52px;
+  border-radius: var(--button-radius);
   border: 1px solid var(--card-border-color);
   cursor: pointer;
   outline: none;
@@ -131,18 +147,45 @@ const handleMenuItemClick = (path: string) => {
   align-items: center;
   justify-content: center;
   background: var(--bottom-nav-background-color);
-  box-shadow: none;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--text-color);
   font-size: 13px;
   font-weight: 600;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .fab-ball:hover {
   background: var(--bottom-nav-background-color-hover);
+  transform: translateY(-1px);
 }
 
 .fab-ball--expanded {
   color: var(--color-blue-6);
+  border-color: rgba(122, 162, 255, 0.3);
+}
+
+@media (min-width: 640px) and (max-width: 992px) {
+  .fab-menu-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 620px;
+  }
+}
+
+@keyframes mobile-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 </style>

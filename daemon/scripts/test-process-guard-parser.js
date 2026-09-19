@@ -34,6 +34,7 @@ const { normalizeProcessOutput, isUnknownMinecraftCommandOutput } = testModule.e
 const shouldMatch = [
   "Unknown or incomplete command, see below for error",
   "Unknown command",
+  "Command not found",
   "未知或不完整的命令",
   "未知命令",
   "没有这个命令",

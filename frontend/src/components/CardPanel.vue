@@ -46,31 +46,52 @@ const { containerState } = useLayoutContainerStore();
 
 <style lang="scss" scoped>
 .padding {
-  padding: 10px;
+  padding: 20px;
 }
 
 .card-panel {
   border: 1px solid var(--card-border-color);
-  background-color: var(--background-color-white);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.024), transparent 46%),
+    var(--background-color-white);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
 
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at 18% 0%, rgba(122, 162, 255, 0.05), transparent 32%);
+    opacity: 0;
+    transition: opacity var(--duration-base) ease;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
   .card-panel-title {
-    font-weight: 600;
+    position: relative;
+    z-index: 1;
+    font-weight: 650;
     color: var(--text-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
-    min-height: 24px;
+    margin-bottom: 16px;
+    min-height: 28px;
 
     :deep(.ant-typography) {
       color: var(--text-color);
-      font-weight: 600;
-      line-height: 1.35;
+      font-size: var(--font-h5);
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
     }
   }
 
@@ -78,6 +99,7 @@ const { containerState } = useLayoutContainerStore();
     flex-grow: 1;
     color: var(--text-color);
     position: relative;
+    z-index: 1;
   }
 }
 
@@ -89,7 +111,11 @@ const { containerState } = useLayoutContainerStore();
 
 @media (max-width: 992px) {
   .padding {
-    padding: 10px;
+    padding: 16px;
+  }
+
+  .card-panel .card-panel-title {
+    margin-bottom: 12px;
   }
 }
 </style>

@@ -82,19 +82,27 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 .logo {
   display: flex;
   align-items: center;
-  height: 36px;
-  padding: 0 6px;
-  margin-bottom: 6px;
+  justify-content: center;
+  height: 58px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--card-border-color);
+  border-radius: var(--card-radius-small);
+  background: rgba(255, 255, 255, 0.025);
+  transition:
+    border-color var(--duration-base) ease,
+    background-color var(--duration-base) ease;
+
+  &:hover {
+    border-color: var(--card-border-hover-color);
+    background: rgba(255, 255, 255, 0.045);
+  }
 
   img {
-    max-width: 120px;
-    height: 20px;
+    max-width: 172px;
+    height: 32px;
     object-fit: contain;
   }
-}
-
-.left-sidebar:hover {
-  width: var(--sidebar-width);
 }
 
 .left-sidebar {
@@ -102,13 +110,21 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
   flex-direction: column;
   flex: 0 0 var(--sidebar-width);
   width: var(--sidebar-width);
-  min-height: 100svh;
+  height: calc(100svh - 24px);
   text-align: left;
-  border-right: 1px solid var(--card-border-color);
-  background: var(--background-color-white);
-  padding: 10px 8px;
+  border: 1px solid var(--card-border-color);
+  border-radius: 28px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045), transparent 38%),
+    rgba(14, 17, 24, 0.88);
+  padding: 12px;
   position: sticky;
   top: 0;
+  overflow: hidden;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(120%);
 }
 
 .sidebar-menu {
@@ -118,7 +134,7 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
   padding: 0;
   color: var(--text-color);
   flex: 1;
-  gap: 1px;
+  gap: 5px;
   width: 100%;
   overflow-y: auto;
 }
@@ -126,28 +142,58 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 .sidebar-item {
   display: flex;
   align-items: center;
-  gap: 0;
-  min-height: 32px;
-  padding: 6px 9px;
-  color: inherit;
+  gap: 11px;
+  min-height: 42px;
+  padding: 8px 13px;
+  color: var(--text-color-secondary);
   text-decoration: none;
   cursor: pointer;
   border-radius: var(--button-radius);
   width: 100%;
   border: 1px solid transparent;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-standard);
+
+  &::before {
+    content: "";
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.28;
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      opacity var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-standard);
+  }
 
   &:hover {
-    background-color: var(--color-gray-3);
+    color: var(--text-color);
+    background-color: rgba(255, 255, 255, 0.045);
+    transform: translateX(2px);
   }
 
   &.sidebar-item-active {
-    color: var(--color-blue-6);
-    background-color: var(--color-blue-1);
-    border-color: var(--color-blue-2);
+    color: #dce6ff;
+    background: linear-gradient(90deg, rgba(122, 162, 255, 0.17), rgba(122, 162, 255, 0.075));
+    border-color: rgba(122, 162, 255, 0.16);
+
+    &::before {
+      opacity: 1;
+      transform: scale(1.12);
+      background: var(--color-primary);
+      box-shadow: 0 0 12px rgba(122, 162, 255, 0.5);
+    }
   }
 
   .sidebar-item-text {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 560;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -157,9 +203,9 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 .sidebar-divider {
   height: 1px;
   background-color: var(--card-border-color);
-  margin: 6px 0;
+  margin: 8px 10px;
   flex-shrink: 0;
-  width: 100%;
+  width: calc(100% - 20px);
 }
 
 /* Same semantic highlight as AppHeader */

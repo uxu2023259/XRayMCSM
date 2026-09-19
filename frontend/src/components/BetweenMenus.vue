@@ -55,7 +55,8 @@
 @media (max-width: 992px) {
   .between-menus-container {
     align-items: stretch;
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
   }
 
   .menus-item-center {
@@ -68,10 +69,21 @@
   .menus-item-left,
   .menus-item-right {
     flex: 1 1 100%;
+    min-width: 0;
   }
 
   .phone-menus-item-right {
     justify-content: flex-start !important;
+  }
+
+  .menus-item-right {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 2px;
+  }
+
+  :deep(.ant-pagination) {
+    min-width: max-content;
   }
 }
 </style>

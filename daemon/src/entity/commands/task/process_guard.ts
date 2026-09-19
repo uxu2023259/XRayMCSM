@@ -24,7 +24,7 @@ export function normalizeProcessOutput(text: string) {
 }
 
 export function isUnknownMinecraftCommandOutput(text: string) {
-  return /unknown(?:\s+or)?\s+incomplete\s+command|unknown\s+command|未知(?:或不完整)?的?(?:命令|指令)|(?:没有|沒有)(?:这个|该|這個|該)(?:命令|指令)/i.test(text);
+  return /unknown(?:\s+or)?\s+incomplete\s+command|unknown\s+command|command\s+not\s+found|未知(?:或不完整)?的?(?:命令|指令)|(?:没有|沒有)(?:这个|该|這個|該)(?:命令|指令)/i.test(text);
 }
 
 async function resumeWindowsProcess(pid: number): Promise<ProcessResumeResult> {

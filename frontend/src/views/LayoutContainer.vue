@@ -45,7 +45,7 @@ const showCardOperator = (card: ILayoutCard) => {
     <a-row
       v-if="currentLayoutConfig.length > 1"
       :class="{ 'row-order-mode': containerState.isDesignMode }"
-      :gutter="[10, 10]"
+      :gutter="[16, 16]"
     >
       <a-col
         v-for="card in computedLayout"
@@ -142,5 +142,11 @@ const showCardOperator = (card: ILayoutCard) => {
   min-height: 100%;
   margin: auto;
   padding-bottom: var(--layout-gap);
+}
+
+@media (max-width: 992px) {
+  .main-layout-container {
+    padding-bottom: 10px;
+  }
 }
 </style>

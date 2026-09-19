@@ -431,7 +431,7 @@ onUnmounted(() => {
     max-width: 440px;
     border: 1px solid var(--color-gray-6) !important;
     background-color: var(--color-gray-1);
-    border-radius: 4px;
+    border-radius: 10px;
     padding: 12px;
     box-shadow: 0px 0px 2px var(--color-gray-7);
   }
@@ -493,7 +493,7 @@ onUnmounted(() => {
     height: 100%;
     background-color: #050505;
     padding: 4px;
-    border-radius: var(--button-radius);
+    border-radius: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -537,6 +537,28 @@ onUnmounted(() => {
 
   .terminal-design-tip {
     color: rgba(255, 255, 255, 0.584);
+  }
+}
+
+@media (max-width: 992px) {
+  .console-wrapper {
+    .terminal-wrapper {
+      min-height: 52svh;
+      padding: 6px;
+      border-radius: 0;
+    }
+
+    .command-input {
+      position: sticky;
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      z-index: 9;
+      padding-top: 6px;
+      background: linear-gradient(180deg, transparent, var(--background-color) 24%);
+    }
+
+    .terminal-button-group {
+      padding: 0;
+    }
   }
 }
 </style>

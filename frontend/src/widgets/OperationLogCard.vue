@@ -159,6 +159,7 @@ onMounted(loadLogs);
   background: rgba(255, 255, 255, 0.02);
   padding: 10px 12px;
   margin-bottom: 8px;
+  border-radius: var(--card-radius-small);
 }
 
 .operation-log-item--warning {
@@ -208,9 +209,23 @@ onMounted(loadLogs);
 }
 
 @media (max-width: 768px) {
+  .operation-log-limit {
+    display: none;
+  }
+
   .operation-log-item__head {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .operation-log-item {
+    padding: 12px;
+  }
+
+  .operation-log-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
   }
 }
 </style>

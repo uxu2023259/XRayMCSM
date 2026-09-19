@@ -26,17 +26,22 @@ defineEmits(["click"]);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  min-height: 26px;
-  padding: 4px 6px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
-  border-radius: var(--button-radius);
+  border-radius: 50%;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 
   &:hover {
-    background-color: var(--color-gray-3);
-    border-color: var(--card-border-color);
+    transform: translateY(-1px);
+    background-color: rgba(122, 162, 255, 0.1);
+    border-color: var(--card-border-hover-color);
   }
 }
 </style>

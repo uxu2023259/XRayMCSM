@@ -71,15 +71,17 @@ const skeletonConfigs = [
   bottom: 0px;
   top: 0px;
 
-  background-color: #29292957;
-  backdrop-filter: saturate(120%) blur(10px);
-  transition: all 0.8s;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(122, 162, 255, 0.11), transparent 28rem),
+    rgba(5, 7, 10, 0.66);
+  backdrop-filter: saturate(125%) blur(18px);
+  transition: all var(--duration-slow) var(--ease-standard);
   overflow-y: auto;
   overflow-x: hidden;
 
   .login-page-body {
-    padding: 12px;
-    padding-top: 84px;
+    padding: 22px;
+    padding-top: 92px;
     max-width: 1260px !important;
     margin: 0 auto;
     height: 100%;
@@ -97,5 +99,13 @@ const skeletonConfigs = [
       text-align: left !important;
     }
   }
+}
+
+.login-page-container::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.022), transparent 42%);
 }
 </style>

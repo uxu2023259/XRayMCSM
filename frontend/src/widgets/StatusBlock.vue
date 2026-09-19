@@ -194,15 +194,16 @@ const breakInNeed = (a: number, b: number = 0) => {
 
 <style lang="scss" scoped>
 .status-text {
-  font-size: 1.8rem;
-  font-weight: 500;
+  font-size: 1.65rem;
+  font-weight: 520;
   letter-spacing: -0.04em;
-  color: #606060;
+  color: var(--text-color-tertiary);
 
   &__highlight {
-    font-size: 2.6rem;
-    font-weight: 600;
+    font-size: 2.8rem;
+    font-weight: 680;
     color: var(--color-primary);
+    text-shadow: 0 0 24px rgba(122, 162, 255, 0.18);
   }
 }
 
@@ -240,12 +241,12 @@ const breakInNeed = (a: number, b: number = 0) => {
     align-items: center;
 
     &__percent {
-      font-weight: 500;
+      font-weight: 620;
     }
 
     &__detail {
       font-size: 12px;
-      color: #909090;
+      color: var(--text-color-tertiary);
     }
   }
 }

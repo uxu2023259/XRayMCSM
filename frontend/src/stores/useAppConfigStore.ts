@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import logo from "@/assets/logo.png";
+import logo from "@/assets/logo-xraymc.svg";
 import { getCurrentLang, setLanguage } from "@/lang/i18n";
 import { AppTheme, THEME_KEY } from "@/types/const";
 import { createGlobalState, useBreakpoints, useLocalStorage } from "@vueuse/core";
@@ -14,21 +14,31 @@ export const useAppConfigStore = createGlobalState(() => {
   const theme: ThemeConfig = reactive({
     algorithm: antTheme.darkAlgorithm,
     token: {
-      colorBgBase: "#050505",
-      colorBgContainer: "#0d1117",
-      colorBgElevated: "#111827",
-      colorBorder: "#243044",
-      colorPrimary: "#3b82f6",
-      colorText: "#e8e8e8",
-      colorTextSecondary: "#a8a8a8",
-      borderRadius: 4,
-      controlHeight: 32,
-      controlHeightLG: 36,
-      controlHeightSM: 24,
-      fontSize: 13,
-      fontSizeLG: 14,
+      colorBgBase: "#07090d",
+      colorBgContainer: "#11141c",
+      colorBgElevated: "#171b24",
+      colorBorder: "rgba(255, 255, 255, 0.1)",
+      colorPrimary: "#7aa2ff",
+      colorSuccess: "#5dd6a1",
+      colorWarning: "#e7b86a",
+      colorError: "#f27f88",
+      colorText: "#eef1f7",
+      colorTextSecondary: "#a3adbd",
+      borderRadius: 14,
+      borderRadiusLG: 20,
+      borderRadiusSM: 10,
+      controlHeight: 40,
+      controlHeightLG: 46,
+      controlHeightSM: 32,
+      fontSize: 14,
+      fontSizeLG: 15,
       fontSizeSM: 12,
-      fontSizeXL: 18
+      fontSizeXL: 19,
+      boxShadow: "0 18px 55px rgba(0, 0, 0, 0.28)",
+      boxShadowSecondary: "0 12px 32px rgba(0, 0, 0, 0.22)",
+      motionDurationFast: "0.16s",
+      motionDurationMid: "0.24s",
+      motionDurationSlow: "0.36s"
     }
   });
   const appConfig = reactive({
