@@ -1,5 +1,11 @@
 import { useDefineApi } from "@/stores/useDefineApi";
 import type { RemoteMappingEntry } from "@/tools/protocol";
+import type {
+  BatchFileOperationResult,
+  RecycleBinEmptyResult,
+  RecycleBinItem,
+  RecycleBinPage
+} from "@/types/fileManager";
 
 export const fileList = useDefineApi<
   {
@@ -100,10 +106,53 @@ export const deleteFile = useDefineApi<
       targets: string[];
     };
   },
-  boolean
+  BatchFileOperationResult
 >({
   url: "/api/files",
   method: "DELETE"
+});
+
+export const getRecycleBin = useDefineApi<
+  {
+    params: {
+      uuid: string;
+      daemonId: string;
+      page: number;
+      page_size: number;
+    };
+  },
+  RecycleBinPage
+>({
+  url: "/api/files/recycle-bin",
+  method: "GET"
+});
+
+export const restoreRecycleBinItem = useDefineApi<
+  {
+    params: {
+      uuid: string;
+      daemonId: string;
+    };
+    data: { id: string };
+  },
+  RecycleBinItem
+>({
+  url: "/api/files/recycle-bin/restore",
+  method: "POST"
+});
+
+export const emptyRecycleBin = useDefineApi<
+  {
+    params: {
+      uuid: string;
+      daemonId: string;
+    };
+    data: Record<string, never>;
+  },
+  RecycleBinEmptyResult
+>({
+  url: "/api/files/recycle-bin/empty",
+  method: "POST"
 });
 
 export const copyFile = useDefineApi<
@@ -116,7 +165,7 @@ export const copyFile = useDefineApi<
       targets: string[][];
     };
   },
-  boolean
+  BatchFileOperationResult
 >({
   url: "/api/files/copy",
   method: "POST"
@@ -132,7 +181,7 @@ export const moveFile = useDefineApi<
       targets: string[][];
     };
   },
-  boolean
+  BatchFileOperationResult
 >({
   url: "/api/files/move",
   method: "PUT"

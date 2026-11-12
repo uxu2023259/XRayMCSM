@@ -5,7 +5,6 @@ import { useScreen } from "@/hooks/useScreen";
 import { t } from "@/lang/i18n";
 import { fileContent } from "@/services/apis/fileManager";
 import { reportErrorMsg } from "@/tools/validator";
-import { FullscreenExitOutlined, FullscreenOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import { computed, ref } from "vue";
 
@@ -143,10 +142,7 @@ defineExpose({
     <template #title>
       {{ dialogTitle }}
       <a-button v-if="!isPhone" type="text" size="small" @click="fullScreen = !fullScreen">
-        <template #icon>
-          <FullscreenExitOutlined v-if="fullScreen" />
-          <FullscreenOutlined v-else />
-        </template>
+        {{ fullScreen ? t('TXT_CODE_2818a7bc') : t('TXT_CODE_52ba5942') }}
       </a-button>
     </template>
     <Editor

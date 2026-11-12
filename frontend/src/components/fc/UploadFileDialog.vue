@@ -2,7 +2,6 @@
 import { ref, onMounted } from "vue";
 import type { UploadProps } from "ant-design-vue";
 import { t } from "@/lang/i18n";
-import { FolderOpenOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import { uploadFile } from "@/services/apis/layout";
 import type { MountComponent } from "../../types/index";
@@ -85,7 +84,6 @@ onMounted(() => {
         :before-upload="beforeUpload"
       >
         <a-button type="primary" :loading="percentComplete > 0">
-          <FolderOpenOutlined v-if="percentComplete === 0" />
           {{
             percentComplete > 0
               ? t("TXT_CODE_b625dbf0") + percentComplete + "%"

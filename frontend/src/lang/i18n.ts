@@ -1,115 +1,26 @@
-// I18n init configuration (Frontend)
+// The product UI is intentionally fixed to Simplified Chinese.
 
-import { updateSettings } from "@/services/apis";
+import zhCN from "../../../languages/zh_CN.json";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import { createI18n, type I18n } from "vue-i18n";
 
-// DO NOT I18N
-// If you want to add the language of your own country, you need to add the code here.
-export const SUPPORTED_LANGS = [
-  {
-    label: `English`,
-    value: `en_us`
-  },
-  {
-    label: `简体中文`,
-    value: `zh_cn`
-  },
-  {
-    label: `繁體中文`,
-    value: `zh_tw`
-  },
-  {
-    label: `日本語`,
-    value: `ja_jp`
-  },
-  {
-    label: `Русский`,
-    value: `ru_ru`
-  },
-  {
-    label: `Deutsch`,
-    value: `de_de`
-  },
-  {
-    label: `Français`,
-    value: `fr_fr`
-  },
-  {
-    label: `Português Brasileiro`,
-    value: `pt_br`
-  },
-  {
-    label: `Thai`,
-    value: `th_th`
-  },
-  {
-    label: `Español`,
-    value: `es_es`
-  },
-  {
-    label: `한국어`,
-    value: `ko_kr`
-  },
-  {
-    label: `Türkçe`,
-    value: `tr_tr`
-  }
-];
-
+export const SUPPORTED_LANGS = [{ label: "简体中文", value: "zh_cn" }];
 export const LANGUAGE_KEY = "LANGUAGE";
 
 let i18n: I18n;
 
-export function toStandardLang(lang?: string) {
-  if (!lang) return "en_us";
-  return lang.replace("-", "_").toLowerCase();
+export function toStandardLang(_lang?: string) {
+  return "zh_cn";
 }
 
-export async function initInstallPageFlow(language: string) {
-  await updateSettings().execute({
-    data: {
-      language
-    }
-  });
-  return language;
-}
-
-// I18n init configuration
-// If you want to add the language of your own country, you need to add the code here.
-const messages: Record<string, any> = {};
-const normalizeLangModule = (langModule: any) => {
-  // `import.meta.glob` returns module objects; JSON content lives on `default`.
-  // Falling back keeps compatibility if a plugin already returns plain objects.
-  return langModule?.default ?? langModule;
-};
-async function initI18n(lang: string) {
+export async function initI18n(_lang?: string) {
   const { state } = useAppStateStore();
-  lang = toStandardLang(lang);
-
-  const langFiles = import.meta.glob("../../../languages/*.json");
-  for (const path in langFiles) {
-    const langFile = langFiles[path];
-    if (typeof langFile !== "function") continue;
-
-    if (state.isInstall) {
-      if (!toStandardLang(path).includes(lang)) continue;
-      messages[lang] = normalizeLangModule(await langFiles[path]());
-      break;
-    }
-
-    for (const l of SUPPORTED_LANGS) {
-      if (!toStandardLang(path).includes(l.value)) continue;
-      messages[l.value] = normalizeLangModule(await langFiles[path]());
-    }
-  }
-
+  state.language = "zh_cn";
   i18n = createI18n({
     allowComposition: true,
-    globalInjection: true,
-    locale: lang,
-    fallbackLocale: toStandardLang("en_us"),
-    messages: messages
+    locale: "zh_cn",
+    fallbackLocale: "zh_cn",
+    messages: { zh_cn: zhCN }
   });
 }
 
@@ -117,52 +28,48 @@ export function getI18nInstance() {
   return i18n;
 }
 
-const getSupportLanguages = (): string[] => {
-  return SUPPORTED_LANGS.map((v) => v.value);
-};
+const getSupportLanguages = (): string[] => ["zh_cn"];
+const searchSupportLanguage = (_lang: string) => "zh_cn";
 
-const searchSupportLanguage = (lang: string) => {
-  const findLang = getSupportLanguages().find((v) => v.includes(toStandardLang(lang)));
-  if (findLang) return findLang;
-  return "en_us";
-};
-
-const setLanguage = (lang: string, reload = true) => {
-  lang = toStandardLang(lang);
-  localStorage.setItem(LANGUAGE_KEY, lang);
-  i18n.global.locale = lang;
+const setLanguage = (_lang: string, reload = true) => {
+  localStorage.setItem(LANGUAGE_KEY, "zh_cn");
+  if (i18n?.global) i18n.global.locale = "zh_cn";
   if (reload) window.location.reload();
 };
 
-const getCurrentLang = (): string => {
-  const curLang = String(i18n.global.locale).toLowerCase();
-  return searchSupportLanguage(curLang);
-};
+const getCurrentLang = (): string => "zh_cn";
+const getInitLanguage = (): string => "zh_cn";
+const isCN = () => true;
+const isEN = () => false;
 
-// Only for first install page
-const getInitLanguage = (): string => {
-  const curLang = String(i18n.global.locale).toLowerCase();
-  const lang = searchSupportLanguage(curLang);
-  if (lang !== "zh_cn" && lang !== "zh_tw") {
-    return "en_us";
+// Kept as a compatibility helper for callers which resolve missing message keys.
+// Any fallback uses the sole supported Chinese locale.
+// eslint-disable-next-line no-unused-vars
+export type TranslateFn = (...args: any[]) => string;
+
+const isEmptyTranslation = (value: unknown): boolean =>
+  value === "" || value === null || value === undefined;
+
+export function resolveWithEnglishFallback(translate: TranslateFn, args: any[]): string {
+  const primary = translate(...args);
+  if (!isEmptyTranslation(primary)) return primary;
+
+  const [key, ...rest] = args;
+  const chineseArgs: any[] = [key, "zh_cn"];
+  for (const arg of rest) {
+    if (arg !== null && typeof arg === "object") chineseArgs.push(arg);
   }
-  return lang;
-};
 
-const isCN = () => {
-  return (
-    getCurrentLang() === "zh_cn" ||
-    getCurrentLang() === "zh_tw" ||
-    window.navigator.language.includes("zh")
-  );
-};
-
-const isEN = () => {
-  return getCurrentLang() === "en_us";
-};
+  const chinese = translate(...chineseArgs);
+  return isEmptyTranslation(chinese) ? primary : chinese;
+}
 
 const $t = (...args: any[]): string => {
-  return (i18n.global.t as Function)(...args);
+  if (!i18n?.global?.t) return "";
+  return resolveWithEnglishFallback(
+    (...innerArgs: any[]) => (i18n.global.t as Function)(...innerArgs),
+    args
+  );
 };
 const t = $t;
 
@@ -173,7 +80,6 @@ export {
   getCurrentLang,
   getInitLanguage,
   getSupportLanguages,
-  initI18n,
   isCN,
   isEN,
   searchSupportLanguage,

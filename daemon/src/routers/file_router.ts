@@ -1,10 +1,11 @@
 import { t } from "i18next";
+import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { globalConfiguration, globalEnv } from "../entity/config";
 import Instance, { GLOBAL_INSTANCE_UUID_KEY } from "../entity/instance/instance";
 import { $t } from "../i18n";
-import downloadManager from "../service/download_manager";
+import downloadManager, { DOWNLOAD_STATUS } from "../service/download_manager";
 import { getFileManager, getWindowsDisks } from "../service/file_router_service";
 import logger from "../service/log";
 import * as protocol from "../service/protocol";
@@ -23,31 +24,56 @@ function getErrorMessage(error: any) {
   return error?.message || String(error);
 }
 
-function assertBatchFileOperationSuccess(
+function isSameOrChildPath(parentPath: string, candidatePath: string) {
+  const relative = path.relative(path.resolve(parentPath), path.resolve(candidatePath));
+  return (
+    relative === "" ||
+    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
+  );
+}
+
+function getActiveTransfersWithinPath(targetPath: string, instanceUuid: string, fileManager: ReturnType<typeof getFileManager>) {
+  const absoluteTarget = path.resolve(fileManager.toAbsolutePath(targetPath));
+  const uploadTasks = Array.from(uploadManager.getUploads())
+    .map(([id, writer]) => ({ id, writer, path: writer.path, instanceUuid: writer.instance.instanceUuid }))
+    .filter(
+      (task) =>
+        task.instanceUuid === instanceUuid && isSameOrChildPath(absoluteTarget, task.path)
+    );
+  const downloadTasks = downloadManager.tasks.filter(
+    (task) =>
+      task.instanceUuid === instanceUuid &&
+      task.status === DOWNLOAD_STATUS.DOWNLOADING &&
+      isSameOrChildPath(absoluteTarget, task.path)
+  );
+  return { uploadTasks, downloadTasks };
+}
+
+function createBatchFileOperationResponse(results: BatchFileOperationResult[]) {
+  const success = results.filter((result) => result.success).length;
+  const failedResults = results.filter((result) => !result.success);
+  return { success, failed: failedResults.length, total: results.length, results };
+}
+
+function logBatchFileOperation(
   operationName: string,
   instanceUuid: string,
   results: BatchFileOperationResult[]
 ) {
   const failedResults = results.filter((result) => !result.success);
-  if (failedResults.length === 0) return;
-
-  logger.error(
-    $t("TXT_CODE_6a365d01"),
-    operationName,
-    instanceUuid,
-    JSON.stringify(failedResults)
-  );
-  const detail = failedResults
-    .slice(0, 5)
-    .map((result) => `${result.target}: ${result.error || $t("TXT_CODE_6a365d01")}`)
-    .join("; ");
-  throw new Error(
-    $t("TXT_CODE_file_router.batchFailure", {
-      operationName,
-      count: failedResults.length,
-      detail
-    })
-  );
+  if (failedResults.length > 0) {
+    logger.warn(
+      $t("TXT_CODE_file_router.batchFailure", {
+        operationName,
+        count: failedResults.length,
+        detail: failedResults
+          .slice(0, 5)
+          .map((result) => `${result.target}: ${result.error || $t("TXT_CODE_6a365d01")}`)
+          .join("; ")
+      }),
+      instanceUuid
+    );
+  }
 }
 
 // Some routers operate router authentication middleware
@@ -64,7 +90,7 @@ routerApp.use((event, ctx, data, next) => {
 
     if (
       [Instance.STATUS_BUSY, Instance.STATUS_STARTING].includes(instance.status()) &&
-      !["file/list", "file/status"].includes(event)
+      !["file/list", "file/status", "file/recycle_list"].includes(event)
     ) {
       return protocol.error(ctx, event, {
         instanceUuid: instanceUuid,
@@ -156,7 +182,7 @@ routerApp.on("file/status", async (ctx, data) => {
     const fileManager = getFileManager(data.instanceUuid);
 
     const downloadTasks = downloadManager.tasks
-      .filter((t) => fileManager.checkPath(t.path))
+      .filter((t) => t.instanceUuid === data.instanceUuid && fileManager.checkPath(t.path))
       .map((t) => {
         let relativePath = path.relative(fileManager.toAbsolutePath(), t.path);
         relativePath = relativePath.replace(/\\/g, "/");
@@ -216,7 +242,7 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
     const url = data.url;
     const fileName = data.fileName;
 
-    if (!checkSafeUrl(url)) {
+    if (!(await checkSafeUrl(url))) {
       protocol.responseError(ctx, t("TXT_CODE_3fe1b194"), {
         disablePrint: true
       });
@@ -224,11 +250,15 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
     }
 
     const fileManager = getFileManager(data.instanceUuid);
-    fileManager.checkPath(fileName);
+    if (!fileManager.checkPath(fileName)) throw new Error($t("TXT_CODE_system_file.illegalAccess"));
     const targetPath = fileManager.toAbsolutePath(fileName);
 
     // Start download in background
     const fallbackUrl = data.fallbackUrl;
+    if (fallbackUrl && !(await checkSafeUrl(fallbackUrl))) {
+      protocol.responseError(ctx, t("TXT_CODE_3fe1b194"), { disablePrint: true });
+      return;
+    }
 
     const maxDownloadFromUrlFileCount = globalConfiguration.config.maxDownloadFromUrlFileCount;
     if (
@@ -241,7 +271,7 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
       return;
     }
 
-    downloadManager.downloadFromUrl(url, targetPath, fallbackUrl).catch((err) => {
+    downloadManager.downloadFromUrl(url, targetPath, fileManager, data.instanceUuid, fallbackUrl).catch((err) => {
       if (err.name === "CanceledError") return;
       logger.error(`Download failed: ${url} -> ${targetPath}`, err);
     });
@@ -253,17 +283,18 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
 });
 
 // stop download from url
-routerApp.on("file/download_from_url_stop", (ctx, data) => {
+routerApp.on("file/download_from_url_stop", async (ctx, data) => {
   try {
     if (data.taskId) {
-      const result = downloadManager.stopById(data.taskId);
+      const result = await downloadManager.stopById(data.taskId, data.instanceUuid);
       protocol.response(ctx, result);
     } else if (data.instanceUuid) {
       const fileManager = getFileManager(data.instanceUuid);
-      fileManager.checkPath(data.fileName);
+      if (!fileManager.checkPath(data.fileName))
+        throw new Error($t("TXT_CODE_system_file.illegalAccess"));
       const targetPath = fileManager.toAbsolutePath(data.fileName);
 
-      const result = downloadManager.stop(targetPath);
+      const result = await downloadManager.stop(targetPath, data.instanceUuid);
       protocol.response(ctx, result);
     } else {
       protocol.responseError(ctx, "taskId or fileName is required");
@@ -276,14 +307,25 @@ routerApp.on("file/download_from_url_stop", (ctx, data) => {
 // copy the file
 routerApp.on("file/copy", async (ctx, data) => {
   try {
-    // [["a.txt","b.txt"],["cxz","zzz"]]
     const targets = data.targets;
+    if (!Array.isArray(targets) || targets.length > 100)
+      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
-      const source = String(target[0]);
-      const dest = String(target[1]);
+      const source = Array.isArray(target) ? String(target[0]) : "";
+      const dest = Array.isArray(target) ? String(target[1]) : "";
       try {
+        const sourceTransfers = getActiveTransfersWithinPath(source, data.instanceUuid, fileManager);
+        const destinationTransfers = getActiveTransfersWithinPath(dest, data.instanceUuid, fileManager);
+        if (
+          sourceTransfers.uploadTasks.length ||
+          sourceTransfers.downloadTasks.length ||
+          destinationTransfers.uploadTasks.length ||
+          destinationTransfers.downloadTasks.length
+        ) {
+          throw new Error($t("TXT_CODE_file_router.activeTransferConflict"));
+        }
         await fileManager.copy(source, dest);
         results.push({
           target: `${source} -> ${dest}`,
@@ -297,8 +339,8 @@ routerApp.on("file/copy", async (ctx, data) => {
         });
       }
     }
-    assertBatchFileOperationSuccess($t("TXT_CODE_13ae6a93"), data.instanceUuid, results);
-    protocol.response(ctx, true);
+    logBatchFileOperation($t("TXT_CODE_13ae6a93"), data.instanceUuid, results);
+    protocol.response(ctx, createBatchFileOperationResponse(results));
   } catch (error: any) {
     protocol.responseError(ctx, error);
   }
@@ -307,14 +349,25 @@ routerApp.on("file/copy", async (ctx, data) => {
 // move the file
 routerApp.on("file/move", async (ctx, data) => {
   try {
-    // [["a.txt","b.txt"],["cxz","zzz"]]
     const targets = data.targets;
+    if (!Array.isArray(targets) || targets.length > 100)
+      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
-      const source = String(target[0]);
-      const dest = String(target[1]);
+      const source = Array.isArray(target) ? String(target[0]) : "";
+      const dest = Array.isArray(target) ? String(target[1]) : "";
       try {
+        const sourceTransfers = getActiveTransfersWithinPath(source, data.instanceUuid, fileManager);
+        const destinationTransfers = getActiveTransfersWithinPath(dest, data.instanceUuid, fileManager);
+        if (
+          sourceTransfers.uploadTasks.length ||
+          sourceTransfers.downloadTasks.length ||
+          destinationTransfers.uploadTasks.length ||
+          destinationTransfers.downloadTasks.length
+        ) {
+          throw new Error($t("TXT_CODE_file_router.activeTransferConflict"));
+        }
         await fileManager.move(source, dest);
         results.push({
           target: `${source} -> ${dest}`,
@@ -328,8 +381,8 @@ routerApp.on("file/move", async (ctx, data) => {
         });
       }
     }
-    assertBatchFileOperationSuccess($t("TXT_CODE_file_router.move"), data.instanceUuid, results);
-    protocol.response(ctx, true);
+    logBatchFileOperation($t("TXT_CODE_file_router.move"), data.instanceUuid, results);
+    protocol.response(ctx, createBatchFileOperationResponse(results));
   } catch (error: any) {
     protocol.responseError(ctx, error);
   }
@@ -339,21 +392,21 @@ routerApp.on("file/move", async (ctx, data) => {
 routerApp.on("file/delete", async (ctx, data) => {
   try {
     const targets = data.targets;
+    if (!Array.isArray(targets) || targets.length > 100)
+      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
       const currentTarget = String(target);
       try {
-        const path = fileManager.toAbsolutePath(currentTarget);
-        const uploadTask = uploadManager.getByPath(path);
-        const downloadTask = downloadManager.tasks.find((t) => t.path === path);
-        if (uploadTask != undefined) {
-          await uploadTask.writer.stop(currentTarget);
-        } else if (downloadTask != undefined) {
-          await downloadManager.stopAndDelete(path, currentTarget);
-        } else {
-          await fileManager.delete(currentTarget);
-        }
+        const { uploadTasks, downloadTasks } = getActiveTransfersWithinPath(
+          currentTarget,
+          data.instanceUuid,
+          fileManager
+        );
+        for (const task of uploadTasks) await task.writer.stop();
+        for (const task of downloadTasks) await downloadManager.stop(task.path, data.instanceUuid);
+        await fileManager.delete(currentTarget);
         results.push({
           target: currentTarget,
           success: true
@@ -366,8 +419,40 @@ routerApp.on("file/delete", async (ctx, data) => {
         });
       }
     }
-    assertBatchFileOperationSuccess($t("TXT_CODE_6f2c1806"), data.instanceUuid, results);
-    protocol.response(ctx, true);
+    logBatchFileOperation($t("TXT_CODE_6f2c1806"), data.instanceUuid, results);
+    protocol.response(ctx, createBatchFileOperationResponse(results));
+  } catch (error: any) {
+    protocol.responseError(ctx, error);
+  }
+});
+
+routerApp.on("file/recycle_list", async (ctx, data) => {
+  try {
+    const fileManager = getFileManager(data.instanceUuid);
+    const page = Number(data.page ?? 0);
+    const pageSize = Number(data.pageSize ?? 40);
+    const result = await fileManager.listRecycleBin(page, pageSize);
+    protocol.response(ctx, result);
+  } catch (error: any) {
+    protocol.responseError(ctx, error);
+  }
+});
+
+routerApp.on("file/recycle_restore", async (ctx, data) => {
+  try {
+    const fileManager = getFileManager(data.instanceUuid);
+    const result = await fileManager.restoreFromRecycleBin(String(data.id || ""));
+    protocol.response(ctx, result);
+  } catch (error: any) {
+    protocol.responseError(ctx, error);
+  }
+});
+
+routerApp.on("file/recycle_empty", async (ctx, data) => {
+  try {
+    const fileManager = getFileManager(data.instanceUuid);
+    const result = await fileManager.emptyRecycleBin();
+    protocol.response(ctx, result);
   } catch (error: any) {
     protocol.responseError(ctx, error);
   }

@@ -67,3 +67,38 @@ export interface BatchChmodResult {
   total: number;
   results: BatchChmodResultItem[];
 }
+
+export interface BatchFileOperationResultItem {
+  target: string;
+  success: boolean;
+  error?: string;
+}
+
+export interface BatchFileOperationResult {
+  success: number;
+  failed: number;
+  total: number;
+  results: BatchFileOperationResultItem[];
+}
+
+export interface RecycleBinItem {
+  id: string;
+  name: string;
+  path: string;
+  deletedAt: string;
+  type: "file" | "directory" | "link" | "other";
+  size: number;
+}
+
+export interface RecycleBinPage {
+  items: RecycleBinItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface RecycleBinEmptyResult {
+  total: number;
+  removed: number;
+  failed: number;
+}

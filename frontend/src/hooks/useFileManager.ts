@@ -12,9 +12,12 @@ import {
   downloadAddress,
   downloadFromUrl as downloadFromUrlApi,
   downloadFromUrlStop as downloadFromUrlStopApi,
+  emptyRecycleBin as emptyRecycleBinApi,
+  getRecycleBin as getRecycleBinApi,
   fileList as getFileListApi,
   getFileStatus as getFileStatusApi,
   moveFile as moveFileApi,
+  restoreRecycleBinItem as restoreRecycleBinItemApi,
   touchFile as touchFileApi,
   uploadAddress
 } from "@/services/apis/fileManager";
@@ -31,9 +34,9 @@ import type {
   DownloadFileConfigItem,
   FileStatus,
   OperationForm,
-  Permission
+  Permission,
+  RecycleBinItem
 } from "@/types/fileManager";
-import { ExclamationCircleOutlined } from "@ant-design/icons-vue";
 import { useLocalStorage } from "@vueuse/core";
 import { message, Modal } from "ant-design-vue";
 import type { Key } from "ant-design-vue/es/table/interface";
@@ -255,6 +258,15 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     type: "copy" | "move";
     value: string[];
   }>();
+  const recycleBin = reactive({
+    open: false,
+    loading: false,
+    emptying: false,
+    page: 0,
+    pageSize: 40,
+    total: 0,
+    items: [] as RecycleBinItem[]
+  });
 
   const dialog = ref({
     show: false,
@@ -412,24 +424,52 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   const paste = async () => {
     if (!clipboard?.value?.type || !clipboard.value.value)
       return reportErrorMsg(t("TXT_CODE_b152cd75"));
-    const execute = clipboard.value.type == "copy" ? copyFileApi().execute : moveFileApi().execute;
+    const api = clipboard.value.type == "copy" ? copyFileApi() : moveFileApi();
+    const { state: resultState, execute } = api;
+    const pairs = clipboard.value.value.map((source) => [
+      source,
+      joinCurrentPath(source.split("/")[source.split("/").length - 1])
+    ]);
     try {
       await execute({
         params: {
           ...getInstanceParams()
         },
         data: {
-          targets: clipboard.value.value.map((e) => [
-            e,
-            joinCurrentPath(e.split("/")[e.split("/").length - 1])
-          ])
+          targets: pairs
         }
       });
+      const result = resultState.value;
+      if (!result || !Array.isArray(result.results))
+        throw new Error(t("TXT_CODE_file.recycle.unsupportedBatchResult"));
       await getFileList();
-      message.success(t("TXT_CODE_93d4b66a"));
-      clearSelected();
-      clipboard.value.value = [];
+      const failures = result.results.filter((item) => !item.success);
+      if (failures.length > 0) {
+        clipboard.value.value = pairs
+          .filter(([source, destination]) => failures.some((item) => item.target === `${source} -> ${destination}`))
+          .map(([source]) => source);
+        message.warning(
+          t("TXT_CODE_file.recycle.partialTransfer", {
+            success: result.success,
+            failed: result.failed
+          })
+        );
+        Modal.error({
+          icon: null,
+          title: t("TXT_CODE_file.recycle.transferFailedTitle"),
+          content: createVNode("ul", { class: "file-delete-confirm-list" }, [
+            ...failures.map((item) =>
+              createVNode("li", { title: item.target }, `${item.target}: ${item.error || ""}`)
+            )
+          ])
+        });
+      } else {
+        message.success(t("TXT_CODE_93d4b66a"));
+        clearSelected();
+        clipboard.value.value = [];
+      }
     } catch (error: any) {
+      await getFileList().catch(() => {});
       reportErrorMsg(error.message);
     }
   };
@@ -454,7 +494,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   };
 
   const deleteFile = async (file?: string) => {
-    const { execute } = deleteFileApi();
+    const { state: resultState, execute } = deleteFileApi();
     const useDeleteFileApi = async (files: string[]) => {
       if (files.length === 0) return reportErrorMsg(t("TXT_CODE_f41ad30a"));
       try {
@@ -466,25 +506,172 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
             targets: files
           }
         });
-        await getFileList();
-        message.success(t("TXT_CODE_cae10a08"));
+        const result = resultState.value;
+        if (!result || !Array.isArray(result.results))
+          throw new Error(t("TXT_CODE_file.recycle.unsupportedBatchResult"));
+
+        const succeeded = Number(result.success) || 0;
+        const failures = result.results.filter((item) => !item.success);
+        if (succeeded > 0) {
+          clearSelected();
+          await getFileList();
+        }
+        if (failures.length > 0) {
+          message.warning(
+            t("TXT_CODE_file.recycle.partialDelete", {
+              success: succeeded,
+              failed: failures.length
+            })
+          );
+          Modal.error({
+            icon: null,
+            title: t("TXT_CODE_file.recycle.failedTitle"),
+            content: createVNode("ul", { class: "file-delete-confirm-list" }, [
+              ...failures.map((item) =>
+                createVNode("li", { title: item.target }, `${item.target}: ${item.error || ""}`)
+              )
+            ])
+          });
+        } else {
+          message.success(t("TXT_CODE_file.recycle.deletedCount", { count: succeeded }));
+        }
       } catch (error: any) {
         reportErrorMsg(error.message);
       }
     };
 
+    const files = getSingleOrSelectedPaths(file);
     Modal.confirm({
-      title: t("TXT_CODE_71155575"),
-      icon: createVNode(ExclamationCircleOutlined),
-      content: createVNode("div", { style: "color:red;" }, t("TXT_CODE_6a10302d")),
+      title: t("TXT_CODE_file.recycle.confirmTitle"),
+      content: createVNode("div", { class: "file-delete-confirmation" }, [
+        createVNode(
+          "p",
+          { class: "file-delete-confirm-warning" },
+          t(files.length > 1 ? "TXT_CODE_file.recycle.multiWarning" : "TXT_CODE_file.recycle.singleWarning", {
+            count: files.length
+          })
+        ),
+        createVNode(
+          "ul",
+          { class: "file-delete-confirm-list" },
+          files.map((filePath) => createVNode("li", { title: filePath }, filePath))
+        )
+      ]),
       async onOk() {
-        await useDeleteFileApi(getSingleOrSelectedPaths(file));
+        await useDeleteFileApi(files);
       },
       okType: "danger",
-      okText: t("TXT_CODE_d507abff"),
-      class: "test"
+      okText: t("TXT_CODE_file.recycle.moveToBin"),
+      cancelText: t("TXT_CODE_file.recycle.cancel")
     });
     return;
+  };
+
+  const reloadRecycleBin = async () => {
+    const { state: resultState, execute } = getRecycleBinApi();
+    recycleBin.loading = true;
+    try {
+      await execute({
+        params: {
+          ...getInstanceParams(),
+          page: recycleBin.page,
+          page_size: recycleBin.pageSize
+        }
+      });
+      const result = resultState.value;
+      if (!result) throw new Error(t("TXT_CODE_6a365d01"));
+      recycleBin.items = result.items;
+      recycleBin.total = result.total;
+      return result;
+    } catch (error: any) {
+      reportErrorMsg(error.message);
+      throw error;
+    } finally {
+      recycleBin.loading = false;
+    }
+  };
+
+  const openRecycleBin = async () => {
+    recycleBin.open = true;
+    recycleBin.page = 0;
+    try {
+      await reloadRecycleBin();
+    } catch {}
+  };
+
+  const changeRecycleBinPage = async (page: number) => {
+    recycleBin.page = Math.max(0, page);
+    try {
+      await reloadRecycleBin();
+    } catch {}
+  };
+
+  const restoreRecycleItem = async (item: RecycleBinItem) => {
+    const { execute } = restoreRecycleBinItemApi();
+    try {
+      await execute({
+        params: { ...getInstanceParams() },
+        data: { id: item.id }
+      });
+      message.success(t("TXT_CODE_file.recycle.restored", { path: item.path }));
+      await reloadRecycleBin();
+      await getFileList();
+    } catch (error: any) {
+      reportErrorMsg(error.message);
+    }
+  };
+
+  const emptyRecycleBin = () => {
+    if (recycleBin.loading || recycleBin.emptying || recycleBin.total === 0) return;
+
+    const itemCount = recycleBin.total;
+    Modal.confirm({
+      title: t("TXT_CODE_file.recycle.emptyConfirmTitle"),
+      content: createVNode("div", { class: "file-delete-confirmation" }, [
+        createVNode(
+          "p",
+          { class: "file-delete-confirm-warning" },
+          t("TXT_CODE_file.recycle.emptyConfirmMessage", { count: itemCount })
+        ),
+        createVNode("p", null, t("TXT_CODE_file.recycle.emptyIrreversible"))
+      ]),
+      async onOk() {
+        recycleBin.emptying = true;
+        let refreshAfterOperation = false;
+        try {
+          const { state: resultState, execute } = emptyRecycleBinApi();
+          await execute({ params: { ...getInstanceParams() }, data: {} });
+          const result = resultState.value;
+          if (!result) throw new Error("清空回收站失败，请刷新后重试。");
+
+          refreshAfterOperation = true;
+          recycleBin.page = 0;
+          if (result.failed > 0) {
+            message.error(
+              t("TXT_CODE_file.recycle.emptyPartial", {
+                removed: result.removed,
+                total: result.total,
+                failed: result.failed
+              })
+            );
+          } else {
+            message.success(t("TXT_CODE_file.recycle.emptySuccess", { count: result.removed }));
+          }
+        } catch (error: any) {
+          refreshAfterOperation = true;
+          reportErrorMsg(error?.message || "清空回收站失败。");
+        } finally {
+          recycleBin.emptying = false;
+          if (refreshAfterOperation) {
+            recycleBin.page = 0;
+            await reloadRecycleBin().catch(() => {});
+          }
+        }
+      },
+      okType: "danger",
+      okText: t("TXT_CODE_file.recycle.emptyConfirmAction"),
+      cancelText: t("TXT_CODE_file.recycle.cancel")
+    });
   };
 
   const zipFile = async () => {
@@ -625,7 +812,6 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     const keep = await new Promise<boolean>((onComplete) => {
       Modal.confirm({
         title: t("TXT_CODE_99ca8563"),
-        icon: createVNode(ExclamationCircleOutlined),
         content: createVNode(OverwriteFilesPopUpContent, {
           count: conflictCount,
           fileName: fileName,
@@ -1136,6 +1322,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     dataSource,
     breadcrumbs,
     currentPath,
+    recycleBin,
     permission,
     clipboard,
     selectedRowKeys,
@@ -1157,6 +1344,10 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     paste,
     resetName,
     deleteFile,
+    openRecycleBin,
+    changeRecycleBinPage,
+    restoreRecycleItem,
+    emptyRecycleBin,
     zipFile,
     unzipFile,
     selectedFiles,

@@ -9,31 +9,14 @@ import { useScreen } from "@/hooks/useScreen";
 import { getCurrentLang, t } from "@/lang/i18n";
 import uploadService from "@/services/uploadService";
 import { arrayFilter } from "@/tools/array";
-import { filterFileName, getFileExtName, getFileIcon, isCompressFile } from "@/tools/fileManager";
+import { filterFileName, getFileExtName, isCompressFile } from "@/tools/fileManager";
 import { convertFileSize } from "@/tools/fileSize";
 import type { LayoutCard } from "@/types";
 import type { AntColumnsType } from "@/types/ant";
-import type { DataType } from "@/types/fileManager";
-import {
-  CaretRightOutlined,
-  CloseOutlined,
-  CopyOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  ExclamationCircleOutlined,
-  FileOutlined,
-  FileZipOutlined,
-  FolderOutlined,
-  FormOutlined,
-  KeyOutlined,
-  PauseOutlined,
-  PlusOutlined,
-  ScissorOutlined,
-} from "@ant-design/icons-vue";
+import type { DataType, RecycleBinItem } from "@/types/fileManager";
 import { Modal, type ItemType, type UploadChangeParam, type UploadProps } from "ant-design-vue";
 import dayjs from "dayjs";
-import { computed, h, nextTick, onMounted, onUnmounted, ref, watch, type CSSProperties } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, type CSSProperties } from "vue";
 import FileEditor from "./dialogs/FileEditor.vue";
 
 const props = defineProps<{
@@ -59,6 +42,7 @@ const {
   clipboard,
   currentDisk,
   isMultiple,
+  recycleBin,
   activeTab,
   currentTabs,
   onEditTabs,
@@ -71,6 +55,10 @@ const {
   paste,
   resetName,
   deleteFile,
+  openRecycleBin,
+  changeRecycleBinPage,
+  restoreRecycleItem,
+  emptyRecycleBin,
   zipFile,
   unzipFile,
   downloadFile,
@@ -162,6 +150,50 @@ const columns = computed(() => {
     }
   ]);
 });
+
+const recycleColumns = computed<AntColumnsType[]>(() =>
+  arrayFilter<AntColumnsType>([
+    {
+      align: "left",
+      title: t("TXT_CODE_file.recycle.tablePath"),
+      dataIndex: "path",
+      key: "path",
+      ellipsis: true,
+      minWidth: isPhone.value ? 170 : 300
+    },
+    {
+      align: "center",
+      title: t("TXT_CODE_file.recycle.tableType"),
+      dataIndex: "type",
+      key: "type",
+      width: 110,
+      condition: () => !isPhone.value
+    },
+    {
+      align: "center",
+      title: t("TXT_CODE_file.recycle.tableDeletedAt"),
+      dataIndex: "deletedAt",
+      key: "deletedAt",
+      width: 175,
+      condition: () => !isPhone.value
+    },
+    {
+      align: "right",
+      title: t("TXT_CODE_file.recycle.tableSize"),
+      dataIndex: "size",
+      key: "size",
+      width: 100,
+      condition: () => !isPhone.value
+    },
+    {
+      align: "center",
+      title: t("TXT_CODE_fe731dfc"),
+      dataIndex: "actions",
+      key: "actions",
+      width: isPhone.value ? 104 : 190
+    }
+  ])
+);
 
 let uploading = false;
 const uploadProgress = computed(() => {
@@ -280,7 +312,6 @@ const processUploadItems = (files: File[], folders: FileSystemEntry[]) => {
 
   Modal.confirm({
     title: t("TXT_CODE_52bc24ec"),
-    icon: h(ExclamationCircleOutlined),
     content: `${t("TXT_CODE_52bc24ec")} ${name} ?`,
     onOk() {
       if (files.length > 0) {
@@ -371,18 +402,15 @@ const menuList = (record: DataType, options: { hideDelete?: boolean } = {}) =>
     {
       label: t("TXT_CODE_b147fabc"),
       key: "new",
-      icon: h(PlusOutlined),
       children: [
         {
           label: t("TXT_CODE_cfc657db"),
           key: "newFolder",
-          icon: h(FolderOutlined),
           onClick: () => touchFile(true)
         },
         {
           label: t("TXT_CODE_1e0b63b6"),
           key: "newFile",
-          icon: h(FileOutlined),
           onClick: () => touchFile()
         }
       ],
@@ -391,60 +419,51 @@ const menuList = (record: DataType, options: { hideDelete?: boolean } = {}) =>
     {
       label: t("TXT_CODE_a64f3007"),
       key: "unzip",
-      icon: h(FileZipOutlined),
       onClick: () => unzipFile(record.name),
       condition: () => record.type === 1 && isCompressFile(record.name)
     },
     {
       label: t("TXT_CODE_ad207008"),
       key: "edit",
-      icon: h(EditOutlined),
       onClick: () => editFile(record.name),
       condition: () => !isMultiple.value && record.type === 1
     },
     {
       label: t("TXT_CODE_65b21404"),
       key: "download",
-      icon: h(DownloadOutlined),
       onClick: () => downloadFile(record.name),
       condition: () => !isMultiple.value && record.type === 1
     },
     {
       label: t("TXT_CODE_46c4169b"),
       key: "cut",
-      icon: h(ScissorOutlined),
       onClick: () => setClipBoard("move")
     },
     {
       label: t("TXT_CODE_13ae6a93"),
       key: "copy",
-      icon: h(CopyOutlined),
       onClick: () => setClipBoard("copy")
     },
     {
       label: t("TXT_CODE_c83551f5"),
       key: "rename",
-      icon: h(FormOutlined),
       onClick: () => resetName(record.name),
       condition: () => !isMultiple.value
     },
     {
       label: t("TXT_CODE_16853efe"),
       key: "changePermission",
-      icon: h(KeyOutlined),
       onClick: () => changePermission(record.name, record.mode),
       condition: () => fileStatus.value?.platform !== "win32"
     },
     {
       label: t("TXT_CODE_88122886"),
       key: "zip",
-      icon: h(FileZipOutlined),
       onClick: () => zipFile()
     },
     {
       label: t("TXT_CODE_ecbd7449"),
       key: "delete",
-      icon: h(DeleteOutlined),
       style: {
         color: "var(--color-red-5)"
       },
@@ -557,6 +576,9 @@ onUnmounted(() => {
               <a-button @click="reloadList()">
                 {{ t("TXT_CODE_a53573af") }}
               </a-button>
+              <a-button @click="openRecycleBin">
+                {{ t("TXT_CODE_file.recycle.open") }}
+              </a-button>
 
               <a-dropdown v-if="isMultiple">
                 <template #overlay>
@@ -587,7 +609,9 @@ onUnmounted(() => {
                 :placeholder="t('TXT_CODE_7cad42a5')"
                 allow-clear
                 @change="handleSearchChange()"
-              />
+              >
+                <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+              </a-input>
             </div>
           </template>
         </BetweenMenus>
@@ -618,23 +642,32 @@ onUnmounted(() => {
                   :retries="uTask!.retries"
                 />
               </div>
-              <caret-right-outlined
+              <a-button
                 v-if="uploadData.suspending"
-                style="margin-left: 5px"
-                type="button"
+                type="link"
+                size="small"
+                :aria-label="t('TXT_CODE_ed3fc23')"
                 @click="uploadService.unsuspend()"
-              />
-              <pause-outlined
+              >
+                {{ t("TXT_CODE_ed3fc23") }}
+              </a-button>
+              <a-button
                 v-else
-                style="margin-left: 5px"
-                type="button"
+                type="link"
+                size="small"
+                :aria-label="t('TXT_CODE_upload_pause')"
                 @click="uploadService.suspend()"
-              />
-              <close-outlined
-                style="margin-left: 5px"
-                type="button"
+              >
+                {{ t("TXT_CODE_upload_pause") }}
+              </a-button>
+              <a-button
+                type="link"
+                size="small"
+                :aria-label="t('TXT_CODE_7ec87e8a')"
                 @click="uploadService.stop()"
-              />
+              >
+                {{ t("TXT_CODE_7ec87e8a") }}
+              </a-button>
             </div>
             <div v-if="uploadData.current" class="flex-nowrap w-100">
               <a-progress
@@ -655,9 +688,14 @@ onUnmounted(() => {
               v-model:activeKey="activeTab"
               type="editable-card"
               class="file-tabs"
+              :locale="{
+                addAriaLabel: t('TXT_CODE_file.addTab'),
+                removeAriaLabel: t('TXT_CODE_file.closeTab')
+              }"
               @edit="onEditTabs"
               @change="(key) => handleChangeTab(key as string)"
             >
+              <template #addIcon>{{ t("TXT_CODE_file.addTab") }}</template>
               <a-tab-pane v-for="b in currentTabs" :key="b.key" :tab="b.name" :closable="true">
               </a-tab-pane>
             </a-tabs>
@@ -697,12 +735,15 @@ onUnmounted(() => {
             <div v-for="(dTask, index) in fileStatus?.downloadTasks" :key="index">
               <div class="flex-nowrap w-100">
                 <a-typography-text :ellipsis="true" :content="dTask.path.split(/[\\/]/).pop()" />
-                <close-outlined
+                <a-button
                   v-if="dTask.status === 0"
-                  style="margin-left: 5px; cursor: pointer; color: #ff4d4f"
-                  type="button"
+                  type="link"
+                  size="small"
+                  :aria-label="t('TXT_CODE_a0451c97')"
                   @click="stopDownloadFileFromUrl(dTask.taskId)"
-                />
+                >
+                  {{ t("TXT_CODE_a0451c97") }}
+                </a-button>
               </div>
               <div class="flex-nowrap w-100">
                 <a-progress
@@ -719,6 +760,9 @@ onUnmounted(() => {
                   {{ convertFileSize(dTask.total.toString()) }}
                 </a-typography-text>
               </div>
+              <a-typography-text v-if="dTask.error" type="danger" class="file-transfer-error">
+                {{ dTask.error }}
+              </a-typography-text>
             </div>
 
             <p
@@ -758,12 +802,6 @@ onUnmounted(() => {
                       class="file-name"
                       @click="handleClickFile(record as DataType)"
                     >
-                      <span class="mr-4">
-                        <component
-                          :is="getFileIcon(record.name, record.type)"
-                          style="font-size: 16px"
-                        />
-                      </span>
                       {{ record.name }}
                     </a-button>
                   </template>
@@ -922,6 +960,71 @@ onUnmounted(() => {
     :instance-id="instanceId"
     @save="getFileList"
   />
+
+  <a-modal
+    v-model:open="recycleBin.open"
+    :title="t('TXT_CODE_file.recycle.title')"
+    :width="920"
+    :footer="null"
+  >
+    <div class="recycle-bin-toolbar">
+      <p class="recycle-bin-note">{{ t("TXT_CODE_file.recycle.description") }}</p>
+      <a-button
+        danger
+        :disabled="recycleBin.total === 0 || recycleBin.loading || recycleBin.emptying"
+        :loading="recycleBin.emptying"
+        @click="emptyRecycleBin"
+      >
+        {{ t("TXT_CODE_file.recycle.emptyButton") }}
+      </a-button>
+    </div>
+    <a-spin :spinning="recycleBin.loading || recycleBin.emptying">
+      <a-table
+        :data-source="recycleBin.items"
+        :columns="recycleColumns"
+        :row-key="(item: RecycleBinItem) => item.id"
+        :pagination="false"
+        :scroll="isPhone ? { y: 360 } : { x: 'max-content', y: 360 }"
+        size="small"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'type'">
+            {{ t(`TXT_CODE_file.recycle.type.${record.type}`) }}
+          </template>
+          <template v-else-if="column.key === 'deletedAt'">
+            {{ dayjs(record.deletedAt).format("YYYY-MM-DD HH:mm:ss") }}
+          </template>
+          <template v-else-if="column.key === 'size'">
+            {{ record.size > 0 ? convertFileSize(String(record.size)) : "--" }}
+          </template>
+          <template v-else-if="column.key === 'actions'">
+            <div class="recycle-bin-actions">
+              <a-button
+                type="link"
+                size="small"
+                :disabled="recycleBin.loading || recycleBin.emptying"
+                @click="restoreRecycleItem(record as RecycleBinItem)"
+              >
+                {{ t("TXT_CODE_file.recycle.restore") }}
+              </a-button>
+            </div>
+          </template>
+        </template>
+        <template #emptyText>
+          <span>{{ t("TXT_CODE_file.recycle.empty") }}</span>
+        </template>
+      </a-table>
+      <div class="recycle-bin-pagination" v-if="recycleBin.total > recycleBin.pageSize">
+        <a-pagination
+          :current="recycleBin.page + 1"
+          :page-size="recycleBin.pageSize"
+          :total="recycleBin.total"
+          size="small"
+          @change="(page: number) => changeRecycleBinPage(page - 1)"
+        />
+      </div>
+    </a-spin>
+  </a-modal>
 </template>
 
 <style lang="scss" scoped>
@@ -1032,6 +1135,75 @@ onUnmounted(() => {
 .file-breadcrumbs-input {
   flex: 1;
   border-radius: var(--button-radius);
+}
+
+.file-transfer-error {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: -12px 0 8px;
+}
+
+.recycle-bin-note {
+  flex: 1;
+  margin: 0;
+  padding: 7px 9px;
+  border-left: 3px solid var(--color-primary-6);
+  background: var(--background-color-white);
+}
+
+.recycle-bin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.recycle-bin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+
+  :deep(.ant-btn-link) {
+    padding: 0 4px;
+    height: 24px;
+  }
+}
+
+.recycle-bin-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .recycle-bin-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+:global(.file-delete-confirmation .file-delete-confirm-warning) {
+  margin: 0 0 8px;
+  color: #842323;
+  font-weight: 600;
+}
+
+:global(.file-delete-confirm-list) {
+  max-height: 240px;
+  overflow: auto;
+  margin: 0;
+  padding: 7px 8px 7px 30px;
+  border-top: 1px solid #9d9d9d;
+  border-bottom: 1px solid #9d9d9d;
+  background: #fff;
+  color: #202020;
+  font-family: var(--font-family-mono, "Courier New", monospace);
+  overflow-wrap: anywhere;
+}
+
+:global(.file-delete-confirm-list li + li) {
+  margin-top: 3px;
 }
 
 :deep(.ant-table-small .ant-table-cell) {

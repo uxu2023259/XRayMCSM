@@ -10,11 +10,22 @@ import Instance from "./instance/instance";
 type ChunkRange = { start: number; end: number };
 
 export default class FileWriter {
+  private static readonly activeTargets = new Set<string>();
+
+  private static getTargetLockKey(targetPath: string) {
+    const normalized = path.resolve(targetPath);
+    return process.platform === "win32" ? normalized.toLowerCase() : normalized;
+  }
+
   readonly path: string;
   id?: string;
   cwd?: string;
   private releaseLock?: () => Promise<void>;
   private fd: number | null = null;
+  private readonly stagingPath: string;
+  private readonly targetLockKey: string;
+  private finishing?: Promise<void>;
+  private stopped = false;
   readonly received: ChunkRange[] = [];
   lastUpdate: number = Date.now();
 
@@ -25,13 +36,17 @@ export default class FileWriter {
     private unzip: boolean,
     private zipCode: string,
     filePath: string,
-    private deleteAfterUnzip: boolean = false
+    private deleteAfterUnzip: boolean = false,
+    private overwrite: boolean = true
   ) {
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error("Invalid upload size");
     if (!FileManager.checkFileName(path.basename(this.filename)))
       throw new Error("Access denied: Malformed file name");
 
     this.path = filePath;
     this.cwd = instance.absoluteCwdPath();
+    this.targetLockKey = FileWriter.getTargetLockKey(this.path);
+    this.stagingPath = new FileManager(this.cwd).createStagingPath(this.path, "upload");
   }
 
   static async getPath(cwd: string, dir: string, filename: string, overwrite: boolean) {
@@ -49,6 +64,9 @@ export default class FileWriter {
         .check(absolutePath)
         .then((isLock) => isLock)
         .catch(() => false);
+      const activeUpload = FileWriter.activeTargets.has(FileWriter.getTargetLockKey(absolutePath));
+      if ((isLock || activeUpload) && !uploadManager.getByPath(absolutePath))
+        throw new Error("File is locked");
       const isAccess = await fs
         .access(absolutePath)
         .then(() => true)
@@ -78,6 +96,7 @@ export default class FileWriter {
 
   async init() {
     if (this.fd != null) return;
+    if (FileWriter.activeTargets.has(this.targetLockKey)) throw new Error("File is locked");
     let locked = false;
     try {
       if (lockfile.checkSync(this.path)) locked = true;
@@ -85,77 +104,115 @@ export default class FileWriter {
     if (locked) {
       throw new Error("File is locked");
     }
+    FileWriter.activeTargets.add(this.targetLockKey);
+    let fd: number | null = null;
     try {
-      this.fd = await fs.open(this.path, "w+");
-      this.releaseLock = await lockfile.lock(this.path);
-      await fs.ftruncate(this.fd, this.size);
+      fd = await fs.open(this.stagingPath, "wx+");
+      this.releaseLock = await lockfile.lock(this.stagingPath);
+      await fs.ftruncate(fd, this.size);
+      this.fd = fd;
     } catch (e) {
-      if (typeof this.releaseLock === "function") await this.releaseLock();
+      if (typeof this.releaseLock === "function") await this.releaseLock().catch(() => {});
       this.releaseLock = undefined;
+      if (fd !== null) await fs.close(fd).catch(() => {});
+      await fs.remove(this.stagingPath).catch(() => {});
+      FileWriter.activeTargets.delete(this.targetLockKey);
       throw e;
     }
   }
 
   async write(offset: number, chunk: Buffer) {
     this.lastUpdate = Date.now();
-    if (offset + chunk.length > this.size) throw new Error("Write exceeds file size limit");
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset + chunk.length > this.size)
+      throw new Error("Write exceeds file size limit");
     if (this.fd === null) throw new Error("File is not opened");
     await fs.write(this.fd, chunk, 0, chunk.length, offset);
 
     this.addWrittenRange(offset, offset + chunk.length);
     if (this.isFullyCovered()) {
-      this.done().catch((e) => {
-        logger.error("Error completing file upload:", e);
-      }); // async
+      await this.done();
     }
   }
 
   async done() {
-    if (this.fd != null) {
-      await fs.close(this.fd);
-      this.fd = null;
-      await this.releaseLock!();
-    }
+    if (this.finishing) return this.finishing;
+    this.finishing = this.finishUpload();
+    return this.finishing;
+  }
 
-    if (this.id != null) {
-      uploadManager.delete(this.id);
-    }
-
-    logger.info("Browser Uploaded File:", this.path);
-
-    if (this.unzip) {
-      // Statistics of the number of tasks in a single instance file and the number of tasks in the entire daemon process
-
-      globalEnv.fileTaskCount++;
-      if (this.instance) this.instance.info.fileLock++;
-
-      try {
-        const instanceFiles = new FileManager(this.cwd);
-        await instanceFiles.unzip(this.path, path.dirname(this.path), this.zipCode);
-        logger.info("File unzipped:", this.path);
-
-        if (this.deleteAfterUnzip) {
-          await fs.remove(this.path);
-          logger.info("Temporary zip deleted:", this.path);
-        }
-      } finally {
-        globalEnv.fileTaskCount--;
-        if (this.instance) this.instance.info.fileLock--;
+  private async finishUpload() {
+    try {
+      if (this.fd != null) {
+        await fs.close(this.fd);
+        this.fd = null;
       }
+      await this.releaseLock?.();
+      this.releaseLock = undefined;
+
+      const fileManager = new FileManager(this.cwd);
+      await fileManager.publishStagedFile(this.stagingPath, this.path, this.overwrite);
+      logger.info("Browser Uploaded File:", this.path);
+
+      if (this.unzip) {
+        globalEnv.fileTaskCount++;
+        if (this.instance) this.instance.info.fileLock++;
+
+        try {
+          await fileManager.unzip(this.path, path.dirname(this.path), this.zipCode);
+          logger.info("File unzipped:", this.path);
+
+          if (this.deleteAfterUnzip) {
+            await fileManager.delete(this.path);
+            logger.info("Temporary zip moved to recycle bin:", this.path);
+          }
+        } finally {
+          globalEnv.fileTaskCount--;
+          if (this.instance) this.instance.info.fileLock--;
+        }
+      }
+    } finally {
+      if (this.fd != null) {
+        await fs.close(this.fd).catch(() => {});
+        this.fd = null;
+      }
+      await this.releaseLock?.().catch(() => {});
+      this.releaseLock = undefined;
+      FileWriter.activeTargets.delete(this.targetLockKey);
+      if (this.id != null) uploadManager.delete(this.id);
+      await fs.remove(this.stagingPath).catch(() => {});
     }
   }
 
-  async stop(displayTarget = this.path) {
-    if (this.fd != null) {
-      await fs.close(this.fd);
-      this.fd = null;
-      await this.releaseLock!();
+  async stop() {
+    if (this.finishing) {
+      await this.finishing;
+      return;
     }
-    if (this.id != null) {
-      uploadManager.delete(this.id);
+    if (this.stopped) return;
+    this.stopped = true;
+    let stopError: any;
+    try {
+      if (this.fd != null) {
+        await fs.close(this.fd);
+        this.fd = null;
+      }
+      await this.releaseLock?.();
+      this.releaseLock = undefined;
+      await fs.remove(this.stagingPath);
+    } catch (error) {
+      stopError = error;
+    } finally {
+      if (this.fd != null) {
+        await fs.close(this.fd).catch(() => {});
+        this.fd = null;
+      }
+      await this.releaseLock?.().catch(() => {});
+      this.releaseLock = undefined;
+      if (this.id != null) uploadManager.delete(this.id);
+      FileWriter.activeTargets.delete(this.targetLockKey);
     }
-    await FileManager.deleteAbsolutePath(this.path, displayTarget);
     logger.info("Browser Upload Task Stopped:", this.path);
+    if (stopError) throw stopError;
   }
 
   private addWrittenRange(start: number, end: number): void {

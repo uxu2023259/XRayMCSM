@@ -10,6 +10,7 @@ type InstanceFileOperationType =
   | "instance_file_update"
   | "instance_file_download"
   | "instance_file_delete"
+  | "instance_file_restore"
   | "instance_file_touch"
   | "instance_file_mkdir"
   | "instance_file_chmod"

@@ -39,6 +39,20 @@ function getFileContext(ctx: Koa.ParameterizedContext) {
   };
 }
 
+function getBatchFailureSummary(result: any) {
+  const failedItems = Array.isArray(result?.results)
+    ? result.results.filter((item: any) => !item.success)
+    : [];
+  return failedItems
+    .slice(0, 20)
+    .map((item: any) => `${item.target}: ${item.error || $t("TXT_CODE_6a365d01")}`)
+    .join("; ");
+}
+
+function isBatchOperationSuccessful(result: any) {
+  return typeof result?.failed === "number" ? result.failed === 0 : true;
+}
+
 router.use(async (ctx, next) => {
   const { daemonId, instanceUuid } = getFileIds(ctx);
   const userUuid = getUserUuid(ctx);
@@ -100,6 +114,113 @@ router.get(
       });
       ctx.body = result;
     } catch (err) {
+      ctx.body = err;
+    }
+  }
+);
+
+router.get(
+  "/recycle-bin",
+  speedLimit(0.1),
+  permission({ level: ROLE.USER, speedLimit: false }),
+  validator({ query: { daemonId: String, uuid: String, page: Number, page_size: Number } }),
+  async (ctx) => {
+    try {
+      const { instanceUuid, request } = getFileContext(ctx);
+      const result = await request.request("file/recycle_list", {
+        instanceUuid,
+        page: Math.max(0, Number(ctx.query.page) || 0),
+        pageSize: Math.min(100, Math.max(1, Number(ctx.query.page_size) || 40))
+      });
+      ctx.body = result;
+    } catch (err) {
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/recycle-bin/restore",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({ query: { daemonId: String, uuid: String }, body: { id: String } }),
+  async (ctx) => {
+    try {
+      const { daemonId, instanceUuid, request } = getFileContext(ctx);
+      const id = String(ctx.request.body.id);
+      const result = await request.request("file/recycle_restore", { instanceUuid, id });
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_restore",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileRestore"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: result.path }),
+        file: result.path,
+        success: true
+      });
+      ctx.body = result;
+    } catch (err) {
+      const { daemonId, instanceUuid } = getFileIds(ctx);
+      const id = String(ctx.request.body?.id ?? "");
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_restore",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileRestore"),
+        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: id }),
+        file: id,
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
+      ctx.body = err;
+    }
+  }
+);
+
+router.post(
+  "/recycle-bin/empty",
+  speedLimit(3),
+  permission({ level: ROLE.USER }),
+  validator({ query: { daemonId: String, uuid: String } }),
+  async (ctx) => {
+    const { daemonId, instanceUuid } = getFileIds(ctx);
+    try {
+      const { request } = getFileContext(ctx);
+      const result = await request.request("file/recycle_empty", { instanceUuid });
+      if (
+        !result ||
+        !Number.isInteger(result.total) ||
+        !Number.isInteger(result.removed) ||
+        !Number.isInteger(result.failed)
+      ) {
+        throw new Error("回收站清空结果无效");
+      }
+
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_delete",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+        detail: `共 ${result.total} 项，永久删除 ${result.removed} 项，失败 ${result.failed} 项`,
+        file: "回收站",
+        success: result.failed === 0,
+        level: result.failed > 0 ? "warning" : "info",
+        reason: result.failed > 0 ? `${result.failed} 项删除失败` : undefined
+      });
+      ctx.body = result;
+    } catch (err) {
+      logInstanceFileOperation(ctx, {
+        type: "instance_file_delete",
+        daemonId,
+        instanceUuid,
+        action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+        detail: "清空回收站请求失败",
+        file: "回收站",
+        success: false,
+        level: "error",
+        reason: getErrorMessage(err)
+      });
       ctx.body = err;
     }
   }
@@ -409,7 +530,9 @@ router.post(
           targets: stringifyPathPairs(targets)
         }),
         file: stringifyPathPairs(targets),
-        success: true
+        success: isBatchOperationSuccessful(result),
+        level: isBatchOperationSuccessful(result) ? "info" : "warning",
+        reason: getBatchFailureSummary(result) || undefined
       });
       ctx.body = result;
     } catch (err) {
@@ -570,7 +693,9 @@ router.put(
           targets: stringifyPathPairs(targets)
         }),
         file: stringifyPathPairs(targets),
-        success: true
+        success: isBatchOperationSuccessful(result),
+        level: isBatchOperationSuccessful(result) ? "info" : "warning",
+        reason: getBatchFailureSummary(result) || undefined
       });
       ctx.body = result;
     } catch (err) {
@@ -616,8 +741,9 @@ router.delete(
           targets: stringifyPathList(targets)
         }),
         file: Array.isArray(targets) ? targets.map((target) => String(target)) : stringifyPath(targets),
-        success: true,
-        level: "warning"
+        success: isBatchOperationSuccessful(result),
+        level: isBatchOperationSuccessful(result) ? "warning" : "error",
+        reason: getBatchFailureSummary(result) || undefined
       });
       ctx.body = result;
     } catch (err) {
