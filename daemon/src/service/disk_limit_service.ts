@@ -107,7 +107,7 @@ class DiskLimitService {
     const command = `du -s --block-size=1M "${workspace}"`;
     const { stdout } = await execPromise(command);
 
-    const diskUsageSizeMb = Number(String(stdout.split("/")[0]).replaceAll("\t", "").trim());
+    const diskUsageSizeMb = Number(String(stdout.split("/")[0]).replace(/\t/g, "").trim());
 
     if (isNaN(Number(diskUsageSizeMb))) {
       instance.info.storageUsage = 0;

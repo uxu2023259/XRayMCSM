@@ -458,6 +458,25 @@ routerApp.on("file/recycle_empty", async (ctx, data) => {
   }
 });
 
+// These events are available only on the daemon's authenticated panel connection.
+routerApp.on("recycle/inventory", async (ctx) => {
+  try {
+    const sources = [];
+    for (const instance of InstanceSubsystem.getInstances().values()) {
+      const source = { uuid: instance.instanceUuid, name: instance.config.nickname };
+      try {
+        const bin = await getFileManager(source.uuid).listRecycleBin(0, 1);
+        sources.push({ ...source, total: bin.total });
+      } catch (error) {
+        sources.push({ ...source, total: 0, error: getErrorMessage(error) });
+      }
+    }
+    protocol.response(ctx, sources);
+  } catch (error) {
+    protocol.responseError(ctx, getErrorMessage(error));
+  }
+});
+
 // edit file
 routerApp.on("file/edit", async (ctx, data) => {
   try {

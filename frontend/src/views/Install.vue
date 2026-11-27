@@ -3,7 +3,6 @@ import CardPanel from "@/components/CardPanel.vue";
 import { useAppRouters } from "@/hooks/useAppRouters";
 import {
   getInitLanguage,
-  initInstallPageFlow,
   setLanguage,
   SUPPORTED_LANGS,
   t,
@@ -64,8 +63,7 @@ const createUser = async () => {
 
 const setLang = (lang: string) => {
   lang = toStandardLang(lang);
-  initInstallPageFlow(lang);
-  setLanguage(formData.language, false);
+  setLanguage(lang, false);
 };
 
 

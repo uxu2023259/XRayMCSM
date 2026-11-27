@@ -58,7 +58,6 @@ const {
   openRecycleBin,
   changeRecycleBinPage,
   restoreRecycleItem,
-  emptyRecycleBin,
   zipFile,
   unzipFile,
   downloadFile,
@@ -969,14 +968,6 @@ onUnmounted(() => {
   >
     <div class="recycle-bin-toolbar">
       <p class="recycle-bin-note">{{ t("TXT_CODE_file.recycle.description") }}</p>
-      <a-button
-        danger
-        :disabled="recycleBin.total === 0 || recycleBin.loading || recycleBin.emptying"
-        :loading="recycleBin.emptying"
-        @click="emptyRecycleBin"
-      >
-        {{ t("TXT_CODE_file.recycle.emptyButton") }}
-      </a-button>
     </div>
     <a-spin :spinning="recycleBin.loading || recycleBin.emptying">
       <a-table

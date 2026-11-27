@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### 2026-11-27 — 设置中的全局回收站 [VERIFIED]
+- 管理员可在设置中按节点和实例浏览回收站及原路径，确认后清空全部可达回收站。离线、超时和删除失败会单独报告。每项清空结果沿用文件操作审计。
+- 文件管理器保留逐项恢复。全局视图沿用现有实例级存储，清空后直接读取服务端数据。
+- 修复隔离构建中安装页、Java 下载调用、共享 TypeScript 目标及面板运行依赖的阻塞。
+- 前端类型检查及 Vite、面板和守护进程 Webpack 构建通过。以实际 HTTP 和浏览器验证授权、跨目录查看与恢复、跨实例清空、离线反馈及清空后刷新。Windows x64 包核对 30 个构建文件。
+
 ### 2026-11-13 — Round 1: 实例共用回收站与一键清空 [PARTIAL]
 - Added: instance-root recycle storage shared by every directory in that instance, with listing and restore across the original paths; added a confirmed clear-all action, per-instance operation locking, partial-failure counts, and an audit entry.
 - Changed: retained instance isolation and the existing restore conflict checks; added Simplified Chinese labels for the recycle-bin workflow.

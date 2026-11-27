@@ -53,7 +53,9 @@ routerApp.on("java_manager/download", async (ctx, data) => {
     const fileName = path.basename(new URL(downloadUrl).pathname);
     const filePath = path.join(javaPath, fileName);
 
-    await downloadManager.downloadFromUrl(downloadUrl, filePath);
+    await downloadManager.downloadFromUrl(
+      downloadUrl, filePath, new FileManager(javaPath, "UTF-8"), "java-manager"
+    );
     const java = javaManager.getJava(info.fullname);
     if (!java) return;
 

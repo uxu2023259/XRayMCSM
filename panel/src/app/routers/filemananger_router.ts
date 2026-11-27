@@ -139,6 +139,104 @@ router.get(
   }
 );
 
+interface RecycleSource {
+  uuid: string;
+  name: string;
+  total: number;
+  error?: string;
+}
+
+type RecycleClearResult = { total: number; removed: number; failed: number };
+
+async function visitRecycleNodes<T>(
+  visit: (daemonId: string, request: RemoteRequest, sources: RecycleSource[]) => Promise<T>
+) {
+  const nodes = Array.from(RemoteServiceSubsystem.services.values());
+  const results = [];
+  for (let index = 0; index < nodes.length; index += 4) {
+    results.push(...await Promise.all(nodes.slice(index, index + 4).map(async (node) => {
+      const id = node.uuid;
+      const name = node.config.remarks || id;
+      try {
+        const request = new RemoteRequest(node);
+        const sources = await request.request<RecycleSource[]>("recycle/inventory", {}, 12000);
+        if (!Array.isArray(sources)) throw new Error("节点返回的回收站列表无效");
+        return { id, name, data: await visit(id, request, sources) };
+      } catch (error) {
+        return { id, name, error: getErrorMessage(error) };
+      }
+    })));
+  }
+  return results;
+}
+
+router.get("/recycle-bin/all", permission({ level: ROLE.ADMIN }), async (ctx) => {
+  ctx.body = await visitRecycleNodes(async (_id, _request, sources) => sources);
+});
+
+router.get(
+  "/recycle-bin/all/items",
+  permission({ level: ROLE.ADMIN }),
+  validator({ query: { daemonId: String, uuid: String, page: Number } }),
+  async (ctx) => {
+    try {
+      const { instanceUuid, request } = getFileContext(ctx);
+      const page = Number(ctx.query.page);
+      if (!Number.isSafeInteger(page) || page < 0) throw new Error("无效的页码");
+      ctx.body = await request.request("file/recycle_list", { instanceUuid, page, pageSize: 40 });
+    } catch (error) {
+      ctx.body = error;
+    }
+  }
+);
+
+let clearingAllRecycleBins = false;
+router.post("/recycle-bin/all/empty", permission({ level: ROLE.ADMIN }), async (ctx) => {
+  if (clearingAllRecycleBins) {
+    ctx.throw(409, "正在清空回收站，请稍后重试");
+  }
+  clearingAllRecycleBins = true;
+  try {
+    ctx.body = await visitRecycleNodes(async (daemonId, request, sources) => {
+      const results = [];
+      for (const source of sources) {
+        if (!source.error && source.total === 0) continue;
+        let result: RecycleClearResult | undefined;
+        let error = source.error;
+        if (!error) {
+          try {
+            result = await request.request<RecycleClearResult>(
+              "file/recycle_empty", { instanceUuid: source.uuid }, 60000
+            );
+            if (!result || ![result.total, result.removed, result.failed].every(
+              (count) => Number.isSafeInteger(count) && count >= 0
+            ) || result.removed + result.failed !== result.total) {
+              result = undefined;
+              throw new Error("节点返回的清空结果无效");
+            }
+          } catch (failure) {
+            error = getErrorMessage(failure);
+          }
+        }
+        logInstanceFileOperation(ctx, {
+          type: "instance_file_delete",
+          daemonId,
+          instanceUuid: source.uuid,
+          action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+          detail: result ? `永久删除 ${result.removed} 项，失败 ${result.failed} 项` : "清空结果未确认",
+          file: "回收站",
+          success: result?.failed === 0,
+          reason: error
+        });
+        results.push({ uuid: source.uuid, name: source.name, result, error });
+      }
+      return results;
+    });
+  } finally {
+    clearingAllRecycleBins = false;
+  }
+});
+
 router.post(
   "/recycle-bin/restore",
   speedLimit(3),

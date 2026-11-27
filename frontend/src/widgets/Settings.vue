@@ -2,6 +2,7 @@
 import { getProPanelUrl } from "@/components/IframeBox/config";
 import IframeBox from "@/components/IframeBox/index.vue";
 import LeftMenusPanel from "@/components/LeftMenusPanel.vue";
+import RecycleBinSettings from "./settings/RecycleBinSettings.vue";
 import Loading from "@/components/Loading.vue";
 import { useUploadFileDialog } from "@/components/fc";
 import { router } from "@/config/router";
@@ -65,6 +66,10 @@ const menus = arrayFilter([
   {
     title: t("TXT_CODE_cdd555be"),
     key: "baseInfo"
+  },
+  {
+    title: "回收站",
+    key: "recycleBin"
   },
   {
     title: t("TXT_CODE_SINGLE_NODE_SETTINGS"),
@@ -269,6 +274,11 @@ onUnmounted(() => {
     <CardPanel v-if="isReady && formData" class="CardWrapper" style="height: 100%" :padding="false">
       <template #body>
         <LeftMenusPanel ref="leftMenusPanelRef" :menus="menus">
+          <template #recycleBin>
+            <div class="content-box">
+              <RecycleBinSettings />
+            </div>
+          </template>
           <template #baseInfo>
             <div class="content-box" :style="{ maxHeight: card.height }">
               <a-typography-title :level="4" class="mb-24">
