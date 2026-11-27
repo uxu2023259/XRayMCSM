@@ -171,7 +171,8 @@ body::before {
   html,
   body {
     min-height: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     overscroll-behavior-y: none;
   }
 
@@ -186,6 +187,7 @@ body::before {
 
   .app-layout-sidebar-only {
     padding: 8px 0 18px;
+    overflow: visible;
   }
 
   .global-card-container-shadow:hover {

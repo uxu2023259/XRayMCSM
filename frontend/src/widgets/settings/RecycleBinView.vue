@@ -612,6 +612,14 @@ const formatDeletedAt = (value: string) => {
   }
 }
 
+@media (max-width: 992px) {
+  .source-list,
+  .record-list {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
 @media (max-width: 760px) {
   .recycle-bin__header {
     align-items: flex-start;
@@ -627,13 +635,8 @@ const formatDeletedAt = (value: string) => {
     border-bottom: 1px solid var(--card-border-color);
   }
 
-  .source-list {
-    max-height: 230px;
-  }
-
   .record-list {
     min-height: 210px;
-    max-height: none;
   }
 }
 

@@ -4,6 +4,7 @@ import IframeBox from "@/components/IframeBox/index.vue";
 import LeftMenusPanel from "@/components/LeftMenusPanel.vue";
 import RecycleBinSettings from "./settings/RecycleBinSettings.vue";
 import Loading from "@/components/Loading.vue";
+import { useScreen } from "@/hooks/useScreen";
 import { useUploadFileDialog } from "@/components/fc";
 import { router } from "@/config/router";
 import { SUPPORTED_LANGS, isCN, t } from "@/lang/i18n";
@@ -22,6 +23,7 @@ defineProps<{
 }>();
 
 const { execute, isReady } = settingInfo();
+const { isPhone } = useScreen();
 const { execute: submitExecute, isLoading: submitIsLoading } = setSettingInfo();
 const { getSettingsConfig, setSettingsConfig } = useLayoutConfigStore();
 const { setLogoImage, setBackgroundImage } = useAppConfigStore();
@@ -280,7 +282,7 @@ onUnmounted(() => {
             </div>
           </template>
           <template #baseInfo>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
                 {{ t("TXT_CODE_5206cf41") }}
               </a-typography-title>
@@ -373,7 +375,7 @@ onUnmounted(() => {
           </template>
 
           <template #node>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
                 {{ t("TXT_CODE_SINGLE_NODE_SETTINGS") }}
               </a-typography-title>
@@ -389,7 +391,7 @@ onUnmounted(() => {
           </template>
 
           <template #ui>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
                 {{ t("TXT_CODE_1c18acc0") }}
               </a-typography-title>
@@ -550,7 +552,7 @@ onUnmounted(() => {
           </template>
 
           <template #security>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
                 {{ t("TXT_CODE_9c3ca8f") }}
               </a-typography-title>
@@ -795,7 +797,7 @@ onUnmounted(() => {
           </template>
 
           <template #about>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-paragraph class="about-text">
                 {{ t("TXT_CODE_XRAYMC_ABOUT_TEXT") }}
               </a-typography-paragraph>
@@ -803,7 +805,7 @@ onUnmounted(() => {
           </template>
 
           <template #sponsor>
-            <div class="content-box" :style="{ maxHeight: card.height }">
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
                 {{ t("TXT_CODE_46cb40d5") }}
               </a-typography-title>
@@ -845,6 +847,12 @@ div {
 
   :deep(.ant-form-item:last-child) {
     border-bottom: 0;
+  }
+}
+
+@media (max-width: 992px) {
+  .content-box {
+    overflow: visible;
   }
 }
 
