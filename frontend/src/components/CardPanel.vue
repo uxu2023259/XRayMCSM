@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
-
 const props = defineProps({
   fullHeight: {
     type: Boolean,
@@ -12,7 +10,6 @@ const props = defineProps({
   }
 });
 
-const { containerState } = useLayoutContainerStore();
 </script>
 
 <template>
@@ -33,65 +30,50 @@ const { containerState } = useLayoutContainerStore();
       <div>
         <a-typography-text>
           <slot name="operator"></slot>
-          <slot v-if="containerState.isDesignMode" name="operator-design"></slot>
         </a-typography-text>
       </div>
     </div>
     <div class="card-panel-content">
       <slot name="body"></slot>
-      <slot v-if="containerState.isDesignMode" name="body-design"></slot>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .padding {
-  padding: 20px;
+  padding: 14px;
 }
 
 .card-panel {
   border: 1px solid var(--card-border-color);
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.024), transparent 46%),
-    var(--background-color-white);
+  border-radius: var(--card-radius);
+  background: var(--background-color-white);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(circle at 18% 0%, rgba(122, 162, 255, 0.05), transparent 32%);
-    opacity: 0;
-    transition: opacity var(--duration-base) ease;
-  }
-
-  &:hover::before {
-    opacity: 1;
-  }
+  box-shadow: none;
 
   .card-panel-title {
     position: relative;
     z-index: 1;
-    font-weight: 650;
+    font-weight: 700;
     color: var(--text-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
-    min-height: 28px;
+    margin-bottom: 10px;
+    min-height: 22px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--card-border-color);
 
     :deep(.ant-typography) {
       color: var(--text-color);
       font-size: var(--font-h5);
-      font-weight: 650;
+      font-weight: 700;
       line-height: 1.3;
-      letter-spacing: -0.025em;
+      letter-spacing: 0;
     }
   }
 
@@ -106,12 +88,13 @@ const { containerState } = useLayoutContainerStore();
 .card-panel-content {
   overflow: hidden;
   zoom: 1;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 @media (max-width: 992px) {
   .padding {
-    padding: 16px;
+    padding: 12px;
   }
 
   .card-panel .card-panel-title {

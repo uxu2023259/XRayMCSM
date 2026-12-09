@@ -1,52 +1,20 @@
 <script setup lang="ts">
-import LayoutCardComponent from "@/components//LayoutCard.vue";
-import NewCardList from "@/components//NewCardList/index.vue";
-import PlaceHolderCard from "@/components//PlaceHolderCard.vue";
-import CardOperator from "@/components/CardOperator.vue";
-import { useCardDragMove } from "@/hooks/useCardDragMove";
+import LayoutCardComponent from "@/components/LayoutCard.vue";
 import { PLACE_HOLDER_CARD, useCardLayoutComputed } from "@/hooks/useCardLayoutComputed";
-import { useMouseEnter } from "@/hooks/useMouseEnter";
 import { useScreen } from "@/hooks/useScreen";
 import { useLayoutConfigStore } from "@/stores/useLayoutConfig";
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
 import { useRouterParams } from "../hooks/useRouterParams";
 
-const { containerState } = useLayoutContainerStore();
 const { currentRoutePath } = useRouterParams();
 const { getPageLayoutConfig } = useLayoutConfigStore();
 const currentLayoutConfig = getPageLayoutConfig(currentRoutePath.value);
 const { computedLayout } = useCardLayoutComputed(currentLayoutConfig);
 const { isPhone } = useScreen();
-
-const {
-  dragover,
-  dragleave,
-  drop,
-  dragstart,
-  dropToNewArea,
-  dragenter,
-  newAreaDragenter,
-  newAreaDragleave
-} = useCardDragMove();
-
-const { targetId, handleMouseEnter, handleMouseLeave } = useMouseEnter();
-
-const showCardOperator = (card: ILayoutCard) => {
-  return (
-    card.type != PLACE_HOLDER_CARD && containerState.isDesignMode && targetId.value === card.id
-  );
-};
 </script>
 
 <template>
   <main class="main-layout-container">
-    <NewCardList v-if="containerState.isDesignMode" ref="newCardList" />
-
-    <a-row
-      v-if="currentLayoutConfig.length > 1"
-      :class="{ 'row-order-mode': containerState.isDesignMode }"
-      :gutter="[16, 16]"
-    >
+    <a-row v-if="currentLayoutConfig.length > 1" :gutter="[16, 16]">
       <a-col
         v-for="card in computedLayout"
         :key="card.id"
@@ -54,39 +22,10 @@ const showCardOperator = (card: ILayoutCard) => {
         :md="24"
         :lg="card.width * 2"
         class="layout-card-col"
-        :class="{ 'is-order-mode': containerState.isDesignMode }"
         :data-card-type="card.type"
         :style="{ minHeight: card.height }"
-        @mouseenter="() => handleMouseEnter(card.id)"
-        @mouseleave="() => handleMouseLeave(card.id)"
       >
-        <CardOperator v-if="showCardOperator(card)" :card="card" />
-        <LayoutCardComponent
-          v-if="card.type != PLACE_HOLDER_CARD"
-          :card="card"
-          :data-id="card.id"
-          :design-mode="containerState.isDesignMode"
-          :draggable="containerState.isDesignMode"
-          @dragstart="(e: DragEvent) => dragstart(e, card.id)"
-          @dragover="(e: DragEvent) => dragover(e, card.id)"
-          @dragleave="(e: DragEvent) => dragleave(e, card.id)"
-          @dragenter="(e: DragEvent) => dragenter(e, card.id)"
-          @drop="(e: DragEvent) => drop(e, card.id)"
-        />
-
-        <PlaceHolderCard
-          v-else-if="card.type == PLACE_HOLDER_CARD"
-          :id="'layout-card-container-' + card.id"
-          :design-mode="containerState.isDesignMode"
-          :card="card"
-          :data-id="card.id"
-          :draggable="containerState.isDesignMode"
-          @dragstart="(e: DragEvent) => e.preventDefault()"
-          @dragover="(e: DragEvent) => e.preventDefault()"
-          @dragleave="(e: DragEvent) => newAreaDragleave(e)"
-          @dragenter="(e: DragEvent) => newAreaDragenter(e)"
-          @drop="(e: DragEvent) => dropToNewArea(e, String(card.followId))"
-        />
+        <LayoutCardComponent v-if="card.type !== PLACE_HOLDER_CARD" :card="card" />
       </a-col>
     </a-row>
 
@@ -101,10 +40,8 @@ const showCardOperator = (card: ILayoutCard) => {
           :lg="currentLayoutConfig[0].width * 2"
           class="layout-card-col"
         >
-          <CardOperator v-if="containerState.isDesignMode" :card="currentLayoutConfig[0]" />
           <LayoutCardComponent
             :card="currentLayoutConfig[0]"
-            :data-id="currentLayoutConfig[0].id"
             :style="{ minHeight: currentLayoutConfig[0].height }"
           />
         </a-col>
@@ -128,9 +65,6 @@ const showCardOperator = (card: ILayoutCard) => {
 </style>
 
 <style lang="scss" scoped>
-.layout-card-col {
-  position: relative;
-}
 .main-flex-center {
   margin-top: 2vh;
   height: 100%;

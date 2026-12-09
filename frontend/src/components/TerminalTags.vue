@@ -24,9 +24,6 @@ defineProps<{
       }"
       @click="tag.onClick?.()"
     >
-      <span>
-        <component :is="tag.icon" v-if="tag.icon"></component>
-      </span>
       <span>{{ tag.label }}</span>
       <span>{{ tag.value }}</span>
     </a-tag>

@@ -1,6 +1,6 @@
 ﻿param(
-  [string]$SourceProductionCode = "C:\Users\hyx\Desktop\XRayMCSM\MCSManager-master\production-code",
-  [string]$WorkRoot = "C:\Users\hyx\Desktop\XRayMCSM\MCSManager-master\test-runs",
+  [string]$SourceProductionCode = "",
+  [string]$WorkRoot = "",
   [int]$PanelPort = 25580,
   [int]$DaemonPort = 24480,
   [switch]$KeepWorkDir,
@@ -11,6 +11,14 @@
 
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($SourceProductionCode)) {
+  $SourceProductionCode = Join-Path $repositoryRoot "production-code"
+}
+if ([string]::IsNullOrWhiteSpace($WorkRoot)) {
+  $WorkRoot = Join-Path $repositoryRoot "test-runs"
+}
 
 function New-TestResult($Name, $Passed, $Detail = "") {
   [pscustomobject]@{

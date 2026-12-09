@@ -93,7 +93,11 @@ defineExpose({
                 {{ t("TXT_CODE_d6e7f572") }}
               </a-typography-text>
             </a-typography-paragraph>
-            <a-switch v-model:checked="options.config.terminalOption.pty" />
+            <a-switch
+              v-model:checked="options.config.terminalOption.pty"
+              :checked-children="t('TXT_CODE_addfcb6b')"
+              :un-checked-children="t('TXT_CODE_1e9c479e')"
+            />
           </a-form-item>
 
           <a-form-item>
@@ -105,7 +109,11 @@ defineExpose({
                 {{ t("TXT_CODE_1295831e") }}
               </a-typography-text>
             </a-typography-paragraph>
-            <a-switch v-model:checked="options.config.terminalOption.haveColor" />
+            <a-switch
+              v-model:checked="options.config.terminalOption.haveColor"
+              :checked-children="t('TXT_CODE_addfcb6b')"
+              :un-checked-children="t('TXT_CODE_1e9c479e')"
+            />
           </a-form-item>
 
           <a-form-item>

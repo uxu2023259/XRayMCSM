@@ -3,7 +3,7 @@ import Router from "@koa/router";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { register } from "../service/passport_service";
-import userSystem from "../service/user_service";
+import userSystem, { MASKED_SECRET_DATA } from "../service/user_service";
 import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 import { operationLogger } from "../service/operation_logger";
@@ -77,6 +77,8 @@ router.get(
     resultPage.data.forEach((v) => {
       v.passWord = "";
       v.salt = "";
+      v.apiKey = MASKED_SECRET_DATA;
+      v.secret = MASKED_SECRET_DATA;
     });
     ctx.body = resultPage;
   }

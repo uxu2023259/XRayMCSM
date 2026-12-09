@@ -5,7 +5,6 @@ import { t } from "@/lang/i18n";
 import { getUsageColor } from "@/tools/common";
 import { hasVersionUpdate } from "@/tools/version";
 import type { LayoutCard } from "@/types";
-import { CheckCircleOutlined, InfoCircleOutlined } from "@ant-design/icons-vue";
 import { computed } from "vue";
 
 defineProps<{
@@ -55,7 +54,10 @@ const dataSource = computed(() => {
         running,
         total,
         instancePercent,
-        version: v.version || "--",
+        version:
+          v.version?.toLowerCase() === "unknown"
+            ? t("TXT_CODE_UNKNOWN_VALUE")
+            : v.version || "--",
         status: v.available ? t("TXT_CODE_823bfe63") : t("TXT_CODE_66ce073e"),
         available: v.available
       };
@@ -131,13 +133,11 @@ const paginationConfig = computed(() => {
                   {{ t("TXT_CODE_e520908a") }}
                 </template>
                 <span class="color-danger">
-                  <InfoCircleOutlined class="mr-2" />
                   {{ record.version }}
                 </span>
               </a-tooltip>
 
               <span v-else-if="record.available" class="color-success">
-                <CheckCircleOutlined class="mr-2" />
                 {{ record.version }}
               </span>
               <span v-else>{{ record.version }}</span>

@@ -18,7 +18,6 @@ const frpcName = `frpc_${SYS_INFO}`;
 const PTY_PATH = path.normalize(path.join(process.cwd(), "lib", ptyName));
 const FRPC_PATH = path.normalize(path.join(process.cwd(), "lib", frpcName));
 const FILENAME_BLACKLIST = ["\\", "/", ".", "'", '"', "?", "*", "<", ">"];
-const LOCAL_PRESET_LANG_PATH = path.normalize(path.join(process.cwd(), "language"));
 const IGNORE = "[IGNORE_LOG]";
 const SYSTEM_TYPE = os.platform();
 const ZIP_TIMEOUT_SECONDS = 60 * 40;
@@ -37,7 +36,6 @@ export {
   FRPC_PATH,
   GOLANG_ZIP_PATH,
   IGNORE,
-  LOCAL_PRESET_LANG_PATH,
   PTY_PATH,
   SEVEN_ZIP_NAME,
   SEVEN_ZIP_PATH,

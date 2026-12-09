@@ -4,387 +4,250 @@ import { useScreen } from "@/hooks/useScreen";
 import { t } from "@/lang/i18n";
 import { useAppConfigStore } from "@/stores/useAppConfigStore";
 import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
-import { MenuUnfoldOutlined } from "@ant-design/icons-vue";
-import { useScroll } from "@vueuse/core";
-import { computed, h } from "vue";
 import { useRoute } from "vue-router";
-import CardPanel from "./CardPanel.vue";
 
 const route = useRoute();
 const { containerState } = useLayoutContainerStore();
-const { logoImage } = useAppConfigStore();
-
 const { menus, appMenus, handleToPage } = useHeaderMenus();
+const { useSidebarLayout } = useAppConfigStore();
+const { isPhone } = useScreen();
 
-/** Whether route menu item is active (current path equals or is child of this path) */
 const isRouteActive = (path: string): boolean => {
   if (route.path === path) return true;
   if (path === "/") return false;
   return route.path.startsWith(path + "/");
 };
 
-const { y } = useScroll(document.body);
+const runAction = (item: any, key?: string) => {
+  if (key === undefined) item.click();
+  else item.click(key);
+};
 
-const isScroll = computed(() => {
-  return y.value > 10;
-});
-
-const headerStyle = computed(() => {
-  return {
-    "--header-height": isScroll.value ? "46px" : "50px"
-  };
-});
-
-const { isPhone } = useScreen();
-
-const openPhoneMenu = (b = false) => {
-  containerState.showPhoneMenu = b;
+const closePhoneMenu = () => {
+  containerState.showPhoneMenu = false;
 };
 </script>
 
 <template>
-  <header class="app-header-wrapper" :style="headerStyle">
-    <div v-if="!isPhone" class="app-header-content">
-      <nav class="btns">
-        <a href="." style="margin-right: 12px">
-          <div class="logo">
-            <img :src="logoImage" class="desktop-logo-image" />
-          </div>
-        </a>
+  <div class="app-header-shell">
+    <header class="app-header-wrapper">
+      <a href="." class="brand-text" :aria-label="t('TXT_CODE_f5b9d58f')">
+        <strong>XRayMC</strong>
+        <span>{{ t('TXT_CODE_f5b9d58f') }}</span>
+      </a>
 
-        <div
+      <nav
+        v-if="!isPhone && !useSidebarLayout"
+        class="top-navigation"
+        :aria-label="t('TXT_CODE_UI_NAV_MENU')"
+      >
+        <button
           v-for="item in menus"
           :key="item.path"
-          class="nav-button"
-          :class="[item.customClass, { 'nav-button-active': isRouteActive(item.path) }]"
+          type="button"
+          class="top-navigation-item"
+          :class="{ active: isRouteActive(item.path) }"
+          :aria-current="isRouteActive(item.path) ? 'page' : undefined"
           @click="handleToPage(item.path)"
         >
-          <span>{{ item.name }}</span>
-        </div>
+          {{ item.name }}
+        </button>
       </nav>
-      <div class="btns">
-        <div v-for="(item, index) in appMenus as any" :key="index">
-          <a-dropdown v-if="item.menus && item.conditions" placement="bottom">
-            <div
-              :class="item.customClass"
-              class="nav-button right-nav-button flex-center"
-              @click.prevent
-            >
-              <component :is="item.icon" v-if="item.icon"></component>
-            </div>
+
+      <button
+        v-if="isPhone"
+        type="button"
+        class="header-action phone-menu-toggle"
+        :aria-expanded="containerState.showPhoneMenu"
+        @click="containerState.showPhoneMenu = true"
+      >
+        {{ t("TXT_CODE_UI_NAV_MENU") }}
+      </button>
+
+      <div class="header-actions">
+        <template v-for="(item, index) in appMenus as any" :key="index">
+          <a-dropdown
+            v-if="item.conditions && item.menus && item.menus.length && (!isPhone || !item.onlyPC)"
+            placement="bottomRight"
+            trigger="click"
+          >
+            <button type="button" class="header-action" @click.prevent>{{ item.title }}</button>
             <template #overlay>
-              <a-menu @click="(e: any) => item.click(String(e.key))">
-                <a-menu-item v-for="m in item.menus" :key="m.value">
-                  {{ m.title }}
+              <a-menu @click="(event: any) => runAction(item, String(event.key))">
+                <a-menu-item v-for="choice in item.menus" :key="choice.value">
+                  {{ choice.title }}
                 </a-menu-item>
               </a-menu>
             </template>
           </a-dropdown>
-          <a-tooltip v-else-if="item.conditions" placement="bottom">
-            <template #title>
-              <span>{{ item.title }}</span>
-            </template>
-            <div
-              :class="item.customClass"
-              class="nav-button right-nav-button flex-center"
-              type="text"
-              @click="(e: any) => item.click(e.key)"
-            >
-              <component :is="item.icon" v-if="item.icon"></component>
-              <span v-if="item?.iconText" class="ml-6" style="font-size: 12px">
-                {{ item?.iconText }}
-              </span>
-            </div>
-          </a-tooltip>
-        </div>
+          <button
+            v-else-if="item.conditions && (!isPhone || !item.onlyPC)"
+            type="button"
+            class="header-action"
+            :class="item.customClass"
+            @click="runAction(item)"
+          >
+            {{ item.title }}
+          </button>
+        </template>
       </div>
-    </div>
-  </header>
-  <div v-if="!isPhone" style="height: 70px"></div>
+    </header>
 
-  <!-- Menus for phone -->
-  <header v-if="isPhone" class="app-header-content-for-phone">
-    <CardPanel class="card-panel">
-      <template #body>
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div class="mobile-header-side mobile-header-side--start">
-            <a-button
-              v-if="menus.length > 0"
-              type="text"
-              :icon="h(MenuUnfoldOutlined)"
-              size="small"
-              @click="openPhoneMenu(true)"
-            ></a-button>
-            <div v-for="(item, index) in appMenus" :key="index">
-              <a-dropdown
-                v-if="item.menus && item.conditions && !item.onlyPC"
-                class="phone-nav-button"
-                placement="bottom"
-              >
-                <a-button type="text" :icon="h(item.icon)" size="small" @click.prevent></a-button>
-                <template #overlay>
-                  <a-menu @click="(e: any) => item.click(String(e.key))">
-                    <a-menu-item v-for="m in item.menus" :key="m.value">
-                      {{ m.title }}
-                    </a-menu-item>
-                  </a-menu>
-                </template>
-              </a-dropdown>
-            </div>
-          </div>
-          <div class="mobile-brand">
-            <img :src="logoImage" class="mobile-logo-image" />
-          </div>
-          <div class="mobile-header-side mobile-header-side--end">
-            <div v-for="(item, index) in appMenus" :key="index">
-              <a-button
-                v-if="item.conditions && !item.onlyPC && !item.menus"
-                class="phone-nav-button"
-                type="text"
-                :icon="h(item.icon)"
-                size="small"
-                @click="item.click"
-              ></a-button>
-            </div>
-          </div>
-        </div>
-      </template>
-    </CardPanel>
-  </header>
-
-  <a-drawer
-    v-if="menus.length > 0"
-    :width="500"
-    :title="t('TXT_CODE_UI_NAV_MENU')"
-    placement="top"
-    :open="containerState.showPhoneMenu"
-    @close="() => (containerState.showPhoneMenu = false)"
-  >
-    <div class="phone-menu">
-      <div
-        v-for="item in menus"
-        :key="item.path"
-        class="phone-menu-btn"
-        :class="{ 'phone-menu-btn-active': isRouteActive(item.path) }"
-        @click="handleToPage(item.path)"
-      >
-        {{ item.name }}
-      </div>
-    </div>
-  </a-drawer>
+    <a-drawer
+      v-if="menus.length > 0"
+      :width="250"
+      :title="t('TXT_CODE_UI_NAV_MENU')"
+      placement="left"
+      :open="isPhone && containerState.showPhoneMenu"
+      @close="closePhoneMenu"
+    >
+      <nav class="phone-menu" :aria-label="t('TXT_CODE_UI_NAV_MENU')">
+        <button
+          v-for="item in menus"
+          :key="item.path"
+          type="button"
+          class="phone-menu-item"
+          :class="{ active: isRouteActive(item.path) }"
+          :aria-current="isRouteActive(item.path) ? 'page' : undefined"
+          @click="handleToPage(item.path)"
+        >
+          {{ item.name }}
+        </button>
+      </nav>
+    </a-drawer>
+  </div>
 </template>
 
 <style lang="scss" scoped>
-.nav-button-warning:hover {
-  background-color: var(--color-gold-1) !important;
-}
-
-.nav-button-success:hover {
-  background-color: var(--color-green-1) !important;
-}
-
-.nav-button-danger:hover {
-  background-color: var(--color-red-1) !important;
-}
-
-.nav-button-primary:hover {
-  background-color: var(--color-blue-1) !important;
-}
-
-.phone-menu {
-  .phone-menu-btn {
-    padding: 10px 4px;
-    border-bottom: 1px solid var(--card-border-color);
-    color: var(--text-color);
-    font-size: 15px;
-  }
-
-  .phone-menu-btn-active {
-    color: var(--color-blue-6);
-    background-color: var(--color-blue-1);
-  }
-}
-
-.app-header-content-for-phone {
-  min-height: 64px;
-  width: 100%;
-  padding-top: env(safe-area-inset-top, 0px);
-
-  .card-panel {
-    background-color: var(--app-header-bg);
-    margin-top: 8px;
-    border: 1px solid var(--card-border-color);
-
-    button {
-      color: var(--app-header-text-color) !important;
-    }
-
-    :deep(.card-panel-content) {
-      overflow: visible;
-    }
-  }
-
-  .phone-nav-button,
-  .phone-nav-button * {
-    margin: 0 2px;
-  }
-}
-
-.mobile-header-side {
-  display: flex;
-  align-items: center;
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.mobile-header-side--start {
-  justify-content: flex-start;
-}
-
-.mobile-header-side--end {
-  justify-content: flex-end;
-}
-
-.mobile-brand {
-  display: flex;
-  flex: 0 1 152px;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-
-.desktop-logo-image {
-  display: block;
-  width: auto;
-  height: 28px;
-}
-
-.mobile-logo-image {
-  display: block;
-  width: 100%;
-  max-width: 148px;
-  height: 36px;
-  object-fit: contain;
+.app-header-shell {
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }
 
 .app-header-wrapper {
-  box-shadow: none;
-  width: 100%;
+  min-height: 42px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  background-color: transparent;
-  color: var(--app-header-text-color);
-  position: fixed;
-  top: 10px;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  border-bottom: 0;
-  pointer-events: none;
-
-  .app-header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: var(--app-max-width);
-    margin: 0 auto;
-    height: var(--header-height);
-    min-height: 50px;
-    padding: 6px 8px;
-    border: 1px solid var(--card-border-color);
-    border-radius: var(--card-radius-small);
-    background: var(--app-header-bg);
-    box-shadow:
-      0 18px 44px rgba(0, 0, 0, 0.24),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(22px) saturate(125%);
-    pointer-events: auto;
-
-    .btns {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-  }
-
-  .nav-button {
-    font-size: 13px;
-    color: var(--app-header-text-color) !important;
-    text-align: center;
-    padding: 7px 13px;
-    min-width: 38px;
-    cursor: pointer;
-    border-radius: var(--button-radius);
-    user-select: none;
-    border: 1px solid transparent;
-    transition:
-      color var(--duration-fast) ease,
-      border-color var(--duration-fast) ease,
-      background-color var(--duration-fast) ease,
-      transform var(--duration-fast) var(--ease-standard);
-  }
-
-  .right-nav-button {
-    font-size: 13px;
-    padding: 7px 10px;
-  }
-
-  .icon-button {
-    font-size: 15px !important;
-  }
-  .nav-button:hover {
-    background-color: rgba(255, 255, 255, 0.055);
-    transform: translateY(-1px);
-  }
-
-  .nav-button-active {
-    color: #dfe8ff !important;
-    background-color: rgba(122, 162, 255, 0.14);
-    border-color: rgba(122, 162, 255, 0.16);
-  }
-
-  .logo {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    padding: 0 5px;
-  }
-
-  .pro-mode-order-container {
-    @extend .nav-button;
-    @extend .nav-button-success;
-  }
-
-  @media (max-width: 1470px) {
-    .app-header-content,
-    .app-header-content-for-phone {
-      margin: 0 var(--page-padding);
-    }
-  }
-
-  @media (max-width: 992px) {
-    .app-header-content {
-      margin: 0px 8px;
-    }
-  }
+  gap: 12px;
+  padding: 0 12px;
+  color: #fff;
+  background: #28577f;
+  border-bottom: 1px solid #153c5d;
+  font-family: Tahoma, Arial, sans-serif;
 }
 
-@media (max-width: 480px) {
-  .app-header-content-for-phone {
-    .card-panel {
-      border-radius: 22px;
-    }
+.brand-text {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-text strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.brand-text span {
+  color: #dce8f1;
+  font-size: 11px;
+}
+
+.top-navigation,
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.top-navigation {
+  align-self: stretch;
+}
+
+.header-actions {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.top-navigation-item,
+.header-action {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.top-navigation-item:hover,
+.header-action:hover,
+.top-navigation-item.active {
+  border-color: #8caac1;
+  background: #3d6b91;
+}
+
+.top-navigation-item:focus-visible,
+.header-action:focus-visible,
+.phone-menu-item:focus-visible {
+  outline: 2px solid #f7e7a2;
+  outline-offset: 1px;
+}
+
+.phone-menu-toggle {
+  display: none;
+}
+
+.phone-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-bottom-color: #c2ccd5;
+  border-radius: 0;
+  color: #1e2a35;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.phone-menu-item.active,
+.phone-menu-item:hover {
+  color: #fff;
+  background: #28577f;
+}
+
+@media (max-width: 767px) {
+  .app-header-wrapper {
+    min-height: 44px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 5px 8px;
   }
 
-  .mobile-brand {
-    flex-basis: 158px;
+  .brand-text {
+    flex: 1 1 auto;
   }
 
-  .mobile-logo-image {
-    max-width: 140px;
-    height: 34px;
+  .phone-menu-toggle {
+    display: inline-block;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
   }
 }
 </style>

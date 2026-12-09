@@ -1,10 +1,24 @@
+/**
+ * MANDATORY TEST GATE — DO NOT MODIFY WITHOUT RE-RUNNING THE INTEGRATION TESTS.
+ *
+ * This router is exercised by the real instance/Docker integration suite in
+ * `src/routers/__test__/Instance_router.integration.test.ts` (real containers, real child
+ * processes, and the interactive `test/fixtures/test.mjs` app). Any change here
+ * can break container/process startup, output capture, termination or
+ * destruction.
+ *
+ * After editing this file, AI assistants and developers MUST run the
+ * `mcsmanager-test` skill and confirm the Docker + general
+ * process instance cases pass before finishing.
+ *   Skill: `.agents/skills/mcsmanager-test/SKILL.md`
+ */
 import fs from "fs-extra";
 import path from "path";
 import Instance from "../entity/instance/instance";
 import { $t } from "../i18n";
 import logger from "../service/log";
 import * as protocol from "../service/protocol";
-import { routerApp } from "../service/router";
+import { routerApp } from "../service/router_app";
 import InstanceSubsystem from "../service/system_instance";
 
 import { arrayUnique, toNumber } from "mcsmanager-common";
@@ -356,19 +370,23 @@ routerApp.on("instance/command", async (ctx, data) => {
 routerApp.on("instance/delete", (ctx, data) => {
   const instanceUuids = data.instanceUuids;
   const deleteFile = data.deleteFile;
-  const instances = [];
-  for (const instanceUuid of instanceUuids) {
-    try {
+  try {
+    const instances = instanceUuids.map((instanceUuid: string) => {
       const instance = InstanceSubsystem.getInstance(instanceUuid);
       if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
-      instances.push({
+      if (instance.status() !== Instance.STATUS_STOP) throw new Error($t("TXT_CODE_fb547313"));
+      return {
         instanceUuid: instance.instanceUuid,
         nickname: instance.config.nickname
-      });
+      };
+    });
+    for (const instanceUuid of instanceUuids) {
       InstanceSubsystem.removeInstance(instanceUuid, deleteFile);
-    } catch (err: any) {}
+    }
+    protocol.msg(ctx, "instance/delete", { instanceUuids, instances });
+  } catch (err: any) {
+    protocol.error(ctx, "instance/delete", { err: err.message });
   }
-  protocol.msg(ctx, "instance/delete", { instanceUuids, instances });
 });
 
 // perform complex asynchronous tasks

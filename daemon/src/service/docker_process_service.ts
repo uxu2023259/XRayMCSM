@@ -62,7 +62,7 @@ export class SetupDockerContainer extends AsyncTask {
     if (!fs.existsSync(this.instance.absoluteCwdPath())) {
       await fs.mkdirs(instance.absoluteCwdPath());
     }
-    // Because some accounts inside the container may be different from the account running MCSManager,
+    // Because some accounts inside the container may be different from the account running XRayMC,
     // not setting permissions to 777 may cause failure to install any files properly.
     fs.chmod(this.instance.absoluteCwdPath(), 0o777).catch(() => {
       logger.error(
@@ -202,7 +202,7 @@ export class SetupDockerContainer extends AsyncTask {
       memorySwappiness = dockerConfig.memorySwappiness;
 
     // container name check
-    let containerName = dockerConfig.containerName || `MCSM-${instance.instanceUuid.slice(0, 6)}`;
+    let containerName = dockerConfig.containerName || `XRayMC-${instance.instanceUuid.slice(0, 6)}`;
     if (containerName && (containerName.length > 64 || containerName.length < 2)) {
       throw new Error($t("TXT_CODE_instance.invalidContainerName", { v: containerName }));
     }
@@ -304,7 +304,10 @@ export class SetupDockerContainer extends AsyncTask {
 
     let cwd = instance.absoluteCwdPath();
     const defaultInstanceDir = InstanceSubsystem.getInstanceDataDir();
-    const hostRealPath = toText(process.env.MCSM_DOCKER_WORKSPACE_PATH);
+    // Prefer the XRayMC variable while continuing to honor existing deployments.
+    const hostRealPath = toText(
+      process.env.XRAYMC_DOCKER_WORKSPACE_PATH || process.env.MCSM_DOCKER_WORKSPACE_PATH
+    );
     if (hostRealPath && cwd.includes(defaultInstanceDir)) {
       cwd = path.normalize(path.join(hostRealPath, instance.instanceUuid));
     }
@@ -436,6 +439,8 @@ export class SetupDockerContainer extends AsyncTask {
             return { [key]: rest.join("=") };
           })
           .reduce((acc, cur) => ({ ...acc, ...cur }), {}),
+        "xraymc.instance.uuid": instance.instanceUuid,
+        // Retain the legacy label so older management tools can still find the container.
         "mcsmanager.instance.uuid": instance.instanceUuid
       },
       HostConfig: {
@@ -612,7 +617,7 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
     const { items, droppedBytes } = this.pendingData.drain();
     if (droppedBytes > 0) {
       this.emitData(
-        Buffer.from(`\n[MCSMANAGER] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
+        Buffer.from(`\n[XRAYMC] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
       );
     }
     if (items.length) {

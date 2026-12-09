@@ -14,7 +14,6 @@ import * as yamlMode from "@codemirror/legacy-modes/mode/yaml";
 import { linter, lintGutter } from "@codemirror/lint";
 import { EditorState, StateEffect } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { tokyoNight } from "@uiw/codemirror-theme-tokyo-night";
 import { basicSetup } from "codemirror";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useScreen } from "../hooks/useScreen";
@@ -80,27 +79,43 @@ let editor: EditorView | null = null;
 const createThemeExtension = () => {
   return EditorView.theme({
     "&": {
+      color: "#202326",
+      backgroundColor: "#ffffff",
+      fontFamily: '"Courier New", Courier, monospace',
       fontSize: `${currentFontSize.value}px`,
       lineHeight: `${currentLineHeight.value}px`,
-      "--cm-lint-marker-error-color": "#dc3545"
+      "--cm-lint-marker-error-color": "#9a2c25"
     },
     ".cm-content": {
+      caretColor: "#003b70",
+      color: "#202326",
       fontSize: `${currentFontSize.value}px`,
       lineHeight: `${currentLineHeight.value}px`,
-      "border-left": "1px solid #fbfbfb"
+      padding: "6px 0"
     },
     ".cm-gutters": {
-      backgroundColor: "#1a1a1c",
-      color: "#666672",
+      backgroundColor: "#e4e7e9",
+      color: "#4d5458",
+      borderRight: "1px solid #9aa1a4",
       fontSize: `${currentFontSize.value}px`,
       minWidth: `${currentFontSize.value * 3}px`
+    },
+    ".cm-activeLine": { backgroundColor: "#f0f3f5" },
+    ".cm-activeLineGutter": { color: "#003b70", backgroundColor: "#d8e2ea" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#003b70" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
+      backgroundColor: "#b8cfe4"
+    },
+    ".cm-tooltip": { border: "1px solid #777d80", backgroundColor: "#fff", color: "#202326" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": {
+      color: "#fff",
+      backgroundColor: "#003399"
     }
-  });
+  }, { dark: false });
 };
 
 const baseExtensions = [
   basicSetup,
-  tokyoNight,
   EditorView.lineWrapping,
   EditorView.updateListener.of((update) => {
     if (!update.changes.empty) emit("update:text", update.state.doc.toString());
@@ -205,14 +220,9 @@ onBeforeUnmount(() => {
 .editor-wrapper {
   height: v-bind("props.height");
   overflow: auto;
-  background: #1e1e1e;
-  border-radius: 6px;
+  border: 1px solid #777d80;
+  background: #fff;
   touch-action: pan-y;
-
-  @media (max-width: 768px) {
-    height: v-bind("props.height || '60vh'");
-    border-radius: 0;
-  }
 }
 
 .editor-container {
@@ -223,23 +233,28 @@ onBeforeUnmount(() => {
 .file-editor {
   :deep(.cm-editor) {
     min-height: v-bind("props.height");
-    transition: font-size 0.1s ease-out;
+    color: #202326;
+    background: #fff;
+    font-family: "Courier New", Courier, monospace;
   }
 
   :deep(.cm-lint-marker-error) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23dc3545'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+    background-image: none !important;
     width: calc(1em * 1.2);
-    height: calc(1em * 1.2);
-    background-size: contain;
+    height: 1em;
     margin-left: 0.2em;
-    transition: all 0.1s ease-out;
+    color: #9a2c25;
+    font: bold 12px/1 "Courier New", Courier, monospace;
+  }
+
+  :deep(.cm-lint-marker-error::after) {
+    content: "!";
+    display: block;
   }
 
   :deep(.cm-lintRange-error) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 3'%3E%3Cg fill='%23dc3545'%3E%3Cpolygon points='5.5,0 2.5,3 1.1,3 4.1,0'/%3E%3Cpolygon points='4,0 6,2 6,0.6 5.4,0'/%3E%3Cpolygon points='0,2 1,3 2.4,3 0,0.6'/%3E%3C/g%3E%3C/svg%3E");
-    background-position: bottom left;
-    background-repeat: repeat-x;
-    background-size: auto calc(0.15em + 1px);
+    background-image: none !important;
+    border-bottom: 1px dotted #9a2c25;
   }
 }
 </style>

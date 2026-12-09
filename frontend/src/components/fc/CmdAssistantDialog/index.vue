@@ -3,7 +3,6 @@ import { ref } from "vue";
 import type { MountComponent } from "@/types";
 import ActionButton from "@/components/ActionButton.vue";
 import { t } from "@/lang/i18n";
-import { BuildFilled, DropboxSquareFilled, SwitcherFilled } from "@ant-design/icons-vue";
 import { QUICKSTART_ACTION_TYPE } from "@/hooks/widgets/quickStartFlow";
 import FadeUpAnimation from "@/components/FadeUpAnimation.vue";
 import { useStartCmdBuilder } from "@/hooks/useGenerateStartCmd";
@@ -79,7 +78,6 @@ const handleNext = () => {
 
 const actions = [
   {
-    icon: BuildFilled,
     title: t("TXT_CODE_f2deb1d0"),
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.Minecraft);
@@ -87,7 +85,6 @@ const actions = [
     }
   },
   {
-    icon: SwitcherFilled,
     title: t("TXT_CODE_dd8d27ce"),
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.SteamGameServer);
@@ -95,7 +92,6 @@ const actions = [
     }
   },
   {
-    icon: DropboxSquareFilled,
     title: t("TXT_CODE_4600deb7"),
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.AnyApp);
@@ -129,7 +125,6 @@ const actions = [
             :key="action.title"
             :title="action.title"
             :click="actions[index].click"
-            :icon="action.icon"
             :data-index="index"
           />
         </a-row>

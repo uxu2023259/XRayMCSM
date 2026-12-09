@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { useUploadFileDialog } from "@/components/fc";
-import { t } from "@/lang/i18n";
 import { useAppConfigStore } from "@/stores/useAppConfigStore";
 import axios from "axios";
 import { v4 } from "uuid";
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, onUnmounted } from "vue";
 import { useLayoutCardTools } from "../../hooks/useCardTools";
-import { useLayoutContainerStore } from "../../stores/useLayoutContainerStore";
 import { ProxySandBox } from "../../tools/sandbox";
 import type { LayoutCard } from "../../types/index";
 
@@ -15,23 +12,16 @@ const props = defineProps<{
 }>();
 
 const DOM_ID = v4().replace(/[-]/g, "");
-const { containerState } = useLayoutContainerStore();
-const { getMetaValue, setMetaValue } = useLayoutCardTools(props.card);
+const { getMetaValue } = useLayoutCardTools(props.card);
 const { currentTheme } = useAppConfigStore();
 
-const originUrl = ref(getMetaValue<string>("url", ""));
+const originUrl = getMetaValue<string>("url", "");
 let sandbox: ProxySandBox;
 
-const uploadHtmlFile = async () => {
-  originUrl.value = await useUploadFileDialog();
-  setMetaValue("url", originUrl.value);
-  await loadRemoteHtml();
-};
-
 const loadRemoteHtml = async () => {
-  if (!originUrl.value || !originUrl.value.includes(".html")) return;
+  if (!originUrl || !originUrl.includes(".html")) return;
 
-  const { data } = await axios.get<string>(originUrl.value);
+  const { data } = await axios.get<string>(originUrl);
   const dom = document.getElementById(DOM_ID);
   if (data && dom) {
     dom.innerHTML = data;
@@ -73,26 +63,8 @@ onUnmounted(() => {
       </div>
     </template>
     <template #body>
-      <div class="plugin-card-container">
-        <div v-if="containerState.isDesignMode">
-          <a-typography-paragraph>
-            <p>
-              {{ t("TXT_CODE_c565b2e0") }}
-              <br />
-              {{ t("TXT_CODE_6750d9d3") }}
-            </p>
-            <div v-if="originUrl">{{ t("TXT_CODE_6345aa71") }}</div>
-            <div v-if="originUrl" class="mt-16 mb-16">
-              <a :href="originUrl" target="_blank" rel="noopener noreferrer">{{ originUrl }}</a>
-            </div>
-            <a-button class="mt-8" type="primary" @click="uploadHtmlFile">
-              {{ t("TXT_CODE_40a87804") }}
-            </a-button>
-          </a-typography-paragraph>
-        </div>
-        <div v-else :id="DOM_ID" class="html-plugin-container">
-          <!-- Remote HTML -->
-        </div>
+      <div :id="DOM_ID" class="html-plugin-container">
+        <!-- Remote HTML -->
       </div>
     </template>
   </card-panel>

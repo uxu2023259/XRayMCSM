@@ -29,7 +29,8 @@ RUN npm install --production
 
 EXPOSE 24444
 
-ENV MCSM_INSTANCES_BASE_PATH=/opt/mcsmanager/daemon/data/InstanceData
+ENV XRAYMC_INSTANCES_BASE_PATH=/opt/mcsmanager/daemon/data/InstanceData \
+    MCSM_INSTANCES_BASE_PATH=/opt/mcsmanager/daemon/data/InstanceData
 
 VOLUME ["/opt/mcsmanager/daemon/data", "/opt/mcsmanager/daemon/logs"]
 

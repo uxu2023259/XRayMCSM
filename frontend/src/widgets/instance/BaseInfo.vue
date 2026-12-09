@@ -2,7 +2,6 @@
 import { useInstanceInfo } from "@/hooks/useInstance";
 import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
-import { CheckCircleOutlined, ExclamationCircleOutlined } from "@ant-design/icons-vue";
 import { computed, onMounted, ref } from "vue";
 import { GLOBAL_INSTANCE_NAME } from "../../config/const";
 import { useLayoutCardTools } from "../../hooks/useCardTools";
@@ -68,11 +67,9 @@ onMounted(async () => {
         {{ t("TXT_CODE_7ec9c59c") }}
         <span class="mr-10">{{ getInstanceName }}</span>
         <a-tag v-if="isRunning" color="green" class="tag">
-          <CheckCircleOutlined />
           {{ statusText }}
         </a-tag>
         <a-tag v-else-if="isStopped" class="tag">
-          <ExclamationCircleOutlined />
           {{ statusText }}
         </a-tag>
         <a-tag v-else class="tag" color="pink">
@@ -162,11 +159,19 @@ onMounted(async () => {
         <a-typography-text :title="instanceInfo?.instanceUuid">
           {{ t("TXT_CODE_30051f9b") }}
         </a-typography-text>
-        <a-typography-text :copyable="{ text: instanceInfo?.instanceUuid }"> </a-typography-text>
+        <a-typography-text :copyable="{ text: instanceInfo?.instanceUuid }">
+          <template #copyableIcon="{ copied }">
+            {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+          </template>
+        </a-typography-text>
         <a-typography-text class="ml-20" :title="daemonId">
           {{ t("TXT_CODE_5f2d2e30") }}
         </a-typography-text>
-        <a-typography-text :copyable="{ text: daemonId }"> </a-typography-text>
+        <a-typography-text :copyable="{ text: daemonId }">
+          <template #copyableIcon="{ copied }">
+            {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+          </template>
+        </a-typography-text>
       </a-typography-paragraph>
       <a-typography-paragraph v-if="instanceInfo?.config.tag.length">
         <details open>

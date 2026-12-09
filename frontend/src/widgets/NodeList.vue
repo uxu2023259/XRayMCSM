@@ -64,7 +64,7 @@ const handleOpenDetailDialog = async () => {
           <template #center>
             <div class="search-input">
               <a-input-group compact>
-                <a-select v-model:value="currentStatus" style="width: 80px">
+                <a-select v-model:value="currentStatus" style="width: 112px">
                   <a-select-option value="all">
                     {{ t("TXT_CODE_c48f6f64") }}
                   </a-select-option>
@@ -78,7 +78,7 @@ const handleOpenDetailDialog = async () => {
                 <a-input
                   v-model:value.trim="operationForm.name"
                   :placeholder="t('TXT_CODE_461d1a01')"
-                  style="width: calc(100% - 80px)"
+                  style="width: calc(100% - 112px)"
                   @change="operationForm.current = 1"
                 />
               </a-input-group>

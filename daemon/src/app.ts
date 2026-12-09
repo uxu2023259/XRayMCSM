@@ -4,7 +4,7 @@ import https from "https";
 import { removeTrail } from "mcsmanager-common";
 import path from "path";
 import { Server, Socket } from "socket.io";
-import { GOLANG_ZIP_PATH, LOCAL_PRESET_LANG_PATH, PTY_PATH } from "./const";
+import { GOLANG_ZIP_PATH, PTY_PATH } from "./const";
 import { globalConfiguration } from "./entity/config";
 import { $t, i18next } from "./i18n";
 import "./service/async_task_service";
@@ -24,21 +24,11 @@ initVersionManager();
 const VERSION = getVersion();
 
 console.log(`
-______  _______________________  ___                                         
-___   |/  /_  ____/_  ___/__   |/  /_____ _____________ _______ _____________
-__  /|_/ /_  /    _____ \\__  /|_/ /_  __ \`/_  __ \\  __ \`/_  __ \`/  _ \\_  ___/
-_  /  / / / /___  ____/ /_  /  / / / /_/ /_  / / / /_/ /_  /_/ //  __/  /    
-/_/  /_/  \\____/  /____/ /_/  /_/  \\__,_/ /_/ /_/\\__,_/ _\\__, / \\___//_/     
-                                                        /____/               
-________                                                                     
-___  __ \\_____ ____________ ________________                                 
-__  / / /  __ \`/  _ \\_  __ \`__ \\  __ \\_  __ \\                                
-_  /_/ // /_/ //  __/  / / / / / /_/ /  / / /                                
-/_____/ \\__,_/ \\___//_/ /_/ /_/\\____//_/ /_/                                 
-                                                                             
-
- + Copyright ${new Date().getFullYear()} MCSManager Dev <https://github.com/MCSManager>
- + Version ${VERSION}
++---------------------------+
+|       X R A Y M C         |
+|           DAEMON            |
++---------------------------+
+Version ${VERSION}
 `);
 
 // Initialize the global configuration service
@@ -50,14 +40,10 @@ versionAdapter.detectConfig();
 
 checkDependencies();
 
-// Set language
-if (fs.existsSync(LOCAL_PRESET_LANG_PATH)) {
-  i18next.changeLanguage(fs.readFileSync(LOCAL_PRESET_LANG_PATH, "utf-8"));
-} else {
-  const lang = config.language || "en_us";
-  logger.info(`LANGUAGE: ${lang}`);
-  i18next.changeLanguage(lang);
-}
+// The daemon UI locale is fixed to Simplified Chinese.
+config.language = "zh_cn";
+i18next.changeLanguage("zh_cn");
+logger.info("LANGUAGE: zh_cn");
 logger.info($t("TXT_CODE_app.welcome"));
 
 // Initialize HTTP service

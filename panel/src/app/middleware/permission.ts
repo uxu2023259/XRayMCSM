@@ -1,25 +1,53 @@
 import Koa from "koa";
 import { GlobalVariable } from "mcsmanager-common";
+import { ROLE } from "../entity/user";
 import { $t } from "../i18n";
-import { getUuidByApiKey, ILLEGAL_ACCESS_KEY, isAjax, logout } from "../service/passport_service";
+import {
+  getApiKey,
+  getUuidByApiKey,
+  ILLEGAL_ACCESS_KEY,
+  isAjax,
+  logout
+} from "../service/passport_service";
 import userSystem from "../service/user_service";
+import { systemConfig } from "../setting";
+import { checkSafeName } from "../utils/safe";
+
+const API_REQUEST_TIMES = new Map<string, number[]>();
+let lastApiRequestCleanup = 0;
 
 /**
  * @description Request speed limit, 8 requests per second
  */
-function requestSpeedLimit(ctx: Koa.ParameterizedContext) {
+function requestSpeedLimit(ctx: Koa.ParameterizedContext, apiUserUuid?: string) {
   const SESSION_REQ_TIMES = "SESSION_REQ_TIMES";
   const MAX_REQUESTS_PER_SECOND = 8;
   const WINDOW_SIZE = 1000;
   const currentTime = new Date().getTime();
-  if (!ctx.session) return false;
-  let requestTimes: number[] = ctx.session[SESSION_REQ_TIMES] || [];
+  if (!ctx.session && !apiUserUuid) return false;
+
+  if (!ctx.session && currentTime - lastApiRequestCleanup >= 60000) {
+    for (const [userUuid, times] of API_REQUEST_TIMES) {
+      const activeTimes = times.filter((time) => currentTime - time < WINDOW_SIZE);
+      if (activeTimes.length) API_REQUEST_TIMES.set(userUuid, activeTimes);
+      else API_REQUEST_TIMES.delete(userUuid);
+    }
+    lastApiRequestCleanup = currentTime;
+  }
+
+  let requestTimes: number[] = ctx.session
+    ? ctx.session[SESSION_REQ_TIMES] || []
+    : API_REQUEST_TIMES.get(apiUserUuid as string) || [];
   requestTimes = requestTimes.filter((time) => currentTime - time < WINDOW_SIZE);
   if (requestTimes.length >= MAX_REQUESTS_PER_SECOND) {
     return false;
   }
   requestTimes.push(currentTime);
-  ctx.session[SESSION_REQ_TIMES] = requestTimes;
+  if (ctx.session) {
+    ctx.session[SESSION_REQ_TIMES] = requestTimes;
+  } else if (apiUserUuid) {
+    API_REQUEST_TIMES.set(apiUserUuid, requestTimes);
+  }
   return true;
 }
 
@@ -44,6 +72,11 @@ function apiError(ctx: Koa.ParameterizedContext) {
   ctx.body = `${$t("TXT_CODE_permission.apiError")}`;
 }
 
+function disabledApiKey(ctx: Koa.ParameterizedContext) {
+  ctx.status = 403;
+  ctx.body = $t("TXT_CODE_db253979");
+}
+
 function tooFast(ctx: Koa.ParameterizedContext) {
   ctx.status = 429;
   ctx.body = `${$t("TXT_CODE_permission.tooFast")}`;
@@ -58,26 +91,37 @@ interface IPermissionCfg {
 // Basic user permission middleware
 export default (parameter: IPermissionCfg) => {
   return async (ctx: Koa.ParameterizedContext, next: Function) => {
-    if (
+    const shouldLimit =
       (parameter.speedLimit == null || parameter.speedLimit === true) &&
-      Number(parameter.level) < 10
-    ) {
-      // Request speed check
-      if (!requestSpeedLimit(ctx)) {
-        return tooFast(ctx);
-      }
-    }
+      Number(parameter.level) < 10;
 
     // If it is an API request, perform API-level permission judgment
-    const key = ctx.request?.header["x-request-api-key"] || ctx.query.apikey;
+    const key = getApiKey(ctx);
     if (key) {
+      const enableApiKey = systemConfig?.enableApiKey ?? false;
+      if (!enableApiKey) return disabledApiKey(ctx);
+
+      // Validate apiKey: only A-Z, a-z, 0-9 are allowed
       const apiKey = String(key);
-      const user = getUuidByApiKey(apiKey);
-      if (user && user.permission >= Number(parameter.level)) {
-        return await next();
-      } else {
+      if (!checkSafeName(apiKey)) {
         return apiError(ctx);
       }
+
+      const user = getUuidByApiKey(apiKey);
+      if (!user) return apiError(ctx);
+      if (enableApiKey === "ONLY_ADMIN" && user.permission < ROLE.ADMIN)
+        return disabledApiKey(ctx);
+      if (user.permission < Number(parameter.level)) return apiError(ctx);
+
+      // API-key clients usually have no browser session. Apply the same limit
+      // by authenticated user rather than rejecting every sessionless request.
+      if (shouldLimit && !requestSpeedLimit(ctx, user.uuid)) return tooFast(ctx);
+      return await next();
+    }
+
+    if (shouldLimit && !requestSpeedLimit(ctx)) {
+      // Browser requests continue to use their existing session bucket.
+      return tooFast(ctx);
     }
 
     // If the route requires Token verification, it will be verified, the default is automatic verification

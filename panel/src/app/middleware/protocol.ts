@@ -30,10 +30,10 @@ export async function middleware(
     ctx.response.set("Access-Control-Allow-Methods", "PUT, POST, GET, DELETE, OPTIONS");
     ctx.response.set(
       "Access-Control-Allow-Headers",
-      "Content-Type, Content-Length, Authorization, Accept, X-Requested-With"
+      "Content-Type, Content-Length, Authorization, Accept, X-Requested-With, X-Request-Api-Key"
     );
   }
-  ctx.response.set("X-Powered-By", "MCSManager");
+  ctx.response.set("X-Powered-By", "XRayMC");
   ctx.response.set("X-Version", getVersion());
 
   // Serialize and display when sending Error class

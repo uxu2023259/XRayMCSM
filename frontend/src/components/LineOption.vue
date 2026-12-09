@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { t } from "@/lang/i18n";
-import { EditOutlined } from "@ant-design/icons-vue";
 import { computed, onMounted, ref } from "vue";
 
 const LONG_MAGIC_PREFIX = "<__long__>";
@@ -95,7 +94,7 @@ onMounted(() => {
                 <a-select-option :value="false">{{ t("TXT_CODE_1e9c479e") }}</a-select-option>
               </a-select>
               <a-button v-if="type == CONTROL.SELECT" class="ml-8" @click="forceType">
-                <EditOutlined />
+                {{ t("TXT_CODE_ad207008") }}
               </a-button>
             </div>
           </a-col>
@@ -117,7 +116,7 @@ onMounted(() => {
     border-radius: 6px;
   }
   .line-option-card:hover {
-    border: 1px solid var(--color-gray-6) !important;
+    border-color: var(--card-border-hover-color) !important;
     box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.16);
   }
 }

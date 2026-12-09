@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">XRayMC</title>
+  <rect x="2.5" y="2.5" width="43" height="43" fill="#e9e7de" stroke="#263f56" stroke-width="2" />
+  <path d="M4 43.5V4h40.5" fill="none" stroke="#fffefa" stroke-width="1" />
+  <path d="M4 44h40V4" fill="none" stroke="#7e888c" stroke-width="1" />
+  <g fill="#f8f7f2" stroke="#263f56" stroke-width="1.2">
+    <rect x="8" y="8" width="32" height="8" />
+    <rect x="8" y="19" width="32" height="8" />
+    <rect x="8" y="30" width="32" height="8" />
+  </g>
+  <g>
+    <circle cx="13" cy="12" r="1.45" fill="#b97835" />
+    <circle cx="13" cy="23" r="1.45" fill="#3d7f80" />
+    <circle cx="13" cy="34" r="1.45" fill="#3d7f80" />
+  </g>
+  <path d="M19 12h16M19 23h16M19 34h16" stroke="#546b7b" stroke-width="1.5" />
+</svg>

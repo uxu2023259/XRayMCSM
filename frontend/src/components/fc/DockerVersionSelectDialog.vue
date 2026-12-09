@@ -2,7 +2,6 @@
 import { useDialog } from "@/hooks/useDialog";
 import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
-import { AppstoreOutlined, DeploymentUnitOutlined } from "@ant-design/icons-vue";
 
 interface Props extends MountComponent<number> {}
 
@@ -40,7 +39,6 @@ defineExpose({
       <a-card class="choose-card docker-card" hoverable @click="selectDockerVersion">
         <template #title>
           <div class="card-title">
-            <DeploymentUnitOutlined />
             <span>{{ t("TXT_CODE_docker_version_select_docker_title") }}</span>
           </div>
         </template>
@@ -57,7 +55,6 @@ defineExpose({
       <a-card class="choose-card normal-card" hoverable @click="selectNormalVersion">
         <template #title>
           <div class="card-title">
-            <AppstoreOutlined />
             <span>{{ t("TXT_CODE_docker_version_select_normal_title") }}</span>
           </div>
         </template>

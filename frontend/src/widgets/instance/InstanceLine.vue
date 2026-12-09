@@ -9,18 +9,6 @@ import { parseTimestamp } from "@/tools/time";
 import { reportErrorMsg } from "@/tools/validator";
 import type { InstanceDetail } from "@/types";
 import { INSTANCE_STATUS, INSTANCE_STATUS_CODE } from "@/types/const";
-import {
-  CheckCircleOutlined,
-  CodeOutlined,
-  DatabaseOutlined,
-  DeleteOutlined,
-  ExclamationCircleOutlined,
-  FrownOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  RedoOutlined,
-  UserOutlined
-} from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import type { ColumnType } from "ant-design-vue/es/table";
 
@@ -105,8 +93,6 @@ const toInstanceTerminal = async () => {
 <template>
   <div>
     <template v-if="column.key === 'name'">
-      <DatabaseOutlined v-if="node && node?.available" style="margin-right: 8px" />
-      <FrownOutlined v-else-if="node" style="margin-right: 8px" />
       <a v-if="!node" @click="toInstanceTerminal()">
         <a-typography-text
           :style="{ fontWeight: 'normal', maxWidth: '190px' }"
@@ -116,6 +102,9 @@ const toInstanceTerminal = async () => {
       </a>
       <span v-else :style="{ fontWeight: 'bold' }">
         {{ record.name }}
+        <span class="node-state-text" :class="{ unavailable: !node.available }">
+          ({{ node.available ? t("TXT_CODE_823bfe63") : t("TXT_CODE_66ce073e") }})
+        </span>
       </span>
     </template>
 
@@ -129,14 +118,10 @@ const toInstanceTerminal = async () => {
             : ''
         "
       >
-        <span>
-          <CheckCircleOutlined v-if="record.inst?.moreInfo?.isRunning" />
-          <ExclamationCircleOutlined v-else />
-          {{
-            t(String(INSTANCE_STATUS[props.targetInstanceInfo?.status ?? -1])) ||
-            t("TXT_CODE_c8333afa")
-          }}
-        </span>
+        {{
+          t(String(INSTANCE_STATUS[props.targetInstanceInfo?.status ?? -1])) ||
+          t("TXT_CODE_c8333afa")
+        }}
       </a-tag>
     </template>
 
@@ -149,7 +134,7 @@ const toInstanceTerminal = async () => {
     </template>
 
     <template v-else-if="column.key === 'resources' && !node">
-      <a-space warp :size="4">
+      <a-space wrap :size="4">
         <a-tag v-if="record.inst.info?.cpuUsage != null">
           CPU: {{ parseInt(String(record.inst.info.cpuUsage)) }}%
         </a-tag>
@@ -162,20 +147,19 @@ const toInstanceTerminal = async () => {
 
     <template v-else-if="column.key === 'players' && !node">
       <div v-if="record.inst.info?.mcPingOnline">
-        <UserOutlined />
         {{ record.inst.info?.currentPlayers }} / {{ record.inst.info?.maxPlayers }}
       </div>
     </template>
 
     <template v-else-if="column.key === 'actions' && !node">
-      <a-space warp :size="6" style="padding-right: 10px">
+      <a-space wrap :size="6" style="padding-right: 10px">
         <a-button
           v-if="record.inst.moreInfo?.isStopped"
           size="small"
           :loading="openLoading"
           @click.stop="execInstanceAction('start')"
         >
-          <PlayCircleOutlined style="font-size: 13px" />
+          {{ t("TXT_CODE_57245e94") }}
         </a-button>
         <a-button
           v-if="record.inst.moreInfo?.isRunning"
@@ -183,7 +167,7 @@ const toInstanceTerminal = async () => {
           :loading="stopLoading"
           @click.stop="execInstanceAction('stop')"
         >
-          <PauseCircleOutlined style="font-size: 13px" />
+          {{ t("TXT_CODE_b1dedda3") }}
         </a-button>
         <a-button
           size="small"
@@ -191,13 +175,13 @@ const toInstanceTerminal = async () => {
           :loading="restartLoading"
           @click.stop="execInstanceAction('restart')"
         >
-          <RedoOutlined style="font-size: 13px" />
+          {{ t("TXT_CODE_47dcfa5") }}
         </a-button>
         <a-button size="small" @click.stop="toInstanceTerminal()">
-          <CodeOutlined style="font-size: 13px" />
+          {{ t("TXT_CODE_524e3036") }}
         </a-button>
         <a-button size="small" danger @click.stop="tryDeleteInstance()">
-          <DeleteOutlined style="font-size: 13px" />
+          {{ t("TXT_CODE_a0e19f38") }}
         </a-button>
       </a-space>
     </template>

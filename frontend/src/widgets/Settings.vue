@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { getProPanelUrl } from "@/components/IframeBox/config";
-import IframeBox from "@/components/IframeBox/index.vue";
 import LeftMenusPanel from "@/components/LeftMenusPanel.vue";
-import RecycleBinSettings from "./settings/RecycleBinSettings.vue";
 import Loading from "@/components/Loading.vue";
 import { useScreen } from "@/hooks/useScreen";
-import { useUploadFileDialog } from "@/components/fc";
+import RecycleBinSettings from "./settings/RecycleBinSettings.vue";
 import { router } from "@/config/router";
-import { SUPPORTED_LANGS, isCN, t } from "@/lang/i18n";
-import { setSettingInfo, settingInfo } from "@/services/apis";
-import { useAppConfigStore } from "@/stores/useAppConfigStore";
-import { useLayoutConfigStore } from "@/stores/useLayoutConfig";
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
+import { getCurrentLang, isCN, t } from "@/lang/i18n";
+import {
+  getPanelUpgradeInfo,
+  setSettingInfo,
+  settingInfo,
+  upgradePanel,
+  type IUpgradeInfo
+} from "@/services/apis";
 import { arrayFilter } from "@/tools/array";
+import { pickLocalizedNotes } from "@/tools/localizedNotes";
 import { reportErrorMsg } from "@/tools/validator";
 import type { LayoutCard, Settings } from "@/types";
 import { Modal, message, notification } from "ant-design-vue";
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 
 defineProps<{
   card: LayoutCard;
@@ -25,28 +26,12 @@ defineProps<{
 const { execute, isReady } = settingInfo();
 const { isPhone } = useScreen();
 const { execute: submitExecute, isLoading: submitIsLoading } = setSettingInfo();
-const { getSettingsConfig, setSettingsConfig } = useLayoutConfigStore();
-const { setLogoImage, setBackgroundImage } = useAppConfigStore();
-const { changeDesignMode, containerState } = useLayoutContainerStore();
 
 interface MySettings extends Settings {
-  pageTitle?: string;
-  logoUrl?: string;
-  bgUrl?: string;
   proLicenseKey?: string;
 }
 
-/** Main app navigation layout: "left" = sidebar, "right" = top header only. Synced from theme config. */
-const sidebarPositionOptions = [
-  { label: t("TXT_CODE_SETTINGS_LAYOUT_SIDEBAR_POSITION_LEFT"), value: "left" as const },
-  { label: t("TXT_CODE_SETTINGS_LAYOUT_SIDEBAR_POSITION_RIGHT"), value: "right" as const }
-];
-
 const formData = ref<MySettings>();
-
-
-/** Current sidebar position choice; persisted in layout config theme. */
-const sidebarPosition = ref<"left" | "right">("left");
 
 const submit = async (needReload: boolean = true) => {
   if (formData.value) {
@@ -69,17 +54,10 @@ const menus = arrayFilter([
     title: t("TXT_CODE_cdd555be"),
     key: "baseInfo"
   },
-  {
-    title: "回收站",
-    key: "recycleBin"
-  },
+  { title: "回收站", key: "recycleBin" },
   {
     title: t("TXT_CODE_SINGLE_NODE_SETTINGS"),
     key: "node"
-  },
-  {
-    title: t("TXT_CODE_1c18acc0"),
-    key: "ui"
   },
   {
     title: t("TXT_CODE_9c3ca8f"),
@@ -100,12 +78,25 @@ const menus = arrayFilter([
   }
 ]);
 
-const allLanguages = SUPPORTED_LANGS;
-
 const allYesNo = [
   {
     label: t("TXT_CODE_52c8a730"),
     value: true
+  },
+  {
+    label: t("TXT_CODE_718c9310"),
+    value: false
+  }
+];
+
+const apiKeyAccessOptions = [
+  {
+    label: t("TXT_CODE_52c8a730"),
+    value: true
+  },
+  {
+    label: t("TXT_CODE_675e5397"),
+    value: "ONLY_ADMIN"
   },
   {
     label: t("TXT_CODE_718c9310"),
@@ -128,136 +119,76 @@ const totpDriftOptions = ref([
   }
 ]);
 
-const handleSavePageTitle = async () => {
-  Modal.confirm({
-    title: t("TXT_CODE_3d811e3e"),
-    content: t("TXT_CODE_cf95364f"),
-    async onOk() {
-      const cfg = await getSettingsConfig();
-      if (!cfg?.theme) {
-        return reportErrorMsg(t("TXT_CODE_c7cb38fd"));
-      }
-      const newTitle = formData.value?.pageTitle?.trim() || t("TXT_CODE_47ae8ee6");
-      cfg.theme.pageTitle = newTitle;
-      await setSettingsConfig(cfg);
-
-      message.success(t("TXT_CODE_a7907771"));
-    }
-  });
-};
-
-const uploadLogo = async () => {
-  const body = document.querySelector("body");
-  if (formData.value && body) {
-    const url = await useUploadFileDialog();
-    if (url) {
-      formData.value.logoUrl = url;
-      setLogoImage(url);
-    }
-  }
-};
-
-const handleSaveLogoUrl = async (url?: string) => {
-  Modal.confirm({
-    title: t("TXT_CODE_dc053043"),
-    content: t("TXT_CODE_cf95364f"),
-    async onOk() {
-      const cfg = await getSettingsConfig();
-      if (!cfg?.theme) {
-        return reportErrorMsg(t("TXT_CODE_b89780e2"));
-      }
-      cfg.theme.logoImage = url ?? formData.value?.logoUrl ?? "";
-      await setSettingsConfig(cfg);
-    }
-  });
-};
-
-const uploadBackground = async () => {
-  const body = document.querySelector("body");
-  if (formData.value && body) {
-    const url = await useUploadFileDialog();
-    if (url) {
-      formData.value.bgUrl = url;
-      setBackgroundImage(url);
-    }
-  }
-};
-
-const handleSaveBgUrl = async (url?: string) => {
-  Modal.confirm({
-    title: t("TXT_CODE_c0606ef4"),
-    content: t("TXT_CODE_cf95364f"),
-    async onOk() {
-      const cfg = await getSettingsConfig();
-      if (!cfg?.theme) {
-        return reportErrorMsg(t("TXT_CODE_b89780e2"));
-      }
-      cfg.theme.backgroundImage = url ?? formData.value?.bgUrl ?? "";
-      await setSettingsConfig(cfg);
-    }
-  });
-};
-
 const openNodeSettings = () => {
   router.push({
     path: "/node"
   });
 };
 
-/** Persist sidebar position to layout config; reloads the app so initAppTheme picks it up. */
-const handleSaveSidebarPosition = async () => {
-  const cfg = await getSettingsConfig();
-  if (!cfg) {
-    return reportErrorMsg(t("TXT_CODE_b89780e2"));
-  }
-  if (!cfg.theme) {
-    cfg.theme = { pageTitle: "", logoImage: "", backgroundImage: "" };
-  }
-  cfg.theme.sidebarPosition = sidebarPosition.value;
-  await setSettingsConfig(cfg);
-  message.success(t("TXT_CODE_a7907771"));
-};
-
-const startDesignUI = async () => {
-  changeDesignMode(true);
-  notification.warning({
-    placement: "bottom",
-    type: "warning",
-    message: t("TXT_CODE_7b1adf35"),
-    description: t("TXT_CODE_6b6f1d3")
-  });
-};
-
-
 const leftMenusPanelRef = ref<InstanceType<typeof LeftMenusPanel>>();
 
 
+// ---- Panel self-update (web) ----
+const panelUpgradeInfo = ref<IUpgradeInfo>();
+const panelUpgradeLoading = ref(false);
+
+// Release notes are resolved for the panel's fixed Chinese locale.
+const panelUpgradeNotes = computed(() =>
+  pickLocalizedNotes(panelUpgradeInfo.value?.onlineNotes, getCurrentLang())
+);
+
+const refreshPanelUpgradeInfo = async () => {
+  if (panelUpgradeLoading.value) return;
+  panelUpgradeLoading.value = true;
+  try {
+    const { execute } = getPanelUpgradeInfo();
+    panelUpgradeInfo.value = (await execute({})).value;
+  } catch (error: any) {
+    // silent: keep last known state
+  } finally {
+    panelUpgradeLoading.value = false;
+  }
+};
+
+const onUpdateWeb = () => {
+  Modal.confirm({
+    title: t("TXT_CODE_AUTOUPDATE_WEB_BTN"),
+    content: t("TXT_CODE_AUTOUPDATE_WEB_CONFIRM"),
+    okText: t("TXT_CODE_AUTOUPDATE_BTN_OK"),
+    cancelText: t("TXT_CODE_AUTOUPDATE_BTN_CANCEL"),
+    onOk: async () => {
+      try {
+        const { execute } = upgradePanel();
+        const res = await execute({});
+        if (!res.value?.started) {
+          message.info(res.value?.message || t("TXT_CODE_AUTOUPDATE_ALREADY_LATEST"));
+          return;
+        }
+        // Update files are applied on disk; the panel is NOT restarted
+        // automatically. Ask the operator to restart it manually.
+        Modal.success({
+          content: t("TXT_CODE_AUTOUPDATE_WEB_SUCCESS", { v: res.value.onlineVersion })
+        });
+      } catch (error: any) {
+        reportErrorMsg(error?.message ? error.message : t("TXT_CODE_AUTOUPDATE_WEB_FAILED"));
+      }
+    }
+  });
+};
+
 onMounted(async () => {
   const res = await execute();
-  const cfg = await getSettingsConfig();
   formData.value = res.value!;
   if (!formData.value.defaultInstanceGroup) {
     formData.value.defaultInstanceGroup = t("TXT_CODE_INSTANCE_GROUP_UNGROUPED");
-  }
-  if (cfg?.theme?.logoImage) {
-    formData.value.logoUrl = cfg.theme.logoImage;
-  }
-  if (cfg?.theme?.backgroundImage) {
-    formData.value.bgUrl = cfg.theme.backgroundImage;
-  }
-  if (cfg?.theme?.pageTitle) {
-    formData.value.pageTitle = cfg.theme.pageTitle;
-  } else {
-    formData.value.pageTitle = t("TXT_CODE_47ae8ee6");
-  }
-  if (cfg?.theme?.sidebarPosition === "left" || cfg?.theme?.sidebarPosition === "right") {
-    sidebarPosition.value = cfg.theme.sidebarPosition;
   }
   setTimeout(() => {
     if (router.currentRoute.value.query.tab === "pro") {
       leftMenusPanelRef.value?.setActiveKey("pro");
     }
   }, 100);
+
+  refreshPanelUpgradeInfo();
 });
 
 onUnmounted(() => {
@@ -277,9 +208,7 @@ onUnmounted(() => {
       <template #body>
         <LeftMenusPanel ref="leftMenusPanelRef" :menus="menus">
           <template #recycleBin>
-            <div class="content-box">
-              <RecycleBinSettings />
-            </div>
+            <div class="content-box"><RecycleBinSettings /></div>
           </template>
           <template #baseInfo>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
@@ -288,26 +217,6 @@ onUnmounted(() => {
               </a-typography-title>
               <div style="text-align: left">
                 <a-form :model="formData" layout="vertical">
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_a1a59b08") }}</a-typography-title>
-                    <a-typography-paragraph>
-                      <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_2abeb185") }}
-                        <br />
-                        {{ t("TXT_CODE_d648ff91") }}
-                      </a-typography-text>
-                    </a-typography-paragraph>
-                    <a-select v-model:value="formData.language" style="max-width: 320px">
-                      <a-select-option
-                        v-for="item in allLanguages"
-                        :key="item.value"
-                        :value="item.value"
-                      >
-                        {{ item.label }}
-                      </a-select-option>
-                    </a-select>
-                  </a-form-item>
-
                   <a-form-item>
                     <a-typography-title :level="5">
                       {{ t("TXT_CODE_INSTANCE_GROUP_DEFAULT") }}
@@ -347,7 +256,7 @@ onUnmounted(() => {
                   </a-form-item>
 
                   <a-form-item>
-                    <a-typography-title :level="5">Panel ID</a-typography-title>
+                    <a-typography-title :level="5">面板标识</a-typography-title>
                     <a-typography-paragraph type="secondary">
                       {{ t("TXT_CODE_e2976753") }}
                       <br />
@@ -390,167 +299,6 @@ onUnmounted(() => {
             </div>
           </template>
 
-          <template #ui>
-            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
-              <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_1c18acc0") }}
-              </a-typography-title>
-              <div style="text-align: left">
-                <a-form :model="formData" layout="vertical">
-                  <a-form-item>
-                    <a-typography-title :level="5">
-                      {{ t("TXT_CODE_SETTINGS_LAYOUT_SIDEBAR_POSITION_TITLE") }}
-                    </a-typography-title>
-                    <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_SETTINGS_LAYOUT_SIDEBAR_POSITION_DESCRIPTION") }}
-                    </a-typography-paragraph>
-                    <a-select v-model:value="sidebarPosition" style="max-width: 320px">
-                      <a-select-option
-                        v-for="opt in sidebarPositionOptions"
-                        :key="opt.value"
-                        :value="opt.value"
-                      >
-                        {{ opt.label }}
-                      </a-select-option>
-                    </a-select>
-                    <a-button
-                      type="primary"
-                      class="ml-6 mt-2"
-                      :loading="submitIsLoading"
-                      @click="handleSaveSidebarPosition"
-                    >
-                      {{ t("TXT_CODE_abfe9512") }}
-                    </a-button>
-                  </a-form-item>
-
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_395f147d") }}</a-typography-title>
-                    <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_b305236a") }}
-                    </a-typography-paragraph>
-                    <a-input
-                      v-model:value="formData.pageTitle"
-                      :placeholder="t('TXT_CODE_4ea93630')"
-                    />
-                  </a-form-item>
-
-                  <div class="button mb-24">
-                    <a-button
-                      type="primary"
-                      :loading="submitIsLoading"
-                      @click="handleSavePageTitle()"
-                    >
-                      {{ t("TXT_CODE_abfe9512") }}
-                    </a-button>
-                  </div>
-
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_ebd2a6a1") }}</a-typography-title>
-                    <a-typography-paragraph>
-                      <a-typography-text type="secondary">
-                        <div>
-                          {{ t("TXT_CODE_ba717ff3") }}
-                        </div>
-                      </a-typography-text>
-                    </a-typography-paragraph>
-                    <a-button
-                      v-if="!containerState.isDesignMode"
-                      type="default"
-                      :loading="submitIsLoading"
-                      @click="startDesignUI()"
-                    >
-                      {{ t("TXT_CODE_bc46c15b") }}
-                    </a-button>
-                    <p v-if="containerState.isDesignMode">
-                      {{ t("TXT_CODE_3b24a247") }}
-                    </p>
-                  </a-form-item>
-
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_b5b33dd4") }}</a-typography-title>
-                    <a-typography-paragraph>
-                      <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_c26e5fb7") }}
-                      </a-typography-text>
-                    </a-typography-paragraph>
-                    <a-textarea
-                      v-model:value="formData.loginInfo"
-                      :rows="4"
-                      :placeholder="t('TXT_CODE_4ea93630')"
-                    />
-                  </a-form-item>
-
-                  <div class="button mb-24">
-                    <a-button type="primary" :loading="submitIsLoading" @click="submit()">
-                      {{ t("TXT_CODE_abfe9512") }}
-                    </a-button>
-                  </div>
-
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_47b5a2f7") }}</a-typography-title>
-                    <a-typography-paragraph>
-                      <a-typography-text type="secondary">
-                        <div>
-                          {{ t("TXT_CODE_cf95364f") }}
-                        </div>
-                      </a-typography-text>
-                    </a-typography-paragraph>
-                    <a-typography-paragraph>
-                      <div class="flex">
-                        <a-input
-                          v-model:value="formData.logoUrl"
-                          style="max-width: 320px"
-                          :placeholder="t('TXT_CODE_4ea93630')"
-                        />
-                        <a-button class="ml-6" @click="() => uploadLogo()">
-                          {{ t("TXT_CODE_ae09d79d") }}
-                        </a-button>
-                      </div>
-                    </a-typography-paragraph>
-                    <a-button type="primary" class="mr-6" @click="handleSaveLogoUrl()">
-                      {{ t("TXT_CODE_abfe9512") }}
-                    </a-button>
-                    <a-button danger @click="handleSaveLogoUrl('')">
-                      {{ t("TXT_CODE_50d471b2") }}
-                    </a-button>
-                  </a-form-item>
-
-                  <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_8ae0dc90") }}</a-typography-title>
-                    <a-typography-paragraph>
-                      <a-typography-text type="secondary">
-                        <div>
-                          {{ t("TXT_CODE_434786c9") }}
-                        </div>
-                        <div>
-                          {{ t("TXT_CODE_cf95364f") }}
-                        </div>
-                      </a-typography-text>
-                    </a-typography-paragraph>
-                    <a-typography-paragraph>
-                      <div class="flex">
-                        <a-input
-                          v-model:value="formData.bgUrl"
-                          style="max-width: 320px"
-                          :placeholder="t('TXT_CODE_4ea93630')"
-                        />
-                        <a-button class="ml-6" @click="() => uploadBackground()">
-                          {{ t("TXT_CODE_ae09d79d") }}
-                        </a-button>
-                      </div>
-                    </a-typography-paragraph>
-                    <a-button type="primary" class="mr-6" @click="handleSaveBgUrl()">
-                      {{ t("TXT_CODE_abfe9512") }}
-                    </a-button>
-                    <a-button danger @click="handleSaveBgUrl('')">
-                      {{ t("TXT_CODE_50d471b2") }}
-                    </a-button>
-                  </a-form-item>
-                </a-form>
-              </div>
-            </div>
-          </template>
-
           <template #security>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
@@ -568,6 +316,29 @@ onUnmounted(() => {
                       {{ t("TXT_CODE_af19b7b5") }}
                     </a-typography-text>
                   </a-typography-paragraph>
+
+                  <a-form-item>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_95192169") }}
+                    </a-typography-title>
+                    <a-typography-paragraph>
+                      <a-typography-text type="secondary">
+                        {{ t("TXT_CODE_820260c5") }}
+                      </a-typography-text>
+                    </a-typography-paragraph>
+                    <a-select
+                      v-model:value.prop="(formData as any).enableApiKey"
+                      style="max-width: 320px"
+                    >
+                      <a-select-option
+                        v-for="item in apiKeyAccessOptions"
+                        :key="item.value"
+                        :value="item.value"
+                      >
+                        {{ item.label }}
+                      </a-select-option>
+                    </a-select>
+                  </a-form-item>
 
                   <a-form-item>
                     <a-typography-title :level="5">
@@ -674,10 +445,7 @@ onUnmounted(() => {
                       </a-typography-text>
                     </a-typography-paragraph>
 
-                    <a-select
-                      v-model:value.prop="(formData as any).gzip"
-                      style="max-width: 320px"
-                    >
+                    <a-select v-model:value.prop="(formData as any).gzip" style="max-width: 320px">
                       <a-select-option
                         v-for="item in allYesNo"
                         :key="item.value"
@@ -788,12 +556,99 @@ onUnmounted(() => {
           </template>
 
 
-          <template #pro>
-            <IframeBox :src="getProPanelUrl('/status')" :height="card.height" />
-          </template>
+          <template #autoUpdate>
+            <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
+              <a-typography-title :level="4" class="mb-24">
+                {{ t("TXT_CODE_AUTOUPDATE_TAB_TITLE") }}
+              </a-typography-title>
+              <div style="text-align: left">
+                <a-form :model="formData" layout="vertical">
+                  <a-form-item>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_TITLE") }}
+                    </a-typography-title>
+                    <a-typography-paragraph type="secondary">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_TITLE_DESC") }}
+                    </a-typography-paragraph>
+                    <div class="flex" style="gap: 12px; flex-wrap: wrap">
+                      <template v-if="panelUpgradeInfo">
+                        <a-typography-text strong>
+                          v{{ panelUpgradeInfo.currentVersion }}
+                        </a-typography-text>
+                        <a-tag v-if="!panelUpgradeInfo.configured" color="default">
+                          {{ t("TXT_CODE_AUTOUPDATE_WEB_NOT_CONFIGURED") }}
+                        </a-tag>
+                        <template v-else>
+                          <a-tag v-if="panelUpgradeInfo.updateAvailable" color="processing">
+                            {{
+                              t("TXT_CODE_AUTOUPDATE_WEB_LATEST", {
+                                v: panelUpgradeInfo.onlineVersion
+                              })
+                            }}
+                          </a-tag>
+                          <a-tag v-else color="success">
+                            {{ t("TXT_CODE_AUTOUPDATE_UP_TO_DATE") }}
+                          </a-tag>
+                        </template>
+                      </template>
+                      <a-button
+                        size="small"
+                        :loading="panelUpgradeLoading"
+                        @click="refreshPanelUpgradeInfo"
+                      >
+                        {{ t("TXT_CODE_AUTOUPDATE_BTN_REFRESH") }}
+                      </a-button>
+                    </div>
+                    <div
+                      v-if="panelUpgradeInfo?.updateAvailable && panelUpgradeNotes"
+                      class="update-notes-box"
+                    >
+                      <div class="update-notes-title">
+                        {{ t("TXT_CODE_AUTOUPDATE_WEB_NOTES") }}
+                      </div>
+                      <div class="update-notes-body">{{ panelUpgradeNotes }}</div>
+                    </div>
+                  </a-form-item>
+                  <a-form-item>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_BTN") }}
+                    </a-typography-title>
+                    <a-typography-paragraph type="secondary">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_ACTION_DESC") }}
+                    </a-typography-paragraph>
+                    <a-button
+                      type="primary"
+                      danger
+                      :disabled="
+                        !panelUpgradeInfo?.configured || !panelUpgradeInfo?.updateAvailable
+                      "
+                      @click="onUpdateWeb"
+                    >
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_BTN") }}
+                    </a-button>
+                  </a-form-item>
+                  <a-form-item v-if="formData">
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SOURCE") }}
+                    </a-typography-title>
+                    <a-typography-paragraph type="secondary">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SOURCE_DESC") }}
+                    </a-typography-paragraph>
+                    <a-input
+                      v-model:value="formData.updateSourceUrl"
+                      style="max-width: 480px"
+                      :placeholder="t('TXT_CODE_AUTOUPDATE_WEB_SOURCE_PH')"
+                    />
+                  </a-form-item>
 
-          <template #redeem>
-            <IframeBox :src="getProPanelUrl('/')" :height="card.height" />
+                  <div class="button mb-24">
+                    <a-button type="primary" :loading="submitIsLoading" @click="submit(false)">
+                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SAVE") }}
+                    </a-button>
+                  </div>
+                </a-form>
+              </div>
+            </div>
           </template>
 
           <template #about>

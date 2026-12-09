@@ -1,28 +1,27 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { t } from "@/lang/i18n";
 import { message, Modal, type FormInstance } from "ant-design-vue";
 import type { Rule } from "ant-design-vue/es/form";
-import { throttle } from "lodash";
+import type { Key } from "ant-design-vue/es/_util/type";
+import _, { throttle } from "lodash";
 import CardPanel from "@/components/CardPanel.vue";
 import BetweenMenus from "@/components/BetweenMenus.vue";
-import { useScreen } from "../hooks/useScreen";
-import { arrayFilter } from "../tools/array";
+import { PERMISSION_MAP } from "@/config/const";
 import { useAppRouters } from "@/hooks/useAppRouters";
 import {
-  getUserInfo,
-  deleteUser as deleteUserApi,
   addUser as addUserApi,
-  editUserInfo
+  deleteUser as deleteUserApi,
+  editUserInfo,
+  getUserInfo
 } from "@/services/apis";
+import { reportErrorMsg } from "@/tools/validator";
 import type { LayoutCard } from "@/types/index";
 import type { BaseUserInfo, EditUserInfo } from "@/types/user";
-import _ from "lodash";
-import type { AntColumnsType, AntTableCell } from "../types/ant";
-import type { Key } from "ant-design-vue/es/_util/type";
+import { useScreen } from "../hooks/useScreen";
+import { arrayFilter } from "../tools/array";
 import { PASSWORD_REGEX } from "../tools/validator";
-import { PERMISSION_MAP } from "@/config/const";
-import { reportErrorMsg } from "@/tools/validator";
+import type { AntColumnsType, AntTableCell } from "../types/ant";
 
 defineProps<{
   card: LayoutCard;
@@ -343,11 +342,11 @@ onMounted(async () => {
         <a-input v-model:value="formData.passWord" :placeholder="t('TXT_CODE_4ea93630')" />
       </a-form-item>
 
-      <a-form-item v-if="!isAddMode" label="APIKEY">
+      <a-form-item v-if="!isAddMode" label="API 密钥">
         <a-typography-paragraph v-if="!formData.apiKey">
           {{ t("TXT_CODE_6c274bdc") }}
         </a-typography-paragraph>
-        <a-input v-else v-model:value="formData.apiKey" :readonly="true" />
+        <a-input v-else :value="t('TXT_CODE_2f56b56e')" :readonly="true" />
       </a-form-item>
 
       <a-form-item v-if="isAddMode" required :label="t('TXT_CODE_ef0ce2e')">
@@ -396,7 +395,7 @@ onMounted(async () => {
           <template #center>
             <div class="search-input">
               <a-input-group compact>
-                <a-select v-model:value="currentRole" style="width: 100px" @change="search()">
+                <a-select v-model:value="currentRole" style="width: 112px" @change="search()">
                   <a-select-option value="">
                     {{ t("TXT_CODE_c48f6f64") }}
                   </a-select-option>
@@ -408,9 +407,11 @@ onMounted(async () => {
                   v-model:value.trim.lazy="operationForm.name"
                   :placeholder="t('TXT_CODE_2471b9c')"
                   allow-clear
-                  style="width: calc(100% - 100px)"
+                  style="width: calc(100% - 112px)"
                   @change="search()"
-                />
+                >
+                  <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                </a-input>
               </a-input-group>
             </div>
           </template>

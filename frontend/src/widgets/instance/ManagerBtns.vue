@@ -11,17 +11,6 @@ import {
 import { t } from "@/lang/i18n";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import type { LayoutCard } from "@/types";
-import {
-  AppstoreAddOutlined,
-  ArrowRightOutlined,
-  BuildOutlined,
-  CodeOutlined,
-  DashboardOutlined,
-  FieldTimeOutlined,
-  FolderOpenOutlined,
-  UsergroupDeleteOutlined
-} from "@ant-design/icons-vue";
-
 import { computed, ref } from "vue";
 import type { RouteLocationPathRaw } from "vue-router";
 import { useLayoutCardTools } from "../../hooks/useCardTools";
@@ -88,7 +77,6 @@ const btns = computed(() => {
   return arrayFilter([
     {
       title: t("TXT_CODE_ae533703"),
-      icon: FolderOpenOutlined,
       click: () => {
         toPage({ path: "/instances/terminal/files" });
       },
@@ -96,7 +84,6 @@ const btns = computed(() => {
     },
     {
       title: t("TXT_CODE_3fee13ed"),
-      icon: BuildOutlined,
       click: () => {
         javaManagerDialog.value?.openDialog();
       },
@@ -107,7 +94,6 @@ const btns = computed(() => {
     },
     {
       title: t("TXT_CODE_656a85d8"),
-      icon: BuildOutlined,
       click: () => {
         rconSettingsDialog.value?.openDialog();
       },
@@ -117,7 +103,6 @@ const btns = computed(() => {
 
     {
       title: t("TXT_CODE_b7d026f8"),
-      icon: FieldTimeOutlined,
       condition: () => !isGlobalTerminal.value,
       click: () => {
         toPage({
@@ -131,21 +116,18 @@ const btns = computed(() => {
     },
     {
       title: t("TXT_CODE_d341127b"),
-      icon: DashboardOutlined,
       click: () => {
         eventConfigDialog.value?.openDialog();
       }
     },
     {
       title: t("TXT_CODE_d23631cb"),
-      icon: CodeOutlined,
       click: () => {
         terminalConfigDialog.value?.openDialog();
       }
     },
     {
       title: t("TXT_CODE_4f34fc28"),
-      icon: AppstoreAddOutlined,
       condition: () => isAdmin.value,
       click: () => {
         instanceDetailsDialog.value?.openDialog();
@@ -153,7 +135,6 @@ const btns = computed(() => {
     },
     {
       title: t("TXT_CODE_40241d8e"),
-      icon: UsergroupDeleteOutlined,
       click: () => {
         mcSettingsDialog.value?.openDialog();
       },
@@ -164,11 +145,10 @@ const btns = computed(() => {
     },
     {
       title: t("TXT_CODE_4f34fc28"),
-      icon: AppstoreAddOutlined,
       condition: () =>
         !isAdmin.value &&
         instanceInfo.value?.config.processType === "docker" &&
-        state.settings.allowChangeCmd,
+        !!state.settings?.allowChangeCmd,
       click: () => {
         instanceFundamentalDetailDialog.value?.openDialog();
       }
@@ -184,17 +164,12 @@ const btns = computed(() => {
     <template #body>
       <ResponsiveLayoutGroup class="function-btns-container" :items="btns">
         <template #default="{ item }">
-          <InnerCard :style="{ height: '90px' }" :icon="item.icon" @click="item.click">
+          <InnerCard :style="{ height: '90px' }" @click="item.click">
             <template #title>
               {{ item.title }}
             </template>
             <template #body>
-              <a href="javascript:void(0);">
-                <span>
-                  {{ t("TXT_CODE_6c5985ca") }}
-                  <ArrowRightOutlined style="font-size: 12px" />
-                </span>
-              </a>
+              <span>{{ t("TXT_CODE_6c5985ca") }}</span>
             </template>
           </InnerCard>
         </template>

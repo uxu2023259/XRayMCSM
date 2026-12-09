@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useScreen } from "@/hooks/useScreen";
-import { onMounted, ref, type FunctionalComponent } from "vue";
+import { onMounted, ref } from "vue";
 import LeftMenuBtn from "./LeftMenuBtn.vue";
 
 const { isPhone } = useScreen();
@@ -8,7 +8,6 @@ const { isPhone } = useScreen();
 interface LeftMenuItem {
   title: string;
   key: string;
-  icon?: FunctionalComponent;
   click?: () => void;
 }
 

@@ -2,7 +2,7 @@ import Koa from "koa";
 import Router from "@koa/router";
 import permission from "../middleware/permission";
 import { bind2FA, confirm2FaQRCode, getUserUuid, getUserFromCtx, logout } from "../service/passport_service";
-import userSystem from "../service/user_service";
+import userSystem, { MASKED_SECRET_DATA } from "../service/user_service";
 import { getToken, isAjax } from "../service/passport_service";
 import { getUserByUserName, isTopPermissionByUuid } from "../service/permission_service";
 import validator from "../middleware/validator";
@@ -11,6 +11,7 @@ import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 import { getInstancesByUuid } from "../service/instance_service";
 import { toBoolean } from "mcsmanager-common";
+import { getOperationLoggerOperator, operationLogger } from "../service/operation_logger";
 
 const router = new Router({ prefix: "/auth" });
 
@@ -33,7 +34,8 @@ router.get(
 // get user data
 router.get("/", permission({ level: ROLE.USER, token: false, speedLimit: false }), async (ctx) => {
   // Default permission to get me
-  let uuid = getUserUuid(ctx);
+  const requestUserUuid = getUserUuid(ctx);
+  let uuid = requestUserUuid;
   // The front end can choose to require advanced data
   const advanced = ctx.query.advanced;
 
@@ -43,6 +45,11 @@ router.get("/", permission({ level: ROLE.USER, token: false, speedLimit: false }
   // Some and only Ajax requests grant access
   if (isAjax(ctx)) {
     const res = await getInstancesByUuid(uuid, undefined, toBoolean(advanced) || false);
+    // API keys are only returned to the account that owns them. The stored TOTP
+    // seed is never included in this response.
+    if (uuid !== requestUserUuid) {
+      res.apiKey = MASKED_SECRET_DATA;
+    }
     res.token = getToken(ctx);
     ctx.body = res;
   }
@@ -64,29 +71,36 @@ router.put("/update", permission({ level: ROLE.USER }), async (ctx: Koa.Paramete
 
 // [Low-level Permission]
 // API generation and shutdown
-router.put("/api", permission({ level: ROLE.USER }), async (ctx: Koa.ParameterizedContext) => {
-  const userUuid = getUserUuid(ctx);
-  const enable = ctx.request.body.enable;
-  const user = userSystem.getInstance(userUuid);
-  let newKey = "";
-  try {
-    if (user) {
-      if (enable) {
-        newKey = v4().replace(/-/gim, "");
-        await userSystem.edit(userUuid, {
-          apiKey: newKey
-        });
-      } else {
-        await userSystem.edit(userUuid, {
-          apiKey: ""
-        });
-      }
+router.put(
+  "/api",
+  permission({ level: ROLE.USER }),
+  validator({ body: { enable: Boolean } }),
+  async (ctx: Koa.ParameterizedContext) => {
+    const userUuid = getUserUuid(ctx);
+    const enable = ctx.request.body.enable as boolean;
+    const user = userSystem.getInstance(userUuid);
+    if (!user) ctx.throw(404, "User not found");
+
+    let newKey = "";
+    if (enable) {
+      newKey = v4().replace(/-/gim, "");
+      await userSystem.edit(userUuid, {
+        apiKey: newKey
+      });
+    } else {
+      await userSystem.edit(userUuid, {
+        apiKey: ""
+      });
     }
+
+    operationLogger.log("user_apikey_change", {
+      ...getOperationLoggerOperator(ctx),
+      target_user_name: user.userName,
+      enabled: enable
+    });
     ctx.body = newKey;
-  } catch (error: any) {
-    ctx.body = error;
   }
-});
+);
 
 // [Low-level Permission]
 // 2FA

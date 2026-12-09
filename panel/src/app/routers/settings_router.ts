@@ -3,23 +3,20 @@ import formidable from "formidable";
 import * as fs from "fs-extra";
 import path from "path";
 import { v4 } from "uuid";
-import FileManager from "../../../../daemon/src/service/system_file";
+import { diffConfig } from "../common/config_diff";
 import { MARKET_CACHE_FILE_PATH, SAVE_DIR_PATH } from "../const";
 import SystemConfig from "../entity/setting";
 import { ROLE } from "../entity/user";
-import { $t, i18next } from "../i18n";
+import { $t } from "../i18n";
 import { speedLimit } from "../middleware/limit";
 import permission from "../middleware/permission";
-import {
-  getFrontendLayoutConfig,
-  resetFrontendLayoutConfig,
-  setFrontendLayoutConfig
-} from "../service/frontend_layout";
+import { getFrontendLayoutConfig } from "../service/frontend_layout";
 import { logger } from "../service/log";
-import { operationLogger } from "../service/operation_logger";
+import { getOperationLoggerOperator, operationLogger } from "../service/operation_logger";
 import remoteService from "../service/remote_service";
 import userSystem from "../service/user_service";
 import { saveSystemConfig, systemConfig } from "../setting";
+import { checkFileName } from "../utils/safe";
 import { checkBusinessMode } from "../version";
 
 const router = new Router({ prefix: "/overview" });
@@ -27,7 +24,13 @@ const router = new Router({ prefix: "/overview" });
 // [Top-level Permission]
 // Get panel configuration items
 router.get("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
-  ctx.body = systemConfig;
+  if (!systemConfig) {
+    ctx.body = systemConfig;
+    return;
+  }
+  const publicConfig: Partial<SystemConfig> = { ...systemConfig };
+  delete publicConfig.apiKeyAccessConfigured;
+  ctx.body = { ...publicConfig, ssoClientSecret: "" };
 });
 
 // [Top-level Permission]
@@ -35,6 +38,8 @@ router.get("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
 router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
   const config = ctx.request.body as Partial<SystemConfig>;
   if (config && systemConfig) {
+    // Snapshot for the audit log (masked diff is computed after all mutations)
+    const systemConfigBefore = JSON.parse(JSON.stringify(systemConfig)) as SystemConfig;
     if (config.httpIp != null) systemConfig.httpIp = config.httpIp;
     if (config.httpPort != null) systemConfig.httpPort = config.httpPort;
     if (config.prefix != null) systemConfig.prefix = config.prefix;
@@ -62,6 +67,33 @@ router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
     if (config.allowChangeCmd != null) systemConfig.allowChangeCmd = Boolean(config.allowChangeCmd);
     if (config.registerCode != null) systemConfig.registerCode = String(config.registerCode);
     if (config.panelId != null) systemConfig.panelId = String(config.panelId);
+    if (config.enableApiKey != null) {
+      systemConfig.enableApiKey = config.enableApiKey;
+      systemConfig.apiKeyAccessConfigured = true;
+    }
+
+    // Update source (panel self-update manifest URL)
+    if (config.updateSourceUrl != null)
+      systemConfig.updateSourceUrl = String(config.updateSourceUrl);
+
+    if (config.operationLogEnabled != null)
+      systemConfig.operationLogEnabled = config.operationLogEnabled;
+    if (config.operationLogMaxLinesPerFile != null)
+      systemConfig.operationLogMaxLinesPerFile = config.operationLogMaxLinesPerFile;
+    if (config.operationLogKeepDays != null)
+      systemConfig.operationLogKeepDays = config.operationLogKeepDays;
+    if (config.operationLogMaxTotalLines != null)
+      systemConfig.operationLogMaxTotalLines = config.operationLogMaxTotalLines;
+    if (config.operationLogRecordLogin != null)
+      systemConfig.operationLogRecordLogin = config.operationLogRecordLogin;
+    if (config.operationLogRecordInstance != null)
+      systemConfig.operationLogRecordInstance = config.operationLogRecordInstance;
+    if (config.operationLogRecordFile != null)
+      systemConfig.operationLogRecordFile = config.operationLogRecordFile;
+    if (config.operationLogRecordUser != null)
+      systemConfig.operationLogRecordUser = config.operationLogRecordUser;
+    if (config.operationLogRecordSystem != null)
+      systemConfig.operationLogRecordSystem = config.operationLogRecordSystem;
 
     if (config.presetPackAddr != null) {
       // clear cache
@@ -71,12 +103,7 @@ router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
       systemConfig.presetPackAddr = String(config.presetPackAddr);
     }
 
-    if (config.language != null) {
-      logger.warn($t("TXT_CODE_e29a9317"), config.language);
-      systemConfig.language = String(config.language);
-      await i18next.changeLanguage(systemConfig.language.toLowerCase());
-      remoteService.changeDaemonLanguage(systemConfig.language);
-    }
+    systemConfig.language = "zh_cn";
 
     operationLogger.log("system_config_change", {
       operator_ip: ctx.ip,
@@ -85,6 +112,7 @@ router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
 
     saveSystemConfig(systemConfig);
     checkBusinessMode();
+    operationLogger.runRetention();
     ctx.body = "OK";
     return;
   }
@@ -94,14 +122,9 @@ router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
 // [Public Permission]
 // Update config when install
 router.put("/install", async (ctx) => {
-  const config = ctx.request.body;
   if (userSystem.objects.size === 0 && systemConfig) {
-    if (config.language != null) {
-      logger.warn($t("TXT_CODE_e29a9317"), config.language);
-      systemConfig.language = String(config.language);
-      i18next.changeLanguage(systemConfig.language.toLowerCase());
-      remoteService.changeDaemonLanguage(systemConfig.language);
-    }
+    systemConfig.language = "zh_cn";
+    remoteService.changeDaemonLanguage("zh_cn");
     saveSystemConfig(systemConfig);
     ctx.body = "OK";
     return;
@@ -114,25 +137,9 @@ router.get("/layout", async (ctx) => {
   ctx.body = getFrontendLayoutConfig();
 });
 
-// [Top-level Permission]
-// Set frontend layout
-router.post("/layout", permission({ level: ROLE.ADMIN }), async (ctx) => {
-  const config = ctx.request.body;
-  setFrontendLayoutConfig(config);
-  ctx.body = true;
-});
-
-// [Top-level Permission]
-// Reset frontend layout
-router.delete("/layout", permission({ level: ROLE.ADMIN }), async (ctx) => {
-  resetFrontendLayoutConfig();
-  ctx.body = true;
-});
-
-// [Top-level Permission]
-// Upload file to asserts directory, only administrator can upload
+// Upload image assets used by instance template editing, only administrator can upload.
 router.post("/upload_assets", permission({ level: ROLE.ADMIN }), async (ctx) => {
-  let files = ctx.request.files?.file;
+  const files = ctx.request.files?.file;
   let tmpFile: formidable.File | undefined;
   if (Array.isArray(files)) {
     tmpFile = files[0];
@@ -144,8 +151,7 @@ router.post("/upload_assets", permission({ level: ROLE.ADMIN }), async (ctx) => 
     if (!tmpFile.filepath || !fs.existsSync(tmpFile.filepath))
       throw new Error($t("TXT_CODE_1a499109"));
     const newFileName = v4() + path.extname(tmpFile.originalFilename || "");
-    if (!FileManager.checkFileName(newFileName))
-      throw new Error("Access denied: Malformed file name");
+    if (!checkFileName(newFileName)) throw new Error("Access denied: Malformed file name");
     const saveDirPath = path.join(process.cwd(), SAVE_DIR_PATH);
     if (!fs.existsSync(saveDirPath)) fs.mkdirsSync(saveDirPath);
     await fs.move(tmpFile.filepath, path.join(saveDirPath, newFileName));
@@ -155,8 +161,8 @@ router.post("/upload_assets", permission({ level: ROLE.ADMIN }), async (ctx) => 
       files.forEach((v) => {
         if (v?.filepath) fs.remove(v.filepath, () => {});
       });
-    } else {
-      if (tmpFile?.filepath) fs.remove(tmpFile.filepath, () => {});
+    } else if (tmpFile?.filepath) {
+      fs.remove(tmpFile.filepath, () => {});
     }
   }
 });

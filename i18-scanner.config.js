@@ -2,7 +2,7 @@ const fs = require("fs");
 const { crc32 } = require("crc");
 
 const FN_KEY = "TXT_CODE_";
-const LANGUAGES = ["zh_CN", "en_US"];
+const LANGUAGES = ["zh_CN"];
 
 module.exports = {
   input: ["./**/*.{ts,vue}", "!**/node_modules/**"],
@@ -12,7 +12,7 @@ module.exports = {
     func: false,
     trans: false,
     lngs: LANGUAGES,
-    defaultLng: "zh",
+    defaultLng: "zh_CN",
     resource: {
       loadPath: "./languages/{{lng}}.json",
       savePath: "./languages/{{lng}}.json",

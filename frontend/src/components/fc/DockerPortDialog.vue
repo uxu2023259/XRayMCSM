@@ -2,7 +2,6 @@
 import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
-import { MinusCircleOutlined, PlusCircleOutlined } from "@ant-design/icons-vue";
 import { type FormInstance } from "ant-design-vue";
 import _ from "lodash";
 import { computed, h, onMounted, ref } from "vue";
@@ -35,13 +34,13 @@ const columns = computed<AntColumnsType[]>(() => [
     align: "center",
     dataIndex: "host",
     title: t("TXT_CODE_534db0b2"),
-    placeholder: "eg: 8080 or {mcsm_port1}"
+    placeholder: "eg: 8080 or {xraymc_port1}"
   },
   {
     align: "center",
     dataIndex: "container",
     title: t("TXT_CODE_b729d2e"),
-    placeholder: "eg: 25565 or {mcsm_port1}"
+    placeholder: "eg: 25565 or {xraymc_port1}"
   },
   {
     align: "center",
@@ -65,17 +64,17 @@ const emptyPortMapping: DockerPortMappingWithAutoAssign = {
   autoAssignHostPort: false
 };
 
-const hasMCSMPort = (str: string) => String(str).match(/\{mcsm_port(\d+)\}/);
+const hasXRayMCPort = (str: string) => String(str).match(/\{(?:xraymc|mcsm)_port(\d+)\}/i);
 
 const cleanupPort = (portValue: string, currentIndex: number) => {
-  const portMatch = hasMCSMPort(portValue);
+  const portMatch = hasXRayMCPort(portValue);
   if (portMatch) {
     const port = parseInt(portMatch[1]);
     const isPortStillUsed = dataSource.value.some(
       (rec, idx) =>
         idx !== currentIndex &&
-        ((rec.autoAssignHostPort && hasMCSMPort(rec.host)?.[1] === portMatch[1]) ||
-          (rec.autoAssignContainerPort && hasMCSMPort(rec.container)?.[1] === portMatch[1]))
+        ((rec.autoAssignHostPort && hasXRayMCPort(rec.host)?.[1] === portMatch[1]) ||
+          (rec.autoAssignContainerPort && hasXRayMCPort(rec.container)?.[1] === portMatch[1]))
     );
     if (!isPortStillUsed) {
       usedPorts.value = usedPorts.value.filter((p) => p !== port);
@@ -122,11 +121,11 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
   const otherAutoAssignField = field === "host" ? "autoAssignContainerPort" : "autoAssignHostPort";
 
   if (record[autoAssignField]) {
-    const port = hasMCSMPort(record[field]);
+    const port = hasXRayMCPort(record[field]);
     if (port) {
       const portNum = parseInt(port[1]);
       // check if other field is using the same port
-      const otherPort = hasMCSMPort(record[otherField]);
+      const otherPort = hasXRayMCPort(record[otherField]);
       if (!otherPort || parseInt(otherPort[1]) !== portNum || !record[otherAutoAssignField]) {
         // if other field is not using the same port, or other field is not auto assign, then release the port
         usedPorts.value = usedPorts.value.filter((p) => p !== portNum);
@@ -137,7 +136,7 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
   } else {
     let portToUse: number;
 
-    const otherPort = hasMCSMPort(record[otherField]);
+    const otherPort = hasXRayMCPort(record[otherField]);
     if (otherPort && record[otherAutoAssignField]) {
       // Use port from other field
       portToUse = parseInt(otherPort[1]);
@@ -146,7 +145,7 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
       usedPorts.value.push(portToUse);
     }
 
-    record[field] = `{mcsm_port${portToUse}}`;
+    record[field] = `{xraymc_port${portToUse}}`;
     record[autoAssignField] = true;
   }
 };
@@ -178,15 +177,15 @@ onMounted(() => {
     props.data instanceof Array
       ? props.data.map((item) => ({
           ...item,
-          autoAssignHostPort: hasMCSMPort(item.host) !== null,
-          autoAssignContainerPort: hasMCSMPort(item.container) !== null
+          autoAssignHostPort: hasXRayMCPort(item.host) !== null,
+          autoAssignContainerPort: hasXRayMCPort(item.container) !== null
         }))
       : [];
 
   // Initialize used ports
   dataSource.value.forEach((record: DockerPortMappingWithAutoAssign) => {
     (["host", "container"] as const).forEach((key) => {
-      const match = hasMCSMPort(record[key]);
+      const match = hasXRayMCPort(record[key]);
       if (match) {
         const portNum = parseInt(match[1]);
         if (!usedPorts.value.includes(portNum)) {
@@ -214,13 +213,13 @@ onMounted(() => {
       <div style="font-size: 14px" class="text-gray-400 mb-4">
         {{
           t("TXT_CODE_56b9e6af", {
-            mcsm_port1: "{mcsm_port1}",
-            mcsm_port5: "{mcsm_port5}"
+            xraymc_port1: "{xraymc_port1}",
+            xraymc_port5: "{xraymc_port5}"
           })
         }}
       </div>
       <div class="flex justify-end mb-20">
-        <a-button :icon="h(PlusCircleOutlined)" @click="operation('add')">
+        <a-button @click="operation('add')">
           {{ t("TXT_CODE_dfc17a0c") }}
         </a-button>
       </div>
@@ -326,10 +325,11 @@ onMounted(() => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                    :icon="h(MinusCircleOutlined)"
+                  :aria-label="t('TXT_CODE_ecbd7449')"
+                  :title="t('TXT_CODE_ecbd7449')"
                     danger
                     @click="operation('del', index)"
-                  ></a-button>
+                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
                 </div>
               </div>
             </template>

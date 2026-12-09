@@ -28,20 +28,29 @@ const handleMenuItemClick = (path: string) => {
   <div v-if="isExpanded" class="fab-backdrop" @click="isExpanded = false" />
 
   <div class="fab-container">
-    <div v-if="isExpanded" class="fab-menu-panel">
+    <nav
+      v-if="isExpanded"
+      id="mobile-primary-navigation"
+      class="fab-menu-panel"
+      :aria-label="t('TXT_CODE_UI_NAV_MENU')"
+      @keydown.esc="isExpanded = false"
+    >
       <button
         v-for="item in menus"
         :key="item.path"
         class="fab-menu-item"
         :class="{ 'fab-menu-item--active': isActive(item.path) }"
+        :aria-current="isActive(item.path) ? 'page' : undefined"
         @click="handleMenuItemClick(item.path)"
       >
         <span class="fab-menu-text">{{ item.name }}</span>
       </button>
-    </div>
+    </nav>
 
     <button
       :aria-label="t('TXT_CODE_UI_NAV_TOGGLE')"
+      aria-controls="mobile-primary-navigation"
+      :aria-expanded="isExpanded"
       class="fab-ball"
       :class="{ 'fab-ball--expanded': isExpanded }"
       @click="toggleMenu"
@@ -56,8 +65,8 @@ const handleMenuItemClick = (path: string) => {
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(3, 5, 8, 0.54);
-  backdrop-filter: blur(7px);
+  background: rgba(32, 35, 38, 0.32);
+  cursor: pointer;
 }
 
 .fab-container {
@@ -70,7 +79,7 @@ const handleMenuItemClick = (path: string) => {
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 0;
   pointer-events: none;
 
   > * {
@@ -82,15 +91,11 @@ const handleMenuItemClick = (path: string) => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
-  max-height: min(58svh, 460px);
-  gap: 7px;
-  padding: 10px;
-  border: 1px solid var(--card-border-color);
-  border-radius: 22px;
-  background: var(--bottom-nav-background-color);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(24px) saturate(125%);
-  animation: mobile-nav-in var(--duration-base) var(--ease-standard);
+  max-height: min(58vh, 460px);
+  margin-bottom: 4px;
+  padding: 4px;
+  border: 1px solid #777d80;
+  background: #f1f2ef;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -98,30 +103,24 @@ const handleMenuItemClick = (path: string) => {
 
 .fab-menu-item {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-  background: none;
+  min-height: 42px;
+  padding: 6px 10px;
   border: 1px solid transparent;
-  border-radius: var(--button-radius);
-  min-height: 48px;
-  padding: 10px 13px;
+  border-bottom-color: #b7bec1;
+  color: #0000ee;
+  background: transparent;
+  font: 13px/1.25 Verdana, Arial, Helvetica, sans-serif;
+  text-decoration: underline;
   cursor: pointer;
   outline: none;
   min-width: 0;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-standard);
-
-  &:active {
-    transform: scale(0.97);
-  }
 }
 
 .fab-menu-text {
-  color: var(--text-color);
+  color: inherit;
   font-size: 13px;
   line-height: 1.2;
   max-width: 100%;
@@ -131,44 +130,39 @@ const handleMenuItemClick = (path: string) => {
 }
 
 .fab-menu-item--active {
-  color: var(--color-blue-8);
-  background: var(--bottom-nav-background-color-hover);
-  border-color: var(--color-blue-2);
+  color: #fff;
+  background: #003399;
+  text-decoration: none;
+}
+
+.fab-menu-item:focus-visible,
+.fab-ball:focus-visible {
+  outline: 1px dotted #003b70;
+  outline-offset: 2px;
 }
 
 .fab-ball {
   min-width: 72px;
-  height: 52px;
-  border-radius: var(--button-radius);
-  border: 1px solid var(--card-border-color);
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid #40484c;
   cursor: pointer;
   outline: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bottom-nav-background-color);
-  box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: var(--text-color);
-  font-size: 13px;
-  font-weight: 600;
+  background: #003b70;
+  color: #fff;
+  font: bold 13px/1.25 Verdana, Arial, Helvetica, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-standard);
 }
 
 .fab-ball:hover {
-  background: var(--bottom-nav-background-color-hover);
-  transform: translateY(-1px);
+  background: #164f82;
 }
 
 .fab-ball--expanded {
-  color: var(--color-blue-6);
-  border-color: rgba(122, 162, 255, 0.3);
+  background: #164f82;
 }
 
 @media (min-width: 640px) and (max-width: 992px) {
@@ -178,14 +172,4 @@ const handleMenuItemClick = (path: string) => {
   }
 }
 
-@keyframes mobile-nav-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 </style>

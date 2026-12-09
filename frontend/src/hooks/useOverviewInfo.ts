@@ -18,7 +18,14 @@ export interface ComputedNodeInfo extends IPanelOverviewRemoteResponse {
   memChartData?: number[];
 }
 
+const result = overviewInfo();
+const newState = ref<ComputedOverviewResponse>();
+let refreshTask: Promise<ComputedOverviewResponse | undefined> | undefined;
+let pollTask: ReturnType<typeof setTimeout> | undefined;
+let consumers = 0;
+
 function computeResponseData(v: Ref<IPanelOverviewResponse | undefined>) {
+  if (!v.value?.system) return undefined;
   const currentState = v.value as ComputedOverviewResponse;
 
   let totalInstance = 0;
@@ -59,31 +66,49 @@ function computeResponseData(v: Ref<IPanelOverviewResponse | undefined>) {
 }
 
 export function useOverviewInfo() {
-  const result = overviewInfo();
-  let task: ReturnType<typeof setInterval> | undefined;
+  const refresh = (forceRequest = false): Promise<ComputedOverviewResponse | undefined> => {
+    if (refreshTask) {
+      // A forced refresh requested during an ordinary poll runs immediately
+      // after it, while regular callers share the request already in flight.
+      return forceRequest ? refreshTask.then(() => refresh(true)) : refreshTask;
+    }
 
-  const newState = ref<ComputedOverviewResponse>();
-
-  const refresh = async (forceRequest = false) => {
-    newState.value = computeResponseData(
-      await result.execute({
+    const task = (async () => {
+      const response = await result.execute({
         forceRequest
-      })
-    );
-    return newState.value;
+      });
+      const computed = computeResponseData(response);
+      if (computed) newState.value = computed;
+      return newState.value;
+    })();
+
+    const currentTask = task.finally(() => {
+      if (refreshTask === currentTask) refreshTask = undefined;
+    });
+    refreshTask = currentTask;
+    return currentTask;
   };
 
-  onMounted(async () => {
-    refresh();
-    task = setInterval(async () => {
+  const poll = async () => {
+    try {
       await refresh();
-    }, 3000);
+    } catch {
+      // Keep the last good overview and try again on the next cycle.
+    } finally {
+      if (consumers > 0) pollTask = setTimeout(poll, 3000);
+    }
+  };
+
+  onMounted(() => {
+    consumers += 1;
+    if (consumers === 1) void poll();
   });
 
   onUnmounted(() => {
-    if (task) {
-      clearInterval(task);
-      task = undefined;
+    consumers = Math.max(0, consumers - 1);
+    if (consumers === 0 && pollTask) {
+      clearTimeout(pollTask);
+      pollTask = undefined;
     }
   });
 

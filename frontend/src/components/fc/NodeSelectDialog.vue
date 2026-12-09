@@ -5,7 +5,6 @@ import { useRemoteNode } from "@/hooks/useRemoteNode";
 import { t } from "@/lang/i18n";
 import { reportErrorMsg } from "@/tools/validator";
 import type { MountComponent } from "@/types";
-import { ExclamationCircleOutlined } from "@ant-design/icons-vue";
 import { computed, onMounted, ref } from "vue";
 
 interface Props extends MountComponent<ComputedNodeInfo> {
@@ -112,7 +111,6 @@ defineExpose({
                   v-if="props.targetPlatforms && props.targetPlatforms.length > 0 && !isNodeSupported(item)"
                   color="orange"
                 >
-                  <ExclamationCircleOutlined />
                   {{ t("TXT_CODE_node_platform_unsupported") }}
                 </a-tag>
               </div>
@@ -126,7 +124,6 @@ defineExpose({
                 }"
               >
                 <template v-if="props.targetPlatforms && props.targetPlatforms.length > 0 && !isNodeSupported(item)">
-                  <ExclamationCircleOutlined />
                 </template>
                 Docker platforms: {{ item?.dockerPlatforms?.join(",") || "--" }}
               </span>
@@ -156,11 +153,11 @@ defineExpose({
     border-radius: 8px;
     transition: all 0.3s ease;
     background-color: var(--color-gray-2);
-    border: 1px solid var(--color-gray-3);
+    border: 1px solid var(--card-border-color);
 
     &:hover {
       background-color: var(--color-gray-4);
-      border-color: var(--color-gray-5);
+      border-color: var(--card-border-hover-color);
     }
 
     &.node-unsupported {

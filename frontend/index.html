@@ -9,22 +9,27 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="theme-color" content="#07090d" />
+    <meta name="theme-color" content="#dce5ed" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="alternate icon" href="./favicon.ico" />
 
-    <link rel="icon" href="/favicon.ico" />
     <title>XRayMC服务器管理面板</title>
 
     <style>
-      #before-app-mounted {
-        --loading-bg-color: #07090d;
-        --loading-color: #eef1f7;
-        --loading-subtitle-color: #8994a6;
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #f1f1ed;
+        color: #202326;
+        font-family: Verdana, Arial, Helvetica, sans-serif;
+        font-size: 14px;
       }
 
       #before-app-mounted {
-        background:
-          radial-gradient(circle at 50% 38%, rgba(122, 162, 255, 0.1), transparent 24rem),
-          var(--loading-bg-color);
+        --loading-color: #202326;
+        --loading-subtitle-color: #4d5458;
+        background: #f1f1ed;
         color: var(--loading-color);
         position: fixed;
         left: 0;
@@ -43,51 +48,40 @@
         justify-content: center;
         flex-direction: column;
         align-items: center;
-        min-width: 230px;
-        padding: 32px;
-        border: 1px solid rgba(255, 255, 255, 0.075);
-        border-radius: 28px;
-        background: rgba(17, 20, 28, 0.78);
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.055);
-        backdrop-filter: blur(24px);
+        min-width: min(340px, calc(100vw - 40px));
+        padding: 0;
+        border: 1px solid #777d80;
+        background: #ffffff;
+        box-shadow: none;
+      }
+
+      #before-app-mounted .loading-box::before {
+        content: "XRayMC 管理面板";
+        display: block;
+        padding: 7px 10px;
+        border-bottom: 1px solid #001e3b;
+        background: #003b70;
+        color: #ffffff;
+        font-weight: 700;
       }
 
       #before-app-mounted .loading {
-        margin: 20px;
-        width: 42px;
-        height: 42px;
-        border: 3px solid rgba(255, 255, 255, 0.08);
-        border-top-color: #8dadff;
-        border-radius: 50%;
-        animation: spinner-rotate 1s linear infinite;
-      }
-
-      @keyframes spinner-rotate {
-        0% {
-          transform: rotate(0deg) scale(1);
-        }
-        50% {
-          transform: rotate(180deg) scale(1.06);
-        }
-        100% {
-          transform: rotate(360deg) scale(1);
-        }
+        display: none;
       }
 
       #before-app-mounted .loading-title {
-        margin-top: 0px;
-        margin-left: 2px;
+        margin: 0;
+        padding: 18px 12px;
         font-size: 13px;
-        letter-spacing: 0.01em;
         color: var(--loading-subtitle-color);
       }
 
       #before-app-mounted .loading-error {
         display: none;
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
         max-width: 400px;
-        padding: 20px;
+        padding: 16px 12px;
       }
 
       #before-app-mounted .loading-error.show {
@@ -95,41 +89,51 @@
       }
 
       #before-app-mounted .error-title {
-        font-size: 20px;
-        font-weight: 600;
-        margin-bottom: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 8px;
         color: var(--loading-color);
       }
 
       #before-app-mounted .error-message {
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1.6;
         color: var(--loading-subtitle-color);
-        margin-bottom: 24px;
-        text-align: center;
+        margin-bottom: 16px;
+        text-align: left;
         word-break: break-word;
       }
 
       #before-app-mounted .error-button {
-        padding: 10px 24px;
-        font-size: 14px;
-        font-weight: 500;
-        color: #fff;
-        background: linear-gradient(135deg, #91b1ff, #6e96f6);
-        border: none;
-        border-radius: 999px;
+        min-height: 30px;
+        padding: 4px 14px;
+        font: inherit;
+        color: #1f2d39;
+        background: #dedfdd;
+        border: 1px solid #555d61;
+        border-radius: 0;
+        box-shadow: inset 1px 1px #fff, inset -1px -1px #8c9294;
         cursor: pointer;
-        transition: transform 0.18s ease, filter 0.18s ease;
-        outline: none;
       }
 
       #before-app-mounted .error-button:hover {
-        filter: brightness(1.06);
-        transform: translateY(-1px);
+        border-color: #003b70;
+        color: #003b70;
+        background: #e8edf1;
       }
 
-      #before-app-mounted .error-button:active {
-        transform: translateY(0) scale(0.98);
+      #before-app-mounted .error-button:focus-visible {
+        outline: 1px dotted #003b70;
+        outline-offset: 1px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     </style>
 
@@ -171,13 +175,13 @@
         <div class="loading"></div>
         <div class="loading-title">Loading...</div>
         <div class="loading-error">
-          <div class="error-title">Error</div>
+          <div class="error-title">服务启动失败</div>
           <div class="error-message"></div>
-          <button class="error-button" onclick="location.reload()">Reload</button>
+          <button class="error-button" onclick="location.reload()">重新加载</button>
         </div>
       </div>
     </div>
-    <div id="app-mount-point" style="width: 100%; min-height: 100dvh; overflow: auto"></div>
+    <div id="app-mount-point" style="width: 100%; min-height: 100dvh"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

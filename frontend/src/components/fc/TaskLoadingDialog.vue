@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import type { MountComponent } from "@/types";
-import { LoadingOutlined } from "@ant-design/icons-vue";
 
 interface Props extends MountComponent {
   title: string;
@@ -39,10 +38,7 @@ defineExpose({
         <div>
           <a-typography-paragraph>
             <a-typography-title :level="5">
-              <div class="flex flex-center mb-20">
-                <LoadingOutlined style="font-size: 60px" />
-              </div>
-              <div class="flex flex-center" style="gap: 10px">
+              <div class="flex flex-center task-loading-text">
                 {{ props.text }}
               </div>
             </a-typography-title>
@@ -60,3 +56,10 @@ defineExpose({
     </div>
   </a-modal>
 </template>
+
+<style scoped>
+.task-loading-text {
+  min-height: 44px;
+  text-align: center;
+}
+</style>

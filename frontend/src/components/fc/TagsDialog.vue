@@ -7,7 +7,6 @@ import AppConfigProvider from "../AppConfigProvider.vue";
 import { useInstanceTags, useInstanceTagTips } from "@/hooks/useInstanceTag";
 import { reportErrorMsg } from "@/tools/validator";
 import { message } from "ant-design-vue";
-import { PlusOutlined } from "@ant-design/icons-vue";
 
 interface Props extends MountComponent {
   instanceId: string;
@@ -109,6 +108,7 @@ defineExpose({ openDialog });
                 closable
                 @close="() => removeTag(tag)"
               >
+                <template #closeIcon>{{ t("TXT_CODE_65fcbd09") }}</template>
                 {{ tag }}
               </a-tag>
               <a-input
@@ -123,7 +123,6 @@ defineExpose({ openDialog });
                 @keyup.enter="handleInputConfirm"
               />
               <a-tag v-else class="m-4 my-tag" style="border-style: dashed" @click="showInput">
-                <plus-outlined />
                 {{ t("TXT_CODE_3dd66d98") }}
               </a-tag>
             </div>

@@ -11,26 +11,12 @@ import {
   killInstance,
   openInstance,
   restartInstance,
-  stopInstance,
-  updateInstance
+  stopInstance
 } from "@/services/apis/instance";
 import { sleep } from "@/tools/common";
 import { reportErrorMsg } from "@/tools/validator";
 import type { LayoutCard } from "@/types";
 import { INSTANCE_CRASH_TIMEOUT, INSTANCE_STATUS } from "@/types/const";
-import {
-  CheckCircleOutlined,
-  CloseOutlined,
-  CloudDownloadOutlined,
-  CloudServerOutlined,
-  DownOutlined,
-  InfoCircleOutlined,
-  LaptopOutlined,
-  LoadingOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  RedoOutlined
-} from "@ant-design/icons-vue";
 import { Modal } from "ant-design-vue";
 import { computed, h, onUnmounted } from "vue";
 import { GLOBAL_INSTANCE_NAME } from "../../config/const";
@@ -103,13 +89,11 @@ const toOpenInstance = async () => {
   }
 };
 
-const updateCmd = computed(() => (instanceInfo.value?.config.updateCommand ? true : false));
 const instanceStatusText = computed(() => INSTANCE_STATUS[instanceInfo.value?.status ?? -1]);
 const quickOperations = computed(() =>
   arrayFilter([
     {
       title: t("TXT_CODE_57245e94"),
-      icon: PlayCircleOutlined,
       noConfirm: false,
       type: "default",
       class: "button-color-success",
@@ -119,7 +103,6 @@ const quickOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_b1dedda3"),
-      icon: PauseCircleOutlined,
       type: "default",
       click: async () => {
         try {
@@ -144,7 +127,6 @@ const instanceOperations = computed(() =>
   arrayFilter([
     {
       title: t("TXT_CODE_47dcfa5"),
-      icon: RedoOutlined,
       type: "default",
       noConfirm: false,
       click: async () => {
@@ -163,7 +145,6 @@ const instanceOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_7b67813a"),
-      icon: CloseOutlined,
       type: "danger",
       class: "color-warning",
       click: async () => {
@@ -179,29 +160,6 @@ const instanceOperations = computed(() =>
         }
       },
       condition: () => !isStopped.value
-    },
-    {
-      title: t("TXT_CODE_40ca4f2"),
-      type: "default",
-      icon: CloudDownloadOutlined,
-      click: async () => {
-        try {
-          clearTerminal({ suppressHistoryReload: false });
-          await updateInstance().execute({
-            params: {
-              uuid: instanceId || "",
-              daemonId: daemonId || "",
-              task_name: "update"
-            },
-            data: {
-              time: new Date().getTime()
-            }
-          });
-        } catch (error: any) {
-          reportErrorMsg(error);
-        }
-      },
-      condition: () => isStopped.value && updateCmd.value
     },
   ])
 );
@@ -227,21 +185,17 @@ onUnmounted(() => {
         <template #left>
           <div class="align-center">
             <a-typography-title class="mb-0 mr-12" :level="4">
-              <CloudServerOutlined />
               <span class="ml-6"> {{ getInstanceName }} </span>
             </a-typography-title>
             <a-typography-paragraph v-if="!isPhone" class="mb-0 ml-4">
               <span class="ml-6">
                 <a-tag v-if="isRunning" color="green">
-                  <CheckCircleOutlined />
                   {{ instanceStatusText }}
                 </a-tag>
                 <a-tag v-else-if="isBuys" color="red">
-                  <LoadingOutlined />
                   {{ instanceStatusText }}
                 </a-tag>
                 <a-tag v-else-if="instanceStatusText">
-                  <InfoCircleOutlined />
                   {{ instanceStatusText }}
                 </a-tag>
               </span>
@@ -252,13 +206,7 @@ onUnmounted(() => {
                 v-if="instanceInfo?.watcher && instanceInfo?.watcher > 1 && !isPhone"
                 class="ml-16"
               >
-                <a-tooltip>
-                  <template #title>
-                    {{ t("TXT_CODE_4a37ec9c") }}
-                  </template>
-                  <LaptopOutlined />
-                </a-tooltip>
-                <span class="ml-6" style="opacity: 0.8">
+                <span class="ml-6" :title="t('TXT_CODE_4a37ec9c')">
                   {{ instanceInfo?.watcher }}
                 </span>
               </span>
@@ -276,7 +224,6 @@ onUnmounted(() => {
                 :disabled="isOpenInstanceLoading"
                 @click="item.click"
               >
-                <component :is="item.icon" />
                 {{ item.title }}
               </a-button>
               <a-popconfirm
@@ -290,7 +237,6 @@ onUnmounted(() => {
                   :danger="item.type === 'danger'"
                   :class="item.class ? item.class : ''"
                 >
-                  <component :is="item.icon" />
                   {{ item.title }}
                 </a-button>
               </a-popconfirm>
@@ -305,14 +251,12 @@ onUnmounted(() => {
                   :key="item.title"
                   @click="item.click"
                 >
-                  <component :is="item.icon" />
                   {{ item.title }}
                 </a-menu-item>
               </a-menu>
             </template>
             <a-button type="primary">
               {{ t("TXT_CODE_fe731dfc") }}
-              <DownOutlined />
             </a-button>
           </a-dropdown>
         </template>
@@ -333,19 +277,15 @@ onUnmounted(() => {
   <!-- Other Page View -->
   <CardPanel v-else class="containerWrapper" style="height: 100%">
     <template #title>
-      <CloudServerOutlined />
       <span class="ml-8"> {{ getInstanceName }} </span>
       <span class="ml-8">
         <a-tag v-if="isRunning" color="green">
-          <CheckCircleOutlined />
           {{ instanceStatusText }}
         </a-tag>
         <a-tag v-else-if="isBuys" color="red">
-          <LoadingOutlined />
           {{ instanceStatusText }}
         </a-tag>
         <a-tag v-else>
-          <InfoCircleOutlined />
           {{ instanceStatusText }}
         </a-tag>
         <a-tag color="purple"> {{ instanceTypeText }} </a-tag>
@@ -359,19 +299,18 @@ onUnmounted(() => {
         class="mr-2"
         v-bind="item.props"
       >
-        <IconBtn :icon="item.icon" :title="item.title" @click="item.click"></IconBtn>
+        <IconBtn :title="item.title" @click="item.click"></IconBtn>
       </span>
       <a-dropdown>
         <template #overlay>
           <a-menu>
             <a-menu-item v-for="item in instanceOperations" :key="item.title" @click="item.click">
-              <component :is="item.icon"></component>
               <span>&nbsp;{{ item.title }}</span>
             </a-menu-item>
           </a-menu>
         </template>
         <span size="default" type="primary">
-          <IconBtn :icon="DownOutlined" :title="t('TXT_CODE_fe731dfc')"></IconBtn>
+          <IconBtn :title="t('TXT_CODE_fe731dfc')"></IconBtn>
         </span>
       </a-dropdown>
     </template>
@@ -398,7 +337,7 @@ onUnmounted(() => {
   bottom: 0;
   top: 0;
   z-index: 10;
-  border-radius: 20px;
+  border-radius: var(--card-radius);
 
   display: flex;
   align-items: center;
@@ -407,11 +346,11 @@ onUnmounted(() => {
   .error-card-container {
     overflow: hidden;
     max-width: 440px;
-    border: 1px solid var(--color-gray-6) !important;
+    border: 1px solid var(--card-border-color) !important;
     background-color: var(--color-gray-1);
-    border-radius: 10px;
+    border-radius: var(--card-radius);
     padding: 12px;
-    box-shadow: 0px 0px 2px var(--color-gray-7);
+    box-shadow: none;
   }
 
   @media (max-width: 992px) {

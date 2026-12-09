@@ -242,7 +242,11 @@ onMounted(async () => {
                     }"
                     :ellipsis="{ rows: 1, expandable: false }"
                     :content="isPhone ? '' : record.Id"
-                  />
+                  >
+                    <template #copyableIcon="{ copied }">
+                      {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                    </template>
+                  </a-typography-paragraph>
                 </template>
                 <template v-if="column.key === 'action'">
                   <a-button class="mr-8" size="large" @click="showDetail(record)">
@@ -292,7 +296,11 @@ onMounted(async () => {
                     }"
                     :ellipsis="{ rows: 1, expandable: false }"
                     :content="isPhone ? '' : record.Id"
-                  />
+                  >
+                    <template #copyableIcon="{ copied }">
+                      {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                    </template>
+                  </a-typography-paragraph>
                 </template>
                 <template v-if="column.key === 'action'">
                   <a-button class="mr-8" size="large" @click="showDetail(record)">

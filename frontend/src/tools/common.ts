@@ -1,5 +1,5 @@
 import type { JsonData } from "@/types";
-import { LoadingOutlined } from "@ant-design/icons-vue";
+import { t } from "@/lang/i18n";
 import { h } from "vue";
 
 export async function sleep(t: number): Promise<void> {
@@ -7,12 +7,14 @@ export async function sleep(t: number): Promise<void> {
 }
 
 export async function loadingIconFc(fontSize = 24) {
-  const indicator = h(LoadingOutlined, {
+  const indicator = h("span", {
+    class: "retro-loading-indicator",
+    role: "status",
+    "aria-live": "polite",
     style: {
       fontSize: `${fontSize}px`
-    },
-    spin: true
-  });
+    }
+  }, t("TXT_CODE_b197be11"));
   return indicator;
 }
 

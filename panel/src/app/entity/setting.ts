@@ -51,10 +51,10 @@ export default class SystemConfig {
   allowUsePreset = false;
 
   // Panel display language
-  language = "en_us";
+  language = "zh_cn";
 
   // Quick installation address
-  presetPackAddr = "https://script.mcsmanager.com/market-v2.json";
+  presetPackAddr = "https://script.mcsmanager.com/market.json";
 
   // Redis address (Experimental Features)
   redisUrl = "";
@@ -62,8 +62,36 @@ export default class SystemConfig {
   // Whether to allow users to edit the start & update command of Docker instances
   allowChangeCmd = false;
 
+  // This option determines whether the entire panel can use an API key.
+  // If set to fail, even if the user has already generated an API key,
+  // they will no longer be able to use it.
+  // Undefined is reserved for old configuration files that predate this
+  // setting; initSystemConfig migrates those files to the legacy allow-all
+  // behavior. Fresh installations explicitly initialize it to false.
+  enableApiKey: boolean | "ONLY_ADMIN" | undefined = undefined;
+  // Internal migration marker. Older versions could persist the default false
+  // before an administrator ever chose a policy, so the value alone cannot
+  // distinguish an old default from an explicit choice.
+  apiKeyAccessConfigured = false;
+
+  // Operation audit log settings
+  // Whether to record user operations (audit log)
+  operationLogEnabled = true;
+  // Rotate to a new JSONL file after this many records (a new file also starts each day)
+  operationLogMaxLinesPerFile = 200;
+  // Delete log files older than N days (0 = keep forever)
+  operationLogKeepDays = 30;
+  // Delete the oldest log files when the total record count exceeds N (0 = unlimited)
+  operationLogMaxTotalLines = 20000;
+  // Per-category recording switches
+  operationLogRecordLogin = true;
+  operationLogRecordInstance = true;
+  operationLogRecordFile = true;
+  operationLogRecordUser = true;
+  operationLogRecordSystem = true;
+
   // -----
-  // After it is enabled, you can connect to the redeem.mcsmanager.com platform
+  // When enabled, the panel can connect to the upstream redeem platform
   // to sell instances based on redeem
   // (this feature may not be available in some countries)
   businessMode = false;
@@ -78,4 +106,8 @@ export default class SystemConfig {
   sslPemPath = "";
   // SSL private key file path (.key)
   sslKeyPath = "";
+
+  // ---- Update source (manifest URL for manual self-update) ----
+  // Full URL to a manifest.json describing available updates. Empty disables update information.
+  updateSourceUrl = "https://mcsmanager.com/upgrade/manifest.json";
 }

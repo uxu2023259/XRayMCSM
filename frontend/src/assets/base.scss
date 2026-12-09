@@ -1,21 +1,21 @@
 :root {
   --font-body2: 12px;
   --font-body: 14px;
-  --font-h5: 17px;
-  --font-h4: 21px;
-  --font-h3: 26px;
-  --font-h2: 32px;
-  --font-h1: 40px;
+  --font-h5: 16px;
+  --font-h4: 19px;
+  --font-h3: 23px;
+  --font-h2: 28px;
+  --font-h1: 34px;
 
   --phone-width: 992px;
   --app-max-width: 1760px;
-  --layout-gap: 16px;
-  --page-padding: 20px;
-  --card-radius: 24px;
-  --card-radius-small: 18px;
-  --control-radius: 14px;
-  --button-radius: 999px;
-  --sidebar-width: 232px;
+  --layout-gap: 12px;
+  --page-padding: 18px;
+  --card-radius: 2px;
+  --card-radius-small: 2px;
+  --control-radius: 2px;
+  --button-radius: 2px;
+  --sidebar-width: 224px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -25,10 +25,10 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --duration-fast: 160ms;
-  --duration-base: 240ms;
-  --duration-slow: 360ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 100ms;
+  --duration-base: 140ms;
+  --duration-slow: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
   --color-always-white: #ffffff;
 }

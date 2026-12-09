@@ -7,11 +7,29 @@ import { getUserUuid } from "../service/passport_service";
 import { isTopPermissionByUuid } from "../service/permission_service";
 import RemoteRequest from "../service/remote_command";
 import RemoteServiceSubsystem from "../service/remote_service";
+import { mapWithConcurrency } from "../service/map_with_concurrency";
 import userSystem from "../service/user_service";
 import { logger } from "../service/log";
 
 const router = new Router({ prefix: "/service" });
 const DEFAULT_INSTANCE_GROUP = "未分组";
+const MAX_PARALLEL_REMOTE_INSTANCE_QUERIES = 16;
+const globalInstanceRequests = new Map<string, Promise<Record<string, any>>>();
+
+function getGlobalInstanceRequest(
+  key: string,
+  load: () => Promise<Record<string, any>>
+) {
+  const existing = globalInstanceRequests.get(key);
+  if (existing) return existing;
+
+  const request = load();
+  const sharedRequest = request.finally(() => {
+    if (globalInstanceRequests.get(key) === sharedRequest) globalInstanceRequests.delete(key);
+  });
+  globalInstanceRequests.set(key, sharedRequest);
+  return sharedRequest;
+}
 
 function toRemoteServiceInfo(remoteService: any) {
   return {
@@ -73,10 +91,15 @@ function filterInstanceList(instances: any[], condition: any, tagList: string[],
   });
 }
 
-function makePagedInstanceResult(instances: any[], page: number, pageSize: number) {
+function makePagedInstanceResult(
+  instances: any[],
+  page: number,
+  pageSize: number,
+  metadataSource: any[] = instances
+) {
   const allTags: string[] = [];
   const allGroups: string[] = [];
-  for (const instance of instances) {
+  for (const instance of metadataSource) {
     const config = instance?.config || {};
     if (Array.isArray(config.tag)) allTags.push(...config.tag.map((tag: any) => String(tag)));
     allGroups.push(String(config.group || "").trim() || DEFAULT_INSTANCE_GROUP);
@@ -161,7 +184,7 @@ router.get(
         tagList,
         group
       );
-      ctx.body = makePagedInstanceResult(filteredInstances, page, pageSize);
+      ctx.body = makePagedInstanceResult(filteredInstances, page, pageSize, authorizedInstances);
       return;
     }
     const result = await new RemoteRequest(remoteService).request("instance/select", {
@@ -189,37 +212,39 @@ router.get(
     const pageSize = Math.min(50, Math.max(1, Number(ctx.query.page_size) || 10));
     const instanceName = ctx.query.instance_name;
     const status = ctx.query.status;
+    const requestKey = JSON.stringify([page, pageSize, instanceName ?? null, status ?? null]);
 
-    const result: Record<string, any> = {};
-
-    const promises = Array.from(RemoteServiceSubsystem.services.values()).map(
-      async (remoteService) => {
-        try {
-          const instanceResult = await new RemoteRequest(remoteService).request("instance/select", {
-            page: page,
-            pageSize: pageSize,
-            condition: {
-              instanceName,
-              status
-            }
-          });
-          result[remoteService.uuid] = {
-            instances: instanceResult.data || [],
-            maxPage: instanceResult.maxPage || 1,
-            page: instanceResult.page || 1
-          };
-        } catch (err: any) {
-          result[remoteService.uuid] = {
-            instances: [],
-            maxPage: 1,
-            page: 1
-          };
+    ctx.body = await getGlobalInstanceRequest(requestKey, async () => {
+      const result: Record<string, any> = {};
+      await mapWithConcurrency(
+        Array.from(RemoteServiceSubsystem.services.values()),
+        MAX_PARALLEL_REMOTE_INSTANCE_QUERIES,
+        async (remoteService) => {
+          try {
+            const instanceResult = await new RemoteRequest(remoteService).request("instance/select", {
+              page: page,
+              pageSize: pageSize,
+              condition: {
+                instanceName,
+                status
+              }
+            });
+            result[remoteService.uuid] = {
+              instances: instanceResult.data || [],
+              maxPage: instanceResult.maxPage || 1,
+              page: instanceResult.page || 1
+            };
+          } catch (err: any) {
+            result[remoteService.uuid] = {
+              instances: [],
+              maxPage: 1,
+              page: 1
+            };
+          }
         }
-      }
-    );
-
-    await Promise.all(promises);
-    ctx.body = result;
+      );
+      return result;
+    });
   }
 );
 

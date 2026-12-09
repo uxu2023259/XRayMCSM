@@ -84,7 +84,11 @@ defineExpose({
               {{ t("TXT_CODE_a8839b35") }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-switch v-model:checked="formData.enableRcon" />
+          <a-switch
+            v-model:checked="formData.enableRcon"
+            :checked-children="t('TXT_CODE_addfcb6b')"
+            :un-checked-children="t('TXT_CODE_1e9c479e')"
+          />
         </a-form-item>
 
         <a-form-item name="rconIp">

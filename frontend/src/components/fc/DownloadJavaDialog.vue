@@ -96,19 +96,19 @@ const submit = async () => {
 .java-card {
   width: 140px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  border-radius: 12px;
-  border: 1px solid var(--color-gray-5);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  border-radius: var(--card-radius);
+  border: 1px solid var(--card-border-color);
   overflow: hidden;
 }
 
 .java-card:hover {
-  border-color: #1890ff;
+  border-color: var(--card-border-hover-color);
 }
 
 .java-card-selected {
-  border-color: #1890ff;
-  background: linear-gradient(135deg, var(--color-gray-1) 0%, var(--color-gray-2) 100%);
+  border-color: var(--color-primary);
+  background: var(--bottom-nav-background-color-hover);
 }
 
 .java-card-cover {
@@ -116,7 +116,7 @@ const submit = async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, var(--color-gray-3) 0%, var(--color-gray-5) 100%);
+  background: var(--background-color-soft);
 }
 
 .java-card :deep(.ant-card-body) {

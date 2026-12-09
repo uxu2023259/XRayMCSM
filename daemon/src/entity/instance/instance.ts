@@ -83,7 +83,7 @@ const TERM_RESET = "\x1B[0m";
 const IGNORE_TEXT = [
   "\n\n",
   TERM_TEXT_GOLD,
-  "[MCSMANAGER] ",
+  "[XRAYMC] ",
   TERM_RESET,
   TERM_TEXT_YELLOW,
   t("TXT_CODE_c5ed896f"),
@@ -300,7 +300,10 @@ export default class Instance extends EventEmitter {
       configureEntityParams(this.config.terminalOption, cfg.terminalOption, "haveColor", Boolean);
     }
 
-    if (cfg.startCommand && commandStringToArray(cfg.startCommand)[0] != "{mcsm_java}") {
+    if (
+      cfg.startCommand &&
+      !/^\{(?:xraymc|mcsm)_java\}$/i.test(commandStringToArray(cfg.startCommand)[0] || "")
+    ) {
       this.config.java.id = "";
     } else if (cfg.java) {
       configureEntityParams(this.config.java, cfg.java, "id", String);
@@ -602,19 +605,23 @@ export default class Instance extends EventEmitter {
 
   public async parseTextParams(text: string) {
     if (typeof text !== "string") return "";
-    text = text.replace(/\{mcsm_workspace\}/gim, this.absoluteCwdPath());
-    text = text.replace(/\{mcsm_cwd\}/gim, this.absoluteCwdPath());
-    text = text.replace(/\{mcsm_uuid\}/gim, this.instanceUuid);
-    text = text.replace(/\{mcsm_random\}/gim, randomUUID());
-    text = text.replace(/\{mcsm_run_as\}/gim, this.config.runAs);
-    text = text.replace(/\{mcsm_steamcmd\}/gim, STEAM_CMD_PATH);
-    text = text.replace(/\{mcsm_instance_id\}/gim, this.instanceUuid);
-    text = text.replace(/\{mcsm_instance_name\}/gim, this.config.nickname);
-    text = text.replace(/\{mcsm_instance_base_port\}/gim, String(this.config.basePort));
+    // Keep resolving saved MCSM placeholders while new defaults use XRayMC names.
+    const replaceParam = (name: string, value: string) => {
+      text = text.replace(new RegExp(`\\{(?:xraymc|mcsm)_${name}\\}`, "gim"), () => value);
+    };
+    replaceParam("workspace", this.absoluteCwdPath());
+    replaceParam("cwd", this.absoluteCwdPath());
+    replaceParam("uuid", this.instanceUuid);
+    replaceParam("random", randomUUID());
+    replaceParam("run_as", this.config.runAs);
+    replaceParam("steamcmd", STEAM_CMD_PATH);
+    replaceParam("instance_id", this.instanceUuid);
+    replaceParam("instance_name", this.config.nickname);
+    replaceParam("instance_base_port", String(this.config.basePort));
 
     const javaId = this.config.java.id;
     if (javaId) {
-      text = text.replace(/\{mcsm_java\}/gim, await javaManager.getJavaRuntimeCommand(javaId));
+      replaceParam("java", await javaManager.getJavaRuntimeCommand(javaId));
     }
 
     const ports = Array.from(
@@ -623,9 +630,11 @@ export default class Instance extends EventEmitter {
     );
     const basePort = Number(this.config.basePort);
     ports.forEach((portOffset) => {
-      const placeholder = `\\{mcsm_port${portOffset}\\}`;
       const replacement = String(basePort + portOffset);
-      text = text.replace(new RegExp(placeholder, "gim"), replacement);
+      text = text.replace(
+        new RegExp(`\\{(?:xraymc|mcsm)_port${portOffset}\\}`, "gim"),
+        () => replacement
+      );
     });
     return text;
   }

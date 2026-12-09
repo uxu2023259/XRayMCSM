@@ -1,14 +1,14 @@
 import Router from "@koa/router";
 import axios from "axios";
 import Koa from "koa";
-import { GlobalVariable } from "mcsmanager-common";
+import SystemConfig from "../entity/setting";
 import { ROLE } from "../entity/user";
 import { $t } from "../i18n";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { logger } from "../service/log";
 import { operationLogger } from "../service/operation_logger";
-import { check, checkBanIp, login, logout } from "../service/passport_service";
+import { check, checkBanIp, getUserFromCtx, login, logout } from "../service/passport_service";
 import userSystem, { TwoFactorError } from "../service/user_service";
 import { systemConfig } from "../setting";
 
@@ -23,7 +23,9 @@ router.post(
   async (ctx: Koa.ParameterizedContext) => {
     const userName = String(ctx.request.body.username);
     const passWord = String(ctx.request.body.password);
-    const code = String(ctx.request.body.code);
+    // Normalize absent or empty values so the NEED_2FA branch works for clients
+    // that omit the code field.
+    const code = ctx.request.body.code ? String(ctx.request.body.code) : "";
     if (!checkBanIp(ctx)) throw new Error($t("TXT_CODE_router.login.ban"));
     if (check(ctx)) return (ctx.body = "Logined");
     try {
@@ -81,19 +83,24 @@ router.all(
     if (userSystem.objects.size === 0) {
       isInstall = false;
     }
+
+    const settings: Partial<SystemConfig> = {
+      businessMode: systemConfig?.businessMode || false,
+      businessId: systemConfig?.businessId || ""
+    };
+    const user = getUserFromCtx(ctx);
+    if (user && user.permission >= ROLE.USER) {
+      settings.canFileManager = systemConfig?.canFileManager || false;
+      settings.allowUsePreset = systemConfig?.allowUsePreset || false;
+      settings.allowChangeCmd = systemConfig?.allowChangeCmd || false;
+      settings.defaultInstanceGroup = systemConfig?.defaultInstanceGroup || "未分组";
+      settings.panelId = systemConfig?.panelId || "";
+    }
+
     ctx.body = {
-      versionChange: GlobalVariable.get("versionChange", null),
       isInstall,
       language: systemConfig?.language || null,
-      settings: {
-        canFileManager: systemConfig?.canFileManager || false,
-        allowUsePreset: systemConfig?.allowUsePreset || false,
-        businessMode: systemConfig?.businessMode || false,
-        businessId: systemConfig?.businessId || null,
-        allowChangeCmd: systemConfig?.allowChangeCmd || false,
-        defaultInstanceGroup: systemConfig?.defaultInstanceGroup || "未分组",
-        panelId: systemConfig?.panelId || null
-      }
+      settings
     };
   }
 );

@@ -59,6 +59,7 @@ router.post("/upload/:key", async (ctx) => {
   const unzip = Boolean(ctx.query.unzip);
   const zipCode = String(ctx.query.code);
   let tmpFiles: formidable.File | formidable.File[] | undefined;
+  let stagingPath: string | undefined;
   try {
     const mission = missionPassport.getMission(key, "upload");
     if (!mission) throw new Error("Access denied: No task found");
@@ -66,7 +67,7 @@ router.post("/upload/:key", async (ctx) => {
     if (!instance) throw new Error("Access denied: No instance found");
     const uploadDir = mission.parameter.uploadDir;
     const cwd = instance.absoluteCwdPath();
-    const tmpFiles = ctx.request.files?.file;
+    tmpFiles = ctx.request.files?.file;
     if (tmpFiles) {
       let uploadedFile: formidable.File;
       if (tmpFiles instanceof Array) {
@@ -100,6 +101,7 @@ router.post("/upload/:key", async (ctx) => {
           tempFileSaveName = `${basename}-copy-${counter}${ext}`;
         }
         counter++;
+        if (counter > 100) throw new Error($t("TXT_CODE_http_router.uploadNameConflict"));
       }
 
       let fileSaveRelativePath = path.normalize(path.join(uploadDir, tempFileSaveName));
@@ -108,14 +110,22 @@ router.post("/upload/:key", async (ctx) => {
         throw new Error("Access denied: Invalid destination");
 
       const fileSaveAbsolutePath = fileManager.toAbsolutePath(fileSaveRelativePath);
+      if (uploadManager.getByPath(fileSaveAbsolutePath))
+        throw new Error($t("TXT_CODE_http_router.uploadPathBusy"));
 
-      await fs.move(uploadedFile.filepath, fileSaveAbsolutePath, {
-        overwrite: true
-      });
+      await fs.ensureDir(path.dirname(fileSaveAbsolutePath));
+      stagingPath = fileManager.createStagingPath(fileSaveAbsolutePath, "upload");
+      await fs.copyFile(uploadedFile.filepath, stagingPath);
+      await fileManager.publishStagedFile(
+        stagingPath,
+        fileSaveAbsolutePath,
+        ctx.query.overwrite !== "false"
+      );
+      stagingPath = undefined;
 
       if (unzip) {
         const instanceFiles = new FileManager(instance.absoluteCwdPath());
-        instanceFiles.unzip(fileSaveAbsolutePath, ".", zipCode);
+        await instanceFiles.unzip(fileSaveAbsolutePath, ".", zipCode);
       }
       ctx.body = "OK";
       return;
@@ -127,6 +137,7 @@ router.post("/upload/:key", async (ctx) => {
     ctx.status = 500;
   } finally {
     missionPassport.deleteMission(key);
+    if (stagingPath) await fs.remove(stagingPath).catch(() => {});
     if (tmpFiles) clearUploadFiles(tmpFiles);
   }
 });
@@ -174,10 +185,12 @@ router.post("/upload-new/:key", async (ctx) => {
         unzip,
         zipCode,
         filePath,
-        deleteAfterUnzip
+        deleteAfterUnzip,
+        overwrite
       );
       await fileWriter.init();
       const id = uploadManager.add(fileWriter);
+      if (size === 0) await fileWriter.done();
       fr = { id, writer: fileWriter };
     }
 

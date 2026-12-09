@@ -7,14 +7,8 @@ import { parseTimestamp } from "@/tools/time";
 import type { InstanceDetail } from "@/types";
 import type { AntColumnsType } from "@/types/ant";
 import type { JavaInfo, JavaRuntime } from "@/types/javaManager";
-import {
-  DeleteOutlined,
-  DownloadOutlined,
-  PlusOutlined,
-  ReloadOutlined
-} from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
-import { h, ref, type Ref } from "vue";
+import { ref, type Ref } from "vue";
 
 const props = defineProps<{
   instanceInfo?: InstanceDetail;
@@ -73,7 +67,8 @@ const refreshJavaList = async (out: boolean = false) => {
       params: {
         daemonId: props.daemonId ?? "",
         instanceId: props.instanceId ?? ""
-      }
+      },
+      forceRequest: true
     });
     javaList.value = list.value;
     if (out) message.success(t("TXT_CODE_fbde647e"));
@@ -186,14 +181,13 @@ defineExpose({
         <a-typography-text type="secondary">
           {{ t("TXT_CODE_ebf01bcc") }}
           <br />
-          {{ t("TXT_CODE_e1c637bb").replace("<mcsm_java>", "{mcsm_java}") }}
+          {{ t("TXT_CODE_e1c637bb").replace("<xraymc_java>", "{xraymc_java}") }}
         </a-typography-text>
       </a-typography-paragraph>
 
       <div class="items-right">
         <a-button
           type="link"
-          :icon="h(PlusOutlined)"
           @click="handleAddJava()"
         >
           {{ t("TXT_CODE_8900e7ee") }}
@@ -201,13 +195,12 @@ defineExpose({
 
         <a-button
           type="link"
-          :icon="h(DownloadOutlined)"
           @click="handleDownloadJava()"
         >
           {{ t("TXT_CODE_9c48100e") }}
         </a-button>
 
-        <a-button :icon="h(ReloadOutlined)" type="text" @click="refreshJavaList(true)">
+        <a-button type="text" @click="refreshJavaList(true)">
           {{ t("TXT_CODE_b76d94e0") }}
         </a-button>
       </div>
@@ -242,7 +235,6 @@ defineExpose({
             >
               <a-button danger type="link" :disabled="record.info.downloading">
                 {{ t("TXT_CODE_ecbd7449") }}
-                <DeleteOutlined />
               </a-button>
             </a-popconfirm>
           </div>

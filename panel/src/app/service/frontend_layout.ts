@@ -1,87 +1,14 @@
-import fs from "fs-extra";
-import { GlobalVariable } from "mcsmanager-common";
-import path from "path";
 import { v4 } from "uuid";
-import storage from "../common/system_storage";
-import { SAVE_DIR_PATH } from "../const";
 import { $t as t } from "../i18n";
-
-const LAYOUT_CONFIG_NAME = "layout.json";
 
 function getRandomId() {
   return v4();
 }
 
-const REMOVED_LAYOUT_PAGES = new Set([
-  "/market",
-  "/market/editor",
-  "/instances/terminal/mods",
-  "/instances/terminal/serverConfig",
-  "/instances/terminal/serverConfig/fileEdit",
-  "/quickstart",
-  "/quickstart/minecraft",
-  "/customer",
-  "/shop"
-]);
-
-const REMOVED_LAYOUT_CARD_TYPES = new Set([
-  "InstanceModManager",
-  "InstanceServerConfigOverview",
-  "InstanceServerConfigFile",
-  "QuickStartFlow",
-  "McPreset",
-  "MusicCard",
-  "ShelvesCard",
-  "Market",
-  "MarketEditor"
-]);
-
-function sanitizeFrontendLayoutConfig(config: IPageLayoutConfig[]): IPageLayoutConfig[] {
-  return config
-    .filter((page) => !REMOVED_LAYOUT_PAGES.has(page.page))
-    .map((page) => ({
-      ...page,
-      items: (page.items || []).filter((item) => !REMOVED_LAYOUT_CARD_TYPES.has(item.type))
-    }));
-}
-
 export function getFrontendLayoutConfig(): string {
-  let layoutConfig: string = "";
-  if (storage.fileExists(LAYOUT_CONFIG_NAME)) {
-    layoutConfig = storage.readFile(LAYOUT_CONFIG_NAME);
-  }
-  if (layoutConfig) {
-    const currentLayoutConfig = sanitizeFrontendLayoutConfig(
-      JSON.parse(layoutConfig) as IPageLayoutConfig[]
-    );
-    if (GlobalVariable.get("versionChange")) {
-      const latestLayoutConfig = getDefaultFrontendLayoutConfig();
-      for (const page of latestLayoutConfig) {
-        if (!currentLayoutConfig.find((item) => item.page === page.page)) {
-          currentLayoutConfig.push(page);
-        }
-      }
-      GlobalVariable.set("versionChange", null);
-    }
-    setFrontendLayoutConfig(currentLayoutConfig);
-    return JSON.stringify(currentLayoutConfig);
-  } else {
-    return JSON.stringify(getDefaultFrontendLayoutConfig());
-  }
-}
-
-export function setFrontendLayoutConfig(config: IPageLayoutConfig[]) {
-  storage.writeFile(LAYOUT_CONFIG_NAME, JSON.stringify(sanitizeFrontendLayoutConfig(config), null, 2));
-}
-
-export function resetFrontendLayoutConfig() {
-  storage.deleteFile(LAYOUT_CONFIG_NAME);
-  const filesDir = path.join(process.cwd(), SAVE_DIR_PATH);
-  if (fs.existsSync(filesDir)) {
-    for (const fileName of fs.readdirSync(filesDir)) {
-      fs.remove(path.join(filesDir, fileName), () => {});
-    }
-  }
+  // Layouts are fixed by the product. Legacy layout.json files are left intact
+  // for recovery, but are no longer read or applied.
+  return JSON.stringify(getDefaultFrontendLayoutConfig());
 }
 
 export enum LayoutCardHeight {
@@ -99,7 +26,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
       page: "__settings__",
       items: [],
       theme: {
-        pageTitle: "XRayMC服务器管理面板",
+        pageTitle: t("TXT_CODE_47ae8ee6"),
         logoImage: "",
         backgroundImage: "",
         sidebarPosition: "right"
@@ -166,9 +93,9 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           meta: {},
           type: "NodeOverview",
           title: t("TXT_CODE_bfb50126"),
-          width: 8,
+          width: 12,
           description: t("TXT_CODE_55ade942"),
-          height: LayoutCardHeight.MEDIUM
+          height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
@@ -348,6 +275,28 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
       ]
     },
     {
+      page: "/audit",
+      items: [
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "AuditLog",
+          title: t("TXT_CODE_ea1600d2"),
+          width: 12,
+          height: LayoutCardHeight.AUTO,
+          disableDelete: true
+        },
+        {
+          id: getRandomId(),
+          meta: {},
+          type: "EmptyCard",
+          title: "",
+          width: 12,
+          height: LayoutCardHeight.MINI
+        }
+      ]
+    },
+    {
       page: "/node",
       items: [
         {
@@ -441,19 +390,6 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
         }
       ]
     },
-    {
-      page: "/_open_page",
-      items: [
-        {
-          id: getRandomId(),
-          meta: {},
-          type: "DefaultCard",
-          title: t("TXT_CODE_463375d2"),
-          width: 6,
-          height: LayoutCardHeight.SMALL
-        }
-      ]
-    }
   ];
 }
 

@@ -3,10 +3,7 @@ import * as protocol from "../service/protocol";
 import { routerApp } from "../service/router";
 import InstanceSubsystem from "../service/system_instance";
 
-import fs from "fs-extra";
-import i18next from "i18next";
-import { systemInfo, toBoolean, toNumber, toText } from "mcsmanager-common";
-import { LOCAL_PRESET_LANG_PATH } from "../const";
+import { systemInfo, toBoolean, toNumber } from "mcsmanager-common";
 import { globalConfiguration } from "../entity/config";
 import { $t } from "../i18n";
 import { DockerManager } from "../service/docker_service";
@@ -65,7 +62,6 @@ routerApp.on("info/overview", async (ctx) => {
 });
 
 routerApp.on("info/setting", async (ctx, data) => {
-  const language = toText(data.language);
   const uploadSpeedRate = toNumber(data.uploadSpeedRate);
   const downloadSpeedRate = toNumber(data.downloadSpeedRate);
   const maxDownloadFromUrlFileCount = toNumber(data.maxDownloadFromUrlFileCount);
@@ -77,12 +73,7 @@ routerApp.on("info/setting", async (ctx, data) => {
   const enableSoftShutdown = toBoolean(data.enableSoftShutdown);
   const softShutdownSkipDocker = toBoolean(data.softShutdownSkipDocker);
   const softShutdownWaitSeconds = toNumber(data.softShutdownWaitSeconds);
-  if (language) {
-    logger.warn($t("TXT_CODE_66e32091"), language);
-    i18next.changeLanguage(language);
-    fs.remove(LOCAL_PRESET_LANG_PATH, () => {});
-    globalConfiguration.config.language = language;
-  }
+  globalConfiguration.config.language = "zh_cn";
   if (uploadSpeedRate != null && uploadSpeedRate >= 0) {
     globalConfiguration.config.uploadSpeedRate = uploadSpeedRate;
   }

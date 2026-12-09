@@ -7,8 +7,8 @@ import type { DefaultOptionType } from "ant-design-vue/es/select";
 import { ref } from "vue";
 
 const IMAGE_DEFINE = {
-  NEW: "__MCSM_NEW_IMAGE__",
-  EDIT: "__MCSM_EDIT_IMAGE__"
+  NEW: "__XRAYMC_NEW_IMAGE__",
+  EDIT: "__XRAYMC_EDIT_IMAGE__"
 };
 
 const props = defineProps<{

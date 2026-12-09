@@ -64,7 +64,11 @@ defineExpose({
             {{ t("TXT_CODE_3eb58633") }}
           </a-typography-text>
         </a-typography-paragraph>
-        <a-switch v-model:checked="options.config.eventTask.autoRestart" />
+        <a-switch
+          v-model:checked="options.config.eventTask.autoRestart"
+          :checked-children="t('TXT_CODE_addfcb6b')"
+          :un-checked-children="t('TXT_CODE_1e9c479e')"
+        />
       </a-form-item>
       
       <template v-if="options.config.eventTask.autoRestart">
@@ -91,7 +95,11 @@ defineExpose({
             {{ t("TXT_CODE_64bf4386") }}
           </a-typography-text>
         </a-typography-paragraph>
-        <a-switch v-model:checked="options.config.eventTask.autoStart" />
+        <a-switch
+          v-model:checked="options.config.eventTask.autoStart"
+          :checked-children="t('TXT_CODE_addfcb6b')"
+          :un-checked-children="t('TXT_CODE_1e9c479e')"
+        />
       </a-form-item>
     </a-form>
   </a-modal>

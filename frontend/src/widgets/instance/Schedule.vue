@@ -10,7 +10,6 @@ import { padZero } from "@/tools/common";
 import { ScheduleActionType, ScheduleCreateType, ScheduleType } from "@/types/const";
 import type { LayoutCard, Schedule } from "@/types/index";
 import NewSchedule from "@/widgets/instance/dialogs/NewSchedule.vue";
-import { DeleteOutlined, EditOutlined, FieldTimeOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import { onMounted, ref } from "vue";
 import type { AntColumnsType } from "../../types/ant";
@@ -52,7 +51,7 @@ const timeRender = (text: string, schedule: Schedule) => {
   };
 
   const formatFunction = formatFunctions[schedule.type as ScheduleCreateType];
-  return formatFunction(text) ?? "Unknown Time";
+  return formatFunction(text) ?? t("TXT_CODE_schedule.unknownTime");
 };
 
 const columns: AntColumnsType[] = [
@@ -136,7 +135,6 @@ onMounted(async () => {
         <BetweenMenus>
           <template v-if="!isPhone" #left>
             <a-typography-title class="mb-0" :level="4">
-              <FieldTimeOutlined />
               {{ card.title }}
             </a-typography-title>
           </template>
@@ -173,7 +171,6 @@ onMounted(async () => {
                       @click="newScheduleDialog?.openDialog(record as Schedule)"
                     >
                       {{ t("TXT_CODE_ad207008") }}
-                      <EditOutlined />
                     </a-button>
                     <a-popconfirm
                       :title="t('TXT_CODE_6ff0668f')"
@@ -181,7 +178,6 @@ onMounted(async () => {
                     >
                       <a-button danger size="large">
                         {{ t("TXT_CODE_ecbd7449") }}
-                        <DeleteOutlined />
                       </a-button>
                     </a-popconfirm>
                   </template>

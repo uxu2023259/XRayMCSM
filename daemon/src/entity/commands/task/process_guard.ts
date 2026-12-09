@@ -36,7 +36,7 @@ $ErrorActionPreference = "Stop"
 $source = @'
 using System;
 using System.Runtime.InteropServices;
-public static class McsmProcessGuardNative {
+public static class XRayMCProcessGuardNative {
   [DllImport("kernel32.dll", SetLastError = true)]
   public static extern IntPtr OpenProcess(uint access, bool inheritHandle, uint processId);
   [DllImport("kernel32.dll", SetLastError = true)]
@@ -46,13 +46,13 @@ public static class McsmProcessGuardNative {
 }
 '@
 Add-Type -TypeDefinition $source
-$handle = [McsmProcessGuardNative]::OpenProcess(0x0800, $false, ${pid})
+$handle = [XRayMCProcessGuardNative]::OpenProcess(0x0800, $false, ${pid})
 if ($handle -eq [IntPtr]::Zero) { exit 2 }
 try {
-  $status = [McsmProcessGuardNative]::NtResumeProcess($handle)
+  $status = [XRayMCProcessGuardNative]::NtResumeProcess($handle)
   if ($status -ne 0) { exit 3 }
 } finally {
-  [McsmProcessGuardNative]::CloseHandle($handle) | Out-Null
+  [XRayMCProcessGuardNative]::CloseHandle($handle) | Out-Null
 }
 `;
 

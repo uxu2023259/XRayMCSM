@@ -13,17 +13,6 @@ import { arrayFilter } from "@/tools/array";
 import { reportErrorMsg } from "@/tools/validator";
 import { hasVersionUpdate } from "@/tools/version";
 import type { LayoutCard } from "@/types";
-import {
-  BlockOutlined,
-  CheckCircleOutlined,
-  CloudServerOutlined,
-  CodeOutlined,
-  FolderOpenOutlined,
-  InfoCircleOutlined,
-  LoadingOutlined,
-  ReloadOutlined,
-  SettingOutlined
-} from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import { computed, onMounted, ref } from "vue";
 import NodeDetailDialog from "./NodeDetailDialog.vue";
@@ -107,13 +96,14 @@ const detailList = (node: ComputedNodeInfo) => [
   },
   {
     title: t("TXT_CODE_81634069"),
-    value: node.version,
+    value:
+      node.version?.toLowerCase() === "unknown" ? t("TXT_CODE_UNKNOWN_VALUE") : node.version,
     success: !hasVersionUpdate(specifiedDaemonVersion.value, node.version),
     warn: hasVersionUpdate(specifiedDaemonVersion.value, node.version) && node.available,
     warnText: t("TXT_CODE_e520908a")
   },
   {
-    title: "Daemon ID",
+    title: "节点 ID",
     value: node.uuid,
     onlyCopy: true
   }
@@ -123,7 +113,6 @@ const nodeOperations = computed(() =>
   arrayFilter([
     {
       title: t("TXT_CODE_ae533703"),
-      icon: FolderOpenOutlined,
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         const instanceId = GLOBAL_INSTANCE_UUID;
@@ -139,7 +128,6 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_524e3036"),
-      icon: CodeOutlined,
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         const instanceId = GLOBAL_INSTANCE_UUID;
@@ -155,7 +143,6 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_e6c30866"),
-      icon: BlockOutlined,
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         toPage({
@@ -169,7 +156,6 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_f8b28901"),
-      icon: ReloadOutlined,
       click: async (node: ComputedNodeInfo) => {
         await tryConnectNode(node.uuid);
       },
@@ -177,7 +163,6 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_b5c7b82d"),
-      icon: SettingOutlined,
       click: (node: ComputedNodeInfo) => {
         nodeDetailDialog.value?.openDialog(node, node.uuid);
       }
@@ -196,7 +181,6 @@ onMounted(() => {
       <template #title>
         <div class="flex-center">
           <span :class="{ 'color-danger': !remoteNode?.available }">
-            <CloudServerOutlined />
             {{ remoteNode?.remarks || remoteNode?.ip }}
           </span>
         </div>
@@ -209,7 +193,6 @@ onMounted(() => {
           class="mr-2"
         >
           <IconBtn
-            :icon="operation.icon"
             :title="operation.title"
             @click="remoteNode && operation.click(remoteNode)"
           ></IconBtn>
@@ -228,22 +211,24 @@ onMounted(() => {
               </div>
 
               <div v-if="detail.onlyCopy">
-                <a-typography-text :copyable="{ text: detail.value ?? '' }"></a-typography-text>
+                <a-typography-text :copyable="{ text: detail.value ?? '' }">
+                  <template #copyableIcon="{ copied }">
+                    {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                  </template>
+                </a-typography-text>
               </div>
               <div v-else style="font-size: 13px">
                 <a-tooltip v-if="detail.warn && detail.value">
                   <template #title>
                     {{ detail.warnText }}
                   </template>
-                  <span class="color-danger"><InfoCircleOutlined /> {{ detail.value }}</span>
+                  <span class="color-danger">{{ detail.value }}</span>
                 </a-tooltip>
                 <span v-else-if="detail.loading">
-                  <div class="flex mt-4">
-                    <LoadingOutlined style="font-size: 18px" />
-                  </div>
+                  <span role="status" aria-live="polite">{{ t("TXT_CODE_b197be11") }}</span>
                 </span>
                 <span v-else-if="detail.success">
-                  <span class="color-success"><CheckCircleOutlined /> {{ detail.value }}</span>
+                  <span class="color-success">{{ detail.value }}</span>
                 </span>
                 <span v-else style="white-space: pre-wrap">{{
                   String(detail.value ?? "").trim() ? detail.value : "--"

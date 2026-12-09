@@ -1,10 +1,10 @@
-import { LANGUAGE_KEY, toStandardLang } from "@/lang/i18n";
+import { LANGUAGE_KEY } from "@/lang/i18n";
 import { panelStatus, userInfoApi } from "@/services/apis";
 import type { PanelStatus } from "@/types";
 import type { LoginUserInfo } from "@/types/user";
 import { createGlobalState, useLocalStorage } from "@vueuse/core";
 import _ from "lodash";
-import { computed, reactive } from "vue";
+import { computed, reactive, ref } from "vue";
 
 interface AppStateInfo extends PanelStatus {
   userInfo: LoginUserInfo | null;
@@ -13,12 +13,11 @@ interface AppStateInfo extends PanelStatus {
 export const useAppStateStore = createGlobalState(() => {
   const { execute: reqUserInfo } = userInfoApi();
 
-  const language = useLocalStorage(LANGUAGE_KEY, toStandardLang(window.navigator.language));
+  const language = useLocalStorage(LANGUAGE_KEY, "zh_cn");
   const state: AppStateInfo = reactive<AppStateInfo>({
     userInfo: null,
     isInstall: true,
-    versionChange: false,
-    language: language.value,
+    language: "zh_cn",
     settings: {
       panelId: "",
       canFileManager: false,
@@ -30,6 +29,8 @@ export const useAppStateStore = createGlobalState(() => {
     }
   });
 
+  const generatedApiKey = ref<string | undefined>();
+
   const cloneState = (): AppStateInfo => {
     const tmp = _.cloneDeep(state);
     return reactive(tmp);
@@ -39,6 +40,7 @@ export const useAppStateStore = createGlobalState(() => {
   const isLogged = computed(() => Number(state.userInfo?.permission) > 0);
 
   const updateUserInfo = async (userInfo?: LoginUserInfo) => {
+    const wasLogged = isLogged.value;
     try {
       if (userInfo) {
         state.userInfo = userInfo;
@@ -54,21 +56,24 @@ export const useAppStateStore = createGlobalState(() => {
       console.error(err);
       throw new Error(err.message);
     }
+
+    if (isLogged.value != wasLogged) {
+      try {
+        await updatePanelStatus();
+      } catch (err) {
+        console.error("Failed to refresh panel status after login:", err);
+      }
+    }
   };
 
   const updatePanelStatus = async () => {
     const { state } = useAppStateStore();
     const panelStatusRes = await panelStatus().execute();
     state.isInstall = panelStatusRes.value?.isInstall ?? true;
-    state.versionChange = panelStatusRes.value?.versionChange ? true : false;
     if (panelStatusRes.value?.settings) {
-      state.settings = panelStatusRes.value?.settings;
+      state.settings = { ...state.settings, ...panelStatusRes.value.settings };
     }
-    if (state.isInstall) {
-      state.language = language.value = toStandardLang(panelStatusRes.value?.language);
-    }
-    console.info("Window.navigator.language:", window.navigator.language);
-    console.info("Panel Language:", state.language);
+    state.language = language.value = "zh_cn";
   };
 
   return {
@@ -77,6 +82,7 @@ export const useAppStateStore = createGlobalState(() => {
     updatePanelStatus,
     isAdmin,
     isLogged,
+    generatedApiKey,
     state
   };
 });

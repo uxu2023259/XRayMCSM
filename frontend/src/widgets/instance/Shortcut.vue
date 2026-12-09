@@ -10,29 +10,14 @@ import {
   openInstance,
   restartInstance,
   stopInstance,
-  updateInstance,
   updateInstanceConfig
 } from "@/services/apis/instance";
 import { useAppStateStore } from "@/stores/useAppStateStore";
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
 import { arrayFilter } from "@/tools/array";
 import { formatMemoryUsage } from "@/tools/memory";
 import { parseTimestamp } from "@/tools/time";
 import { reportErrorMsg } from "@/tools/validator";
 import type { InstanceDetail, LayoutCard } from "@/types/index";
-import {
-  CheckCircleOutlined,
-  CloseOutlined,
-  CloudDownloadOutlined,
-  CodeOutlined,
-  DeleteOutlined,
-  ExclamationCircleOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  RedoOutlined,
-  TagsOutlined,
-  UserOutlined
-} from "@ant-design/icons-vue";
 import { message, Modal } from "ant-design-vue";
 import _ from "lodash";
 import prettyBytes, { type Options as PrettyOptions } from "pretty-bytes";
@@ -46,7 +31,6 @@ const props = defineProps<{
 
 const emits = defineEmits(["refreshList"]);
 
-const { containerState } = useLayoutContainerStore();
 const appState = useAppStateStore();
 const { getMetaOrRouteValue } = useLayoutCardTools(props.card);
 const { toPage } = useAppRouters();
@@ -72,7 +56,6 @@ const { isLoading: openLoading, execute: executeOpen } = openInstance();
 const { isLoading: stopLoading, execute: executeStop } = stopInstance();
 const { isLoading: restartLoading, execute: executeRestart } = restartInstance();
 const { isLoading: killLoading, execute: executeKill } = killInstance();
-const { isLoading: updateLoading, execute: executeUpdate } = updateInstance();
 const { isLoading: groupSaving, execute: saveGroupConfig } = updateInstanceConfig();
 
 const normalizeInstanceGroup = (value?: string | null) =>
@@ -112,7 +95,7 @@ const refreshList = () => {
 
 const editInstanceGroup = (event: MouseEvent) => {
   event.stopPropagation();
-  if (!appState.isAdmin.value || !instanceId || !daemonId || containerState.isDesignMode) return;
+  if (!appState.isAdmin.value || !instanceId || !daemonId) return;
 
   const originalGroup = normalizeInstanceGroup(instanceInfo.value?.config.group);
   const nextGroup = ref(originalGroup);
@@ -184,25 +167,12 @@ const actions = {
   kill: async () => {
     await executeKill(operationConfig);
     message.success(t("TXT_CODE_efb6d377"));
-  },
-  update: async () => {
-    await executeUpdate({
-      params: {
-        uuid: instanceId || "",
-        daemonId: daemonId || "",
-        task_name: "update"
-      },
-      data: {
-        time: new Date().getTime()
-      }
-    });
-    message.success(t("TXT_CODE_b1600db0"));
   }
 };
 
 const execInstanceAction = async (
   event: MouseEvent,
-  actName: "start" | "stop" | "restart" | "kill" | "update"
+  actName: "start" | "stop" | "restart" | "kill"
 ) => {
   const action = actions[actName];
   try {
@@ -219,18 +189,15 @@ const instanceOperations = computed(() =>
   arrayFilter([
     {
       title: t("TXT_CODE_57245e94"),
-      icon: PlayCircleOutlined,
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         await execInstanceAction(event, "start");
       },
       loading: openLoading.value,
-      disabled: containerState.isDesignMode,
       condition: () => isStopped.value
     },
     {
       title: t("TXT_CODE_b1dedda3"),
-      icon: PauseCircleOutlined,
       click: (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
@@ -243,12 +210,10 @@ const instanceOperations = computed(() =>
         return false;
       },
       loading: stopLoading.value,
-      disabled: containerState.isDesignMode,
       condition: () => isRunning.value
     },
     {
       title: t("TXT_CODE_47dcfa5"),
-      icon: RedoOutlined,
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
@@ -260,23 +225,10 @@ const instanceOperations = computed(() =>
         });
       },
       loading: restartLoading.value,
-      disabled: containerState.isDesignMode,
       condition: () => isRunning.value
     },
     {
-      title: t("TXT_CODE_40ca4f2"),
-      icon: CloudDownloadOutlined,
-      click: async (event: MouseEvent) => {
-        event.stopPropagation();
-        execInstanceAction(event, "update");
-      },
-      loading: updateLoading.value,
-      disabled: containerState.isDesignMode,
-      condition: () => isStopped.value
-    },
-    {
       title: t("TXT_CODE_7b67813a"),
-      icon: CloseOutlined,
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
@@ -288,7 +240,6 @@ const instanceOperations = computed(() =>
         });
       },
       loading: killLoading.value,
-      disabled: containerState.isDesignMode,
       danger: true,
       condition: () => !isStopped.value
     },
@@ -297,7 +248,6 @@ const instanceOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_78e88c3f"),
-      icon: TagsOutlined,
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         if (instanceId && daemonId) {
@@ -306,11 +256,9 @@ const instanceOperations = computed(() =>
           if (!_.isEqual(newTags, tags)) refreshList();
         }
       },
-      disabled: containerState.isDesignMode
     },
     {
       title: t("TXT_CODE_524e3036"),
-      icon: CodeOutlined,
       click: (event: MouseEvent) => {
         event.stopPropagation();
         toPage({
@@ -321,11 +269,9 @@ const instanceOperations = computed(() =>
           }
         });
       },
-      disabled: containerState.isDesignMode
     },
     {
       title: t("TXT_CODE_a0e19f38"),
-      icon: DeleteOutlined,
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         const deleteInstanceResult = await useDeleteInstanceDialog(
@@ -337,7 +283,6 @@ const instanceOperations = computed(() =>
         refreshList();
       },
       danger: true,
-      disabled: containerState.isDesignMode
     }
   ])
 );
@@ -361,15 +306,12 @@ const instanceOperations = computed(() =>
               }"
             >
               <span v-if="isRunning">
-                <CheckCircleOutlined />
                 {{ statusText }}
               </span>
               <span v-else-if="isStopped">
-                <ExclamationCircleOutlined />
                 {{ statusText }}
               </span>
               <span v-else>
-                <ExclamationCircleOutlined />
                 {{ statusText }}
               </span>
             </a-tag>
@@ -392,7 +334,7 @@ const instanceOperations = computed(() =>
               type="link"
               class="instance-group-edit"
               :loading="groupSaving"
-              :disabled="containerState.isDesignMode"
+              :disabled="groupSaving"
               @click="editInstanceGroup"
             >
               {{ t("TXT_CODE_EDIT") }}
@@ -456,26 +398,23 @@ const instanceOperations = computed(() =>
           <div v-if="instanceInfo?.info.mcPingOnline" class="instance-info-line">
             <span class="title">{{ t("TXT_CODE_e4dce83f") }}:</span>
             <span class="value" style="vertical-align: middle">
-              <UserOutlined />
               {{ instanceInfo?.info.currentPlayers }} / {{ instanceInfo?.info.maxPlayers }}
             </span>
           </div>
         </a-typography-paragraph>
 
-        <a-space warp :size="6" class="mb-4">
+        <a-space wrap :size="6" class="mb-4">
           <div v-for="item in instanceOperations" :key="item.title">
             <a-divider v-if="item.area" type="vertical" />
-            <a-tooltip v-else :title="item.title">
-              <a-button
-                size="small"
-                :loading="item.loading"
-                :disabled="item.disabled"
-                :danger="item.danger"
-                @click="item.click"
-              >
-                <component :is="item.icon" style="font-size: 13px"></component>
-              </a-button>
-            </a-tooltip>
+            <a-button
+              v-else
+              size="small"
+              :loading="item.loading"
+              :danger="item.danger"
+              @click="item.click"
+            >
+              {{ item.title }}
+            </a-button>
           </div>
         </a-space>
       </div>

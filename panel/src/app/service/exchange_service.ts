@@ -8,9 +8,8 @@ import RemoteServiceSubsystem from "../service/remote_service";
 import user_service from "../service/user_service";
 import { getInstancesByUuid, IAdvancedInstanceInfo } from "./instance_service";
 
-// A commercial platform for selling instances released by the MCSManager Dev Team.
-// Currently, it only supports some countries and regions.
-// If you do not turn on "Commercial Mode", MCSManager will not send any data.
+// The upstream commercial platform is available in selected countries and regions.
+// XRayMC sends no commercial-platform data unless "Commercial Mode" is enabled.
 // export const REDEEM_PLATFORM_ADDR = "https://redeem.mcsmanager.com";
 export const REDEEM_PLATFORM_ADDR = "http://localhost:3000";
 
@@ -177,6 +176,12 @@ export async function buyOrRenewInstance(
       (payload.endTime ? Number(payload.endTime) : Date.now()) + hours * 3600 * 1000;
 
     if (username.length < 4) {
+      throw new Error($t("TXT_CODE_router.user.invalidUserName"));
+    }
+    // Full format validation MUST run before instance/new - create() also
+    // validates, but a rejection after the instance exists would leak an
+    // orphan instance on the node (order matters).
+    if (!user_service.validateUserName(username)) {
       throw new Error($t("TXT_CODE_router.user.invalidUserName"));
     }
 

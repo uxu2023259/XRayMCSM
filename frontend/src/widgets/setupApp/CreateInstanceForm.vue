@@ -8,16 +8,10 @@ import uploadService, { UploadFiles } from "@/services/uploadService";
 import { parseForwardAddress } from "@/tools/protocol";
 import { reportErrorMsg } from "@/tools/validator";
 import { defaultInstanceInfo } from "@/types/const";
-import {
-  CheckOutlined,
-  CloseOutlined,
-  InfoCircleOutlined,
-  UploadOutlined
-} from "@ant-design/icons-vue";
 import type { FormInstance } from "ant-design-vue";
 import { message, Modal, type UploadProps } from "ant-design-vue";
 import type { Rule } from "ant-design-vue/es/form";
-import { computed, createVNode, onUnmounted, reactive, ref } from "vue";
+import { computed, onUnmounted, reactive, ref } from "vue";
 import DockerImageSelect from "../instance/dialogs/components/DockerImageSelect.vue";
 import SelectUnzipCode from "../instance/dialogs/SelectUnzipCode.vue";
 import _ from "lodash";
@@ -100,7 +94,6 @@ const finalConfirm = async () => {
   }
   const thisModal = Modal.confirm({
     title: t("TXT_CODE_2a3b0c17"),
-    icon: createVNode(InfoCircleOutlined),
     content: needUpload ? t("TXT_CODE_e06841b5") : t("TXT_CODE_5deeefb5"),
     okText: t("TXT_CODE_d507abff"),
     async onOk() {
@@ -219,7 +212,6 @@ const createInstance = async () => {
 <template>
   <div style="text-align: left">
     <a-typography-paragraph v-if="createMethod === QUICKSTART_METHOD.DOCKER" :level="5">
-      <InfoCircleOutlined />
       {{ t("TXT_CODE_b51bac6f") }}
     </a-typography-paragraph>
     <a-form ref="formRef" :rules="rules" :model="formData" layout="vertical" autocomplete="off">
@@ -301,10 +293,10 @@ const createInstance = async () => {
               :un-checked-value="false"
             >
               <template #checkedChildren>
-                <check-outlined />
+                {{ t("TXT_CODE_addfcb6b") }}
               </template>
               <template #unCheckedChildren>
-                <close-outlined />
+                {{ t("TXT_CODE_1e9c479e") }}
               </template>
             </a-switch>
           </a-form-item>
@@ -370,23 +362,6 @@ const createInstance = async () => {
         </a-input-group>
       </a-form-item>
 
-      <a-form-item>
-        <!-- Update Command -->
-        <a-typography-title :level="5">{{ t("TXT_CODE_2e2c6b7b") }}</a-typography-title>
-        <a-typography-paragraph>
-          <a-typography-text type="secondary" class="typography-text-ellipsis">
-            {{ t("TXT_CODE_4f387c5a") }}
-          </a-typography-text>
-        </a-typography-paragraph>
-        <!-- eslint-disable-next-line vue/html-quotes -->
-        <a-textarea
-          v-model:value="formData.updateCommand"
-          :rows="2"
-          style="min-height: 30px"
-          :placeholder="$t('TXT_CODE_36bd6348')"
-        />
-      </a-form-item>
-
       <a-form-item v-if="createMethod === QUICKSTART_METHOD.EXIST">
         <a-form-item name="cwd">
           <a-typography-title :level="5">
@@ -434,7 +409,6 @@ const createInstance = async () => {
           :disabled="percentComplete > 0"
         >
           <a-button type="primary" :loading="percentComplete > 0">
-            <upload-outlined v-if="percentComplete === 0" />
             {{
               percentComplete > 0
                 ? t("TXT_CODE_b625dbf0") + percentComplete + "%"
@@ -467,7 +441,6 @@ const createInstance = async () => {
             type="primary"
             :loading="percentComplete > 0 || uploadFileInstance != undefined"
           >
-            <upload-outlined v-if="percentComplete == 0 && uploadFileInstance == undefined" />
             {{ percentText() }}
           </a-button>
         </a-upload>

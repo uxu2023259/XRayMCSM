@@ -63,11 +63,13 @@ const items = computed<BreadcrumbItem[]>(() => {
 
 <style lang="scss" scoped>
 .breadcrumbs {
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 4px 14px;
+  padding: 8px 0 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--card-border-color);
   color: var(--text-color-tertiary);
 
   :deep(.ant-breadcrumb),

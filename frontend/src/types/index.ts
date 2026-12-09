@@ -12,14 +12,6 @@ export interface LayoutWithRouter {
   items: LayoutCard[];
 }
 
-export enum NEW_CARD_TYPE {
-  COMMON = "COMMON",
-  INSTANCE = "INSTANCE",
-  DATA = "DATA",
-  USER = "USER",
-  OTHER = "OTHER"
-}
-
 export interface InstanceRuntimeInfo {
   mcPingOnline: boolean;
   currentPlayers: number;
@@ -109,8 +101,20 @@ export interface Settings {
   businessId: string;
   allowChangeCmd: boolean;
   defaultInstanceGroup: string;
+  enableApiKey: boolean | "ONLY_ADMIN";
   registerCode: string;
   panelId: string;
+  operationLogEnabled: boolean;
+  operationLogMaxLinesPerFile: number;
+  operationLogKeepDays: number;
+  operationLogMaxTotalLines: number;
+  operationLogRecordLogin: boolean;
+  operationLogRecordInstance: boolean;
+  operationLogRecordFile: boolean;
+  operationLogRecordUser: boolean;
+  operationLogRecordSystem: boolean;
+  // Auto update (panel self-update)
+  updateSourceUrl: string;
 }
 
 export interface ImageInfo {
@@ -261,14 +265,14 @@ export interface ScheduleTaskForm extends NewScheduleTask {
 export interface PanelStatus {
   isInstall: boolean;
   language: string;
-  versionChange?: boolean;
   settings: {
-    canFileManager: boolean;
-    allowUsePreset: boolean;
     businessMode: boolean;
     businessId: string;
-    allowChangeCmd: boolean;
-    defaultInstanceGroup: string;
-    panelId: string;
-      };
+    // Only returned for logged-in users
+    canFileManager?: boolean;
+    allowUsePreset?: boolean;
+    allowChangeCmd?: boolean;
+    defaultInstanceGroup?: string;
+    panelId?: string;
+  };
 }

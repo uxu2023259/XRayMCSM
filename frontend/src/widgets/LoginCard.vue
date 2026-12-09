@@ -141,16 +141,13 @@ onMounted(async () => {
             </form>
 
             <div class="mt-24 flex-between align-center">
-              <div class="mcsmanager-link">
+              <div class="xraymc-link">
                 <div
                   v-if="pageInfoResult?.loginInfo"
                   class="global-markdown-html"
                   v-html="markdownToHTML(pageInfoResult?.loginInfo || '')"
                 ></div>
-                Powered by
-                <a href="https://mcsmanager.com" target="_blank" rel="noopener noreferrer">
-                  XRayMC
-                </a>
+                技术支持：XRayMC
               </div>
               <div class="justify-end" style="gap: 10px">
                 <a-button size="large" type="primary" style="min-width: 95px" @click="handleLogin">
@@ -194,10 +191,8 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .logging {
   .login-panel {
-    border-color: rgba(122, 162, 255, 0.45);
-    box-shadow:
-      0 30px 90px rgba(0, 0, 0, 0.42),
-      0 0 0 6px rgba(122, 162, 255, 0.065) !important;
+    border-color: var(--card-border-hover-color);
+    box-shadow: none !important;
   }
 }
 .login-panel {
@@ -205,25 +200,23 @@ onMounted(async () => {
   width: 100%;
   max-width: 560px;
   background-color: var(--login-panel-bg);
-  border-radius: 30px;
-  box-shadow:
-    0 30px 90px rgba(0, 0, 0, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.065);
-  backdrop-filter: blur(28px) saturate(125%);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+  backdrop-filter: none;
 
   .login-panel-body {
-    padding: 34px 32px;
-    min-height: 330px;
+    padding: 24px;
+    min-height: 280px;
   }
 }
 
 .login-title {
-  font-size: 28px !important;
-  font-weight: 680 !important;
-  letter-spacing: -0.04em;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0;
 }
 
-.mcsmanager-link {
+.xraymc-link {
   font-size: 12px;
   text-align: left;
   color: var(--text-color-tertiary);
@@ -247,12 +240,12 @@ onMounted(async () => {
 @media (max-width: 992px) {
   .login-panel {
     min-height: 0;
-    margin: 14px auto 84px;
+    margin: 12px auto;
   }
 
   .login-panel .login-panel-body {
-    min-height: 420px;
-    padding: 28px 22px;
+    min-height: 0;
+    padding: 20px;
   }
 }
 

@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { t } from "@/lang/i18n";
-import {
-  ApartmentOutlined,
-  BlockOutlined,
-  DashboardOutlined,
-  HddOutlined
-} from "@ant-design/icons-vue";
 import { useLocalStorage } from "@vueuse/core";
 import prettyBytes, { type Options as PrettyOptions } from "pretty-bytes";
-import { computed, type Component } from "vue";
+import { computed } from "vue";
 
 interface TerminalRuntimeInfo {
   cpuUsage?: number;
@@ -46,7 +40,6 @@ interface PerfCardItem {
   key: string;
   label: string;
   value: string;
-  icon: Component;
   theme: string;
   barPercent: number;
   onClick?: () => void;
@@ -119,17 +112,17 @@ const guardSummary = computed(() => {
     guard.lastRecovery && guard.lastRecoveryAt
       ? `恢复结果：${guardRecoveryText[guard.lastRecovery]}（${formatGuardTime(guard.lastRecoveryAt)}）`
       : "恢复结果：无";
-  const color =
+  const theme =
     guard.state === "normal"
-      ? "green"
-      : guard.state === "checking"
-      ? "blue"
-      : guard.state === "recovering" || guard.state === "restarting"
-      ? "orange"
-      : "red";
+      ? "normal"
+      : guard.state === "checking" || guard.state === "recovering" || guard.state === "restarting"
+        ? "working"
+        : guard.state === "suspected_hang"
+          ? "warning"
+          : "danger";
 
   return {
-    color,
+    theme,
     state: guardStateText[guard.state],
     detail: `${incident}；${recovery}；15 分钟内重启 ${guard.restartCount} 次`
   };
@@ -169,7 +162,6 @@ const cards = computed<PerfCardItem[]>(() => {
           key: "cpu",
           label: t("TXT_CODE_b862a158"),
           value: `${parseInt(String(cpuUsage))}%`,
-          icon: BlockOutlined,
           theme: `perf-card--cpu-${cpuStatus}`,
           barPercent: cpuPercent
         }
@@ -180,7 +172,6 @@ const cards = computed<PerfCardItem[]>(() => {
           key: "memory",
           label: t("TXT_CODE_593ee330"),
           value: formatMemoryUsage(memoryUsage, memoryLimit),
-          icon: DashboardOutlined,
           theme: "perf-card--memory",
           barPercent: memPercent
         }
@@ -191,7 +182,6 @@ const cards = computed<PerfCardItem[]>(() => {
           key: "disk",
           label: t("TXT_CODE_DISK_USAGE"),
           value: formatMemoryUsage(storageUsage || 0, storageLimit || 0),
-          icon: HddOutlined,
           theme: "perf-card--disk",
           barPercent: storagePercent
         }
@@ -202,7 +192,6 @@ const cards = computed<PerfCardItem[]>(() => {
           key: "network-bandwidth",
           label: `${t("TXT_CODE_NETWORK_CURRENT")}`,
           value: `↓${formatNetworkSpeed(rxRate)} ↑${formatNetworkSpeed(txRate)}`,
-          icon: ApartmentOutlined,
           theme: "perf-card--network",
           barPercent: 0,
           onClick: () => {
@@ -216,7 +205,6 @@ const cards = computed<PerfCardItem[]>(() => {
           key: "network-traffic",
           label: `${t("TXT_CODE_NETWORK_TOTAL")}`,
           value: `↓${formatTrafficUsage(rxBytes)} ↑${formatTrafficUsage(txBytes)}`,
-          icon: ApartmentOutlined,
           theme: "perf-card--network",
           barPercent: 0
         }
@@ -229,8 +217,11 @@ const cards = computed<PerfCardItem[]>(() => {
 
 <template>
   <div v-if="cards.length > 0 || guardSummary" class="terminal-top-tags">
-    <div v-if="guardSummary" class="process-guard">
-      <a-tag :color="guardSummary.color">进程保护：{{ guardSummary.state }}</a-tag>
+    <div v-if="guardSummary" class="process-guard" role="group" aria-label="进程保护状态">
+      <span class="process-guard__label">进程保护</span>
+      <strong class="process-guard__state" :class="`process-guard__state--${guardSummary.theme}`">
+        {{ guardSummary.state }}
+      </strong>
       <span class="process-guard__detail">{{ guardSummary.detail }}</span>
     </div>
     <div v-if="cards.length > 0" class="perf-cards">
@@ -238,13 +229,15 @@ const cards = computed<PerfCardItem[]>(() => {
         v-for="card in cards"
         :key="card.key"
         class="perf-card"
-        :class="card.theme"
+        :class="[card.theme, { 'perf-card--interactive': card.onClick }]"
+        :role="card.onClick ? 'button' : undefined"
+        :tabindex="card.onClick ? 0 : undefined"
+        :aria-label="card.onClick ? card.label + ': ' + card.value : undefined"
         @click="card.onClick?.()"
+        @keydown.enter.prevent="card.onClick?.()"
+        @keydown.space.prevent="card.onClick?.()"
       >
         <div class="perf-card__body">
-          <div class="perf-card__icon">
-            <component :is="card.icon" />
-          </div>
           <div class="perf-card__info">
             <span class="perf-card__label">{{ card.label }}</span>
             <span class="perf-card__value">{{ card.value }}</span>
@@ -264,20 +257,66 @@ const cards = computed<PerfCardItem[]>(() => {
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .process-guard {
-  min-height: 28px;
+  min-height: 26px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  color: var(--color-gray-7);
+  gap: 4px 7px;
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1px solid #9eabb8;
+  color: #263746;
+  background: #f2f1ec;
   font-size: 12px;
 }
 
+.process-guard__label {
+  color: #203b53;
+  font-weight: bold;
+}
+
+.process-guard__state {
+  padding: 1px 5px;
+  border: 1px solid #8493a0;
+  color: #203b53;
+  background: #e7ebef;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+.process-guard__state--normal {
+  border-color: #82947a;
+  color: #263f20;
+  background: #e5eee0;
+}
+
+.process-guard__state--working {
+  border-color: #8194a4;
+  color: #203b53;
+  background: #d8e4f0;
+}
+
+.process-guard__state--warning {
+  border-color: #ae9c5e;
+  color: #5d490d;
+  background: #f4edcf;
+}
+
+.process-guard__state--danger {
+  border-color: #a77d76;
+  color: #672b24;
+  background: #f1dfdc;
+}
+
 .process-guard__detail {
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .perf-cards {
@@ -285,23 +324,22 @@ const cards = computed<PerfCardItem[]>(() => {
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .perf-card {
   user-select: none;
-  min-width: 146px;
-  height: 40px;
-  border-radius: var(--button-radius);
+  min-width: 148px;
+  height: 44px;
   opacity: 1;
-  background: var(--color-gray-1);
-  border: 1px solid var(--color-gray-4);
+  background: #f2f1ec;
+  border: 1px solid #a0a8ad;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 
   &:hover {
-    border-color: var(--color-blue-3);
+    border-color: var(--card-border-hover-color);
   }
 }
 
@@ -309,20 +347,9 @@ const cards = computed<PerfCardItem[]>(() => {
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 4px 8px 0 6px;
-  gap: 6px;
+  padding: 4px 8px 0;
+  gap: 0;
   min-width: 0;
-}
-
-.perf-card__icon {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--button-radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
 }
 
 .perf-card__info {
@@ -334,130 +361,78 @@ const cards = computed<PerfCardItem[]>(() => {
 }
 
 .perf-card__label {
-  font-size: 10px;
-  line-height: 1;
-  color: var(--color-gray-7);
+  font-size: 11px;
+  line-height: 1.2;
+  color: #454f57;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .perf-card__value {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
+  color: #1d3d59;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .perf-card__bar-track {
-  height: 3px;
-  background: var(--color-gray-4);
+  height: 4px;
+  border-top: 1px solid #b5b9bb;
+  background: #d9dcdd;
   overflow: hidden;
 }
 
 .perf-card__bar {
   height: 100%;
-  border-radius: 2px;
+  background: #315f86;
 }
 
-/* ---- CPU normal (blue) ---- */
-.perf-card--cpu-normal {
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-blue-1);
-    color: var(--color-blue-5);
-  }
-  .perf-card__value {
-    color: var(--color-blue-7);
-  }
-  .perf-card__bar {
-    background: var(--color-blue-5);
-  }
-}
-
-/* ---- CPU warning (gold) ---- */
-.perf-card--cpu-warning {
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-gold-1);
-    color: var(--color-gold-6);
-  }
-  .perf-card__value {
-    color: var(--color-gold-7);
-  }
-  .perf-card__bar {
-    background: var(--color-gold-5);
-  }
-}
-
-/* ---- CPU error (red) ---- */
-.perf-card--cpu-error {
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-red-1);
-    color: var(--color-red-5);
-  }
-  .perf-card__value {
-    color: var(--color-red-6);
-  }
-  .perf-card__bar {
-    background: var(--color-red-5);
-  }
-}
-
-/* ---- Memory (purple) ---- */
-.perf-card--memory {
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-purple-1);
-    color: var(--color-purple-5);
-  }
-  .perf-card__value {
-    color: var(--color-purple-6);
-  }
-  .perf-card__bar {
-    background: var(--color-purple-5);
-  }
-}
-
-/* ---- Disk (cyan) ---- */
-.perf-card--disk {
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-cyan-1);
-    color: var(--color-cyan-6);
-  }
-  .perf-card__value {
-    color: var(--color-cyan-7);
-  }
-  .perf-card__bar {
-    background: var(--color-cyan-5);
-  }
-}
-
-/* ---- Network (green) ---- */
-.perf-card--network {
+.perf-card--interactive {
   cursor: pointer;
-  border-color: var(--color-gray-5);
-  .perf-card__icon {
-    background: var(--color-green-1);
-    color: var(--color-green-6);
-  }
-  .perf-card__value {
-    color: var(--color-green-7);
-  }
 }
 
-.perf-card__bar--flow {
-  width: 35%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--color-green-4) 40%,
-    var(--color-green-5) 60%,
-    transparent 100%
-  );
+.perf-card--interactive:focus-visible {
+  outline: 1px dotted #000080;
+  outline-offset: 1px;
+}
+
+.perf-card--interactive:active {
+  background: #e2e9ef;
+}
+
+.perf-card--cpu-warning .perf-card__bar {
+  background: #917515;
+}
+
+.perf-card--cpu-warning .perf-card__value {
+  color: #654d09;
+}
+
+.perf-card--cpu-error .perf-card__bar {
+  background: #8c3028;
+}
+
+.perf-card--cpu-error .perf-card__value {
+  color: #672b24;
+}
+
+@media (max-width: 768px) {
+  .terminal-top-tags {
+    justify-content: flex-start;
+  }
+
+  .process-guard,
+  .perf-cards {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .perf-card {
+    flex: 1 1 148px;
+  }
 }
 </style>

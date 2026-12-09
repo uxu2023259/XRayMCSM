@@ -1,7 +1,5 @@
 <div align="center">
-  <a href="https://mcsmanager.com/" target="_blank">
-    <img src="https://public-link.oss-cn-shenzhen.aliyuncs.com/mcsm_picture/logo.png" alt="MCSManagerLogo.png" width="510px" />    
-  </a>
+  <h1>XRayMC</h1>
 
   <br />
   <br />
@@ -28,11 +26,13 @@
 
 ## What is this?
 
-**MCSManager Panel** (or simply **MCSM Panel**) is a fast-deploying, distributed, multi-user, and modern web-based management panel for **`Minecraft`**, **`Steam`**, and other game servers.
+**XRayMC** is a fast-deploying, distributed, multi-user web panel for managing **`Minecraft`**, **`Steam`**, and other game servers.
 
-MCSManager has gained popularity within the **`Minecraft`** and **`Steam`** gaming communities. It enables you to manage multiple physical or virtual servers from a single platform, and offers a **secure**, **reliable**, and **granular multi-user permission system**. The MCSM Panel continues to support server administrators, operators, and independent developers, managing servers like **`Minecraft`**, **`Terraria`**, and other **`Steam`**-based games for them.
+XRayMC has gained popularity within the **`Minecraft`** and **`Steam`** gaming communities. It enables you to manage multiple physical or virtual servers from a single platform, and offers a **secure**, **reliable**, and **granular multi-user permission system**. The XRayMC Panel continues to support server administrators, operators, and independent developers, managing servers like **`Minecraft`**, **`Terraria`**, and other **`Steam`**-based games for them.
 
-MCSM also has **commercial applications** in mind, such as private server hosting and sales by **IDC service providers**. Several small and medium-sized enterprises already use the panel as a combined **server management** and **sales platform**. In addition, it supports **multi-language environments**, making it accessible to users across different countries and regions.
+XRayMC also supports server-hosting workflows used by **IDC service providers**. The current interface is provided in **Simplified Chinese**.
+
+> The download and installation URLs below are maintained by the upstream project and are not XRayMC-specific releases. Use this repository when building XRayMC from source.
 
 <img width="1871" height="1342" alt="terminal" src="https://github.com/user-attachments/assets/7f6ed988-e402-4347-94ee-a0469f6658da" />
 
@@ -48,7 +48,7 @@ MCSM also has **commercial applications** in mind, such as private server hostin
 
 1. One-click deployment of **`Minecraft`** or **`Steam`** game servers via the built-in application marketplace.
 2. Compatible with most **`Steam`**-based game servers, including **`Palworld`**, **`Squad`**, **`Project Zomboid`**, **`Terraria`**, and more.
-3. Customizable web interface with drag-and-drop card layout to build your ideal dashboard.
+3. A fixed, text-first interface for managing instances, nodes, files, and scheduled tasks.
 4. Full **Docker Hub** image support, with built-in multi-user access and support for commercial instance hosting services.
 5. Distributed architecture, managing multiple machines from a single web panel.
 6. Lightweight technology stack. The entire project can be developed and maintained with TypeScript alone.
@@ -107,7 +107,7 @@ systemctl stop mcsm-{web,daemon}  # Stop panel
 
 **Linux Manual Installation**
 
-- If the one-click installation method doesn't work, you can install MCSManager manually by following the steps below:
+- If the one-click installation method doesn't work, you can install XRayMC manually by following the steps below:
 
 ```bash
 # Step 1: Navigate to the installation directory (create it if it doesn't exist)
@@ -151,7 +151,7 @@ http://<public IP>:23333/
 > The above steps do **not** register the panel as a system service.  
 > To keep it running in the background, you’ll need to use tools like **`screen`** or **`tmux`**.
 
-If you prefer to run MCSManager as a system service, please refer to the official documentation for setup instructions.
+If you prefer to run XRayMC as a system service, please refer to the official documentation for setup instructions.
 
 <br />
 
@@ -213,7 +213,7 @@ services:
     ports:
       - "24444:24444"
     environment:
-      - MCSM_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
+      - XRAYMC_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
     volumes:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
@@ -269,7 +269,7 @@ Once resolved, we will credit the discoverer in the relevant code or release not
 
 ### Acknowledgements
 
-Thanks to the following developers for making important contributions to the security testing of MCSManager!
+Thanks to the following developers for making important contributions to the security testing of XRayMC!
 
 > [@Cuo256](https://github.com/Cuo256), [@xiaosu](https://github.com/xiaosuawa), [@tianjiefeifei](https://github.com/tianjiefeifei)
 
@@ -313,7 +313,7 @@ See: [DEVELOPMENT.md](./DEVELOPMENT.md)
 
 ## Browser Compatibility
 
-MCSManager supports all major modern browsers, including:
+XRayMC supports all major modern browsers, including:
 
 - `Chrome`
 - `Firefox`
@@ -335,4 +335,4 @@ MCSManager supports all major modern browsers, including:
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-&copy; 2025 MCSManager. All rights reserved.
+&copy; 2025 XRayMC. All rights reserved.

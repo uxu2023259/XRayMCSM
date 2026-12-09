@@ -2,7 +2,6 @@
 import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
-import { MinusCircleOutlined, PlusCircleOutlined } from "@ant-design/icons-vue";
 import { type FormInstance } from "ant-design-vue";
 import _ from "lodash";
 import { computed, h, ref } from "vue";
@@ -106,7 +105,7 @@ const operation = (type: "add" | "del", index = 0) => {
         <span v-html="props.subTitle"></span>
       </div>
       <div class="flex justify-end mb-20">
-        <a-button :icon="h(PlusCircleOutlined)" @click="operation('add')">
+        <a-button @click="operation('add')">
           {{ t("TXT_CODE_dfc17a0c") }}
         </a-button>
       </div>
@@ -122,10 +121,11 @@ const operation = (type: "add" | "del", index = 0) => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                    :icon="h(MinusCircleOutlined)"
+                  :aria-label="t('TXT_CODE_ecbd7449')"
+                  :title="t('TXT_CODE_ecbd7449')"
                     danger
                     @click="operation('del', index)"
-                  ></a-button>
+                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
                 </div>
               </div>
             </template>

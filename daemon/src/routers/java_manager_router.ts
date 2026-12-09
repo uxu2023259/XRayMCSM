@@ -54,7 +54,10 @@ routerApp.on("java_manager/download", async (ctx, data) => {
     const filePath = path.join(javaPath, fileName);
 
     await downloadManager.downloadFromUrl(
-      downloadUrl, filePath, new FileManager(javaPath, "UTF-8"), "java-manager"
+      downloadUrl,
+      filePath,
+      new FileManager(javaPath, "UTF-8"),
+      "java-manager"
     );
     const java = javaManager.getJava(info.fullname);
     if (!java) return;
@@ -96,7 +99,7 @@ routerApp.on("java_manager/using", async (ctx, data) => {
     if (!instance) throw new Error($t("TXT_CODE_ef6b54fb"));
 
     const startCommandList = commandStringToArray(instance.config.startCommand);
-    startCommandList[0] = "{mcsm_java}";
+    startCommandList[0] = "{xraymc_java}";
     instance.parameters({
       java: {
         id: data.id

@@ -18,20 +18,16 @@ defineProps<{
 
 <style lang="scss" scoped>
 .container {
-  min-height: 82px;
-  padding: 14px;
+  min-height: 64px;
+  padding: 8px 10px;
   border: 1px solid var(--card-border-color);
   border-radius: var(--card-radius-small);
-  background: rgba(255, 255, 255, 0.022);
-  transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-standard);
+  background: #fff;
+  transition: border-color 0.12s linear, background-color 0.12s linear;
 
   &:hover {
-    transform: translateY(-1px);
     border-color: var(--card-border-hover-color);
-    background: rgba(255, 255, 255, 0.036);
+    background: #f3f6f8;
   }
 
   .title {
@@ -40,14 +36,14 @@ defineProps<{
     gap: 8px;
     color: var(--text-color-secondary);
     font-size: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
   .content {
     color: var(--text-color);
-    font-size: var(--font-h5);
-    font-weight: 620;
+    font-size: 16px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import connectErrorImage from "@/assets/daemon_connection_error.png";
 import { useCommandHistory } from "@/hooks/useCommandHistory";
 import { useXhrPollError } from "@/hooks/useXhrPollError";
 import { t } from "@/lang/i18n";
 import { getInstanceOutputLog } from "@/services/apis/instance";
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
-import { CodeOutlined, DeleteOutlined, LoadingOutlined } from "@ant-design/icons-vue";
 import { Terminal } from "@xterm/xterm";
 import { message } from "ant-design-vue";
 import { onMounted, onUnmounted, ref } from "vue";
@@ -18,8 +15,6 @@ const props = defineProps<{
   height: string;
   useTerminalHook: UseTerminalHook;
 }>();
-
-const { containerState } = useLayoutContainerStore();
 
 const {
   focusHistoryList,
@@ -81,7 +76,6 @@ const handleClickHistoryItem = (item: string) => {
 };
 
 const initTerminal = async () => {
-  if (containerState.isDesignMode) return;
   const dom = document.getElementById(terminalDomId);
   if (dom) {
     const term = initTerminalWindow(dom);
@@ -296,30 +290,21 @@ onUnmounted(() => {
   <!-- Terminal Page View -->
   <div class="console-wrapper">
     <div v-if="!isConnect && !hasVisibleOutputLog" class="terminal-loading">
-      <LoadingOutlined style="font-size: 72px; color: white" />
+      <span role="status" aria-live="polite">{{ t("TXT_CODE_b197be11") }}</span>
     </div>
     <div class="terminal-button-group position-absolute-right position-absolute-top">
-      <ul>
-        <li @click="clearTerminal()">
-          <a-tooltip placement="top">
-            <template #title>
-              <span>{{ t("TXT_CODE_b1e2e1b4") }}</span>
-            </template>
-            <delete-outlined />
-          </a-tooltip>
-        </li>
-      </ul>
+      <button
+        type="button"
+        class="terminal-clear-button"
+        :aria-label="t('TXT_CODE_b1e2e1b4')"
+        @click="clearTerminal()"
+      >
+        {{ t("TXT_CODE_b1e2e1b4") }}
+      </button>
     </div>
     <div class="terminal-wrapper global-card-container-shadow position-relative">
       <div class="terminal-container">
-        <div
-          v-if="!containerState.isDesignMode"
-          :id="terminalDomId"
-          :style="{ height: props.height }"
-        ></div>
-        <div v-else :style="{ height: props.height }">
-          <p class="terminal-design-tip">{{ $t("TXT_CODE_7ac6f85c") }}</p>
-        </div>
+        <div :id="terminalDomId" :style="{ height: props.height }"></div>
       </div>
     </div>
     <div class="command-input">
@@ -338,13 +323,10 @@ onUnmounted(() => {
         v-model:value="commandInputValue"
         :placeholder="t('TXT_CODE_555e2c1b')"
         autofocus
-        :disabled="containerState.isDesignMode || !isConnect"
+        :disabled="!isConnect"
         @press-enter="handleSendCommand"
         @keydown="handleHistorySelect"
       >
-        <template #prefix>
-          <CodeOutlined style="font-size: 18px" />
-        </template>
       </a-input>
     </div>
 
@@ -355,9 +337,6 @@ onUnmounted(() => {
         <a-typography-paragraph>
           {{ $t("TXT_CODE_812a629e") + socketAddress }}
         </a-typography-paragraph>
-        <div>
-          <img :src="connectErrorImage" style="width: 100%; height: 110px" />
-        </div>
         <a-typography-title :level="5">{{ $t("TXT_CODE_9c95b60f") }}</a-typography-title>
         <a-typography-paragraph>
           <pre style="font-size: 12px"><code>{{ socketError?.message||"" }}</code></pre>
@@ -420,7 +399,7 @@ onUnmounted(() => {
   bottom: 0;
   top: 0;
   z-index: 10;
-  border-radius: 20px;
+  border-radius: var(--card-radius);
 
   display: flex;
   align-items: center;
@@ -429,11 +408,11 @@ onUnmounted(() => {
   .error-card-container {
     overflow: hidden;
     max-width: 440px;
-    border: 1px solid var(--color-gray-6) !important;
+    border: 1px solid var(--card-border-color) !important;
     background-color: var(--color-gray-1);
-    border-radius: 10px;
+    border-radius: var(--card-radius);
     padding: 12px;
-    box-shadow: 0px 0px 2px var(--color-gray-7);
+    box-shadow: none;
   }
 
   @media (max-width: 992px) {
@@ -451,39 +430,26 @@ onUnmounted(() => {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+    padding: 6px 10px;
+    border: 1px solid #fff;
+    color: #fff;
+    background: #003b70;
+    font-size: 13px;
   }
 
   .terminal-button-group {
     z-index: 11;
     margin-right: 10px;
-    padding-bottom: 34px;
-    padding-left: 34px;
-    border-radius: var(--button-radius);
-    color: #fff;
+    padding: 4px;
+  }
 
-    &:hover {
-      ul {
-        opacity: 1;
-      }
-    }
-
-    ul {
-      display: flex;
-      opacity: 0;
-
-      li {
-        cursor: pointer;
-        list-style: none;
-        padding: 4px;
-        margin-left: 4px;
-        border-radius: var(--button-radius);
-        font-size: 16px;
-
-        &:hover {
-          background-color: #3e3e3e;
-        }
-      }
-    }
+  .terminal-clear-button {
+    min-height: 28px;
+    padding: 3px 7px;
+    border: 1px solid #879095;
+    color: #202326;
+    background: #dedfdd;
+    cursor: pointer;
   }
 
   .terminal-wrapper {
@@ -535,9 +501,6 @@ onUnmounted(() => {
     }
   }
 
-  .terminal-design-tip {
-    color: rgba(255, 255, 255, 0.584);
-  }
 }
 
 @media (max-width: 992px) {

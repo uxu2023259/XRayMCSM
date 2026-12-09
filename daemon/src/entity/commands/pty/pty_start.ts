@@ -82,7 +82,7 @@ export class GoPtyProcessAdapter extends EventEmitter implements IInstanceProces
     const { items, droppedBytes } = this.pendingData.drain();
     if (droppedBytes > 0) {
       this.emitData(
-        Buffer.from(`\n[MCSMANAGER] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
+        Buffer.from(`\n[XRAYMC] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
       );
     }
     if (items.length) {

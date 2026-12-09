@@ -5,13 +5,6 @@ import type { MountComponent, NodeStatus } from "@/types";
 import type { UserInstance } from "@/types/user";
 import { INSTANCE_STATUS } from "@/types/const";
 import { t } from "@/lang/i18n";
-import {
-  SearchOutlined,
-  DownOutlined,
-  FormOutlined,
-  DatabaseOutlined,
-  FrownOutlined
-} from "@ant-design/icons-vue";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { reportErrorMsg } from "@/tools/validator";
 import { remoteInstances, remoteNodeList } from "@/services/apis";
@@ -162,13 +155,10 @@ const handleChangeNode = async (item: NodeStatus) => {
                       :disabled="!item.available"
                       @click="handleChangeNode(item)"
                     >
-                      <DatabaseOutlined v-if="item.available" />
-                      <FrownOutlined v-else />
                       {{ computeNodeName(item.ip, item.available, item.remarks) }}
                     </a-menu-item>
                     <a-menu-divider />
                     <a-menu-item key="toNodesPage">
-                      <FormOutlined />
                       {{ t("TXT_CODE_28e53fed") }}
                     </a-menu-item>
                   </a-menu>
@@ -181,7 +171,6 @@ const handleChangeNode = async (item: NodeStatus) => {
                       currentRemoteNode?.remarks
                     )
                   }}
-                  <DownOutlined />
                 </a-button>
               </a-dropdown>
             </template>
@@ -207,9 +196,6 @@ const handleChangeNode = async (item: NodeStatus) => {
                     @press-enter="handleQueryInstance"
                     @change="handleQueryInstance"
                   >
-                    <template #suffix>
-                      <search-outlined />
-                    </template>
                   </a-input>
                 </a-input-group>
               </div>
@@ -296,7 +282,7 @@ const handleChangeNode = async (item: NodeStatus) => {
   cursor: pointer;
 }
 .instance-card:hover {
-  border: 1px solid var(--color-gray-8);
+  border-color: var(--card-border-hover-color);
   box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.16);
 }
 </style>

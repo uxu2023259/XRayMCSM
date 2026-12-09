@@ -1,18 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types/index";
-import {
-  AppstoreOutlined,
-  CloseOutlined,
-  DeleteOutlined,
-  DownOutlined,
-  InfoCircleOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  RedoOutlined,
-  SearchOutlined,
-  WarningOutlined
-} from "@ant-design/icons-vue";
 import { computed, h, onMounted, ref } from "vue";
 
 import BetweenMenus from "@/components/BetweenMenus.vue";
@@ -46,6 +34,8 @@ defineProps<{
 const { isPhone } = useScreen();
 const DEFAULT_INSTANCE_GROUP = t("TXT_CODE_INSTANCE_GROUP_UNGROUPED");
 const ALL_INSTANCE_GROUP = "__ALL_INSTANCE_GROUP__";
+const INSTANCE_GROUP_STORAGE_KEY = "xraymc.instance-list.last-group";
+const LEGACY_INSTANCE_GROUP_STORAGE_KEY = "mcsmanager.instance-list.last-group";
 const appState = useAppStateStore();
 const isAdmin = computed(() => appState.isAdmin.value);
 const operationForm = ref({
@@ -77,16 +67,56 @@ const normalizeInstanceGroup = (value?: string | null) => {
   return String(value || "").trim() || DEFAULT_INSTANCE_GROUP;
 };
 
+const getInstanceGroupStorageKey = () =>
+  `${INSTANCE_GROUP_STORAGE_KEY}:${appState.state.userInfo?.uuid || "guest"}`;
+
+const readSavedInstanceGroup = () => {
+  try {
+    if (typeof localStorage === "undefined") return undefined;
+    const currentKey = getInstanceGroupStorageKey();
+    const legacyKey = `${LEGACY_INSTANCE_GROUP_STORAGE_KEY}:${appState.state.userInfo?.uuid || "guest"}`;
+    const toSavedGroup = (value: string | null) => {
+      if (!value || value.length > 64) return undefined;
+      return value === ALL_INSTANCE_GROUP ? value : normalizeInstanceGroup(value);
+    };
+    const currentGroup = toSavedGroup(localStorage.getItem(currentKey));
+    if (currentGroup) return currentGroup;
+    const legacyGroup = toSavedGroup(localStorage.getItem(legacyKey));
+    if (legacyGroup) {
+      localStorage.setItem(currentKey, legacyGroup);
+      return legacyGroup;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const saveInstanceGroup = (group: string) => {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(getInstanceGroupStorageKey(), group);
+    }
+  } catch {
+    // Storage can be disabled by the browser; group filtering remains usable in memory.
+  }
+};
+
 const instanceGroups = computed(() => {
-  const groups = new Set<string>();
-  groups.add(normalizeInstanceGroup(appState.state.settings.defaultInstanceGroup));
+  const defaultGroup = normalizeInstanceGroup(appState.state.settings.defaultInstanceGroup);
+  const groups = new Set<string>([defaultGroup]);
   for (const group of instances.value?.allGroups || []) {
     groups.add(normalizeInstanceGroup(group));
   }
   if (currentInstanceGroup.value !== ALL_INSTANCE_GROUP) {
     groups.add(normalizeInstanceGroup(currentInstanceGroup.value));
   }
-  return Array.from(groups);
+  return [
+    defaultGroup,
+    ...Array.from(groups)
+      .filter((group) => group !== defaultGroup)
+      .sort((left, right) => left.localeCompare(right, "zh-CN"))
+  ];
 });
 
 const instancesMoreInfo = computed(() => {
@@ -109,6 +139,36 @@ const initNodes = async () => {
   currentRemoteNode.value = nodes.value?.find((item) => item.available) || nodes.value?.[0];
 };
 
+const getInstanceQueryParams = () => ({
+  page: operationForm.value.currentPage,
+  page_size: operationForm.value.pageSize,
+  status: operationForm.value.status,
+  instance_name: operationForm.value.instanceName.trim(),
+  tag: JSON.stringify(selectedTags.value),
+  group:
+    currentInstanceGroup.value === ALL_INSTANCE_GROUP ? "" : normalizeInstanceGroup(currentInstanceGroup.value),
+  daemonId: currentRemoteNode.value?.uuid ?? ""
+});
+
+const recoverUnavailableInstanceGroup = () => {
+  const allGroups = instances.value?.allGroups;
+  if (
+    currentInstanceGroup.value === ALL_INSTANCE_GROUP ||
+    !Array.isArray(allGroups) ||
+    allGroups.length >= 60
+  ) {
+    return false;
+  }
+
+  const availableGroups = new Set(allGroups.map((group: string) => normalizeInstanceGroup(group)));
+  if (availableGroups.has(normalizeInstanceGroup(currentInstanceGroup.value))) return false;
+
+  const defaultGroup = normalizeInstanceGroup(appState.state.settings.defaultInstanceGroup);
+  currentInstanceGroup.value = availableGroups.has(defaultGroup) ? defaultGroup : ALL_INSTANCE_GROUP;
+  saveInstanceGroup(currentInstanceGroup.value);
+  return true;
+};
+
 const initInstancesData = async (resetPage?: boolean) => {
   try {
     selectedInstance.value = [];
@@ -118,18 +178,10 @@ const initInstancesData = async (resetPage?: boolean) => {
       updateTagTips([]);
       return;
     }
-    await getInstances({
-      params: {
-        page: operationForm.value.currentPage,
-        page_size: operationForm.value.pageSize,
-        status: operationForm.value.status,
-        instance_name: operationForm.value.instanceName.trim(),
-        tag: JSON.stringify(selectedTags.value),
-        group:
-          currentInstanceGroup.value === ALL_INSTANCE_GROUP ? "" : normalizeInstanceGroup(currentInstanceGroup.value),
-        daemonId: currentRemoteNode.value?.uuid ?? ""
-      }
-    });
+    await getInstances({ params: getInstanceQueryParams() });
+    if (recoverUnavailableInstanceGroup()) {
+      await getInstances({ params: getInstanceQueryParams() });
+    }
     updateTagTips(instances.value?.allTags || []);
   } catch (err) {
     updateTagTips([]);
@@ -144,7 +196,9 @@ const handleQueryInstance = throttle(async () => {
 }, 600);
 
 const switchInstanceGroup = async (group: string) => {
-  currentInstanceGroup.value = group;
+  currentInstanceGroup.value =
+    group === ALL_INSTANCE_GROUP ? ALL_INSTANCE_GROUP : normalizeInstanceGroup(group);
+  saveInstanceGroup(currentInstanceGroup.value);
   await initInstancesData(true);
 };
 
@@ -215,34 +269,28 @@ const exitMultipleMode = () => {
 const instanceOperations = [
   {
     title: t("TXT_CODE_57245e94"),
-    icon: PlayCircleOutlined,
     click: () => batchOperation("start")
   },
   {
     title: t("TXT_CODE_b1dedda3"),
-    icon: PauseCircleOutlined,
     click: () => batchOperation("stop")
   },
   {
     title: t("TXT_CODE_47dcfa5"),
-    icon: RedoOutlined,
     click: () => batchOperation("restart")
   },
   {
     title: t("TXT_CODE_7b67813a"),
-    icon: CloseOutlined,
     click: () => {
       batchOperation("kill");
     }
   },
   {
     title: t("TXT_CODE_ecbd7449"),
-    icon: DeleteOutlined,
     click: () => batchDeleteInstance(false)
   },
   {
     title: t("TXT_CODE_9ef27367"),
-    icon: WarningOutlined,
     click: () => batchDeleteInstance(true)
   }
 ];
@@ -294,7 +342,6 @@ const batchDeleteInstance = async (deleteFile: boolean) => {
   }
   const confirmDeleteInstanceModal = Modal.confirm({
     title: t("TXT_CODE_2a3b0c17"),
-    icon: h(InfoCircleOutlined),
     content: () =>
       h("div", {}, [
         h("p", {}, deleteFile ? t("TXT_CODE_18d2f8ae") : t("TXT_CODE_ac01315a")),
@@ -337,7 +384,8 @@ const batchDeleteInstance = async (deleteFile: boolean) => {
 };
 
 onMounted(async () => {
-  currentInstanceGroup.value = normalizeInstanceGroup(appState.state.settings.defaultInstanceGroup);
+  currentInstanceGroup.value =
+    readSavedInstanceGroup() ?? normalizeInstanceGroup(appState.state.settings.defaultInstanceGroup);
   await initInstancesData();
   setRefreshFn(initInstancesData);
 });
@@ -350,7 +398,6 @@ onMounted(async () => {
         <BetweenMenus>
           <template v-if="!isPhone" #left>
             <a-typography-title class="mb-0" :level="4">
-              <AppstoreOutlined />
               {{ card.title }}
             </a-typography-title>
           </template>
@@ -369,7 +416,7 @@ onMounted(async () => {
               <a-input-group compact>
                 <a-select
                   v-model:value="operationForm.status"
-                  style="width: 90px"
+                  style="width: 112px"
                   @change="handleQueryInstance"
                 >
                   <a-select-option value="">
@@ -382,13 +429,10 @@ onMounted(async () => {
                 <a-input
                   v-model:value.trim="operationForm.instanceName"
                   :placeholder="t('TXT_CODE_ce132192')"
-                  style="width: calc(100% - 90px)"
+                  style="width: calc(100% - 112px)"
                   @press-enter="handleQueryInstance"
                   @change="handleQueryInstance"
                 >
-                  <template #suffix>
-                    <search-outlined />
-                  </template>
                 </a-input>
               </a-input-group>
             </div>
@@ -421,14 +465,12 @@ onMounted(async () => {
                       :key="item.title"
                       @click="item.click"
                     >
-                      <component :is="item.icon" />
                       {{ item.title }}
                     </a-menu-item>
                   </a-menu>
                 </template>
                 <a-button type="primary">
                   {{ t("TXT_CODE_8fd8bfd3") }}
-                  <DownOutlined />
                 </a-button>
               </a-dropdown>
             </div>
@@ -617,7 +659,7 @@ onMounted(async () => {
     cursor: pointer;
     border-radius: var(--button-radius);
     &:hover {
-      border-color: var(--color-gray-8);
+      border-color: var(--card-border-hover-color);
     }
   }
 

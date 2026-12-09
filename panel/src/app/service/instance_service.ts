@@ -143,7 +143,10 @@ export async function getInstancesByUuid(
     apiKey: user.apiKey,
     isInit: user.isInit,
     open2FA: user.open2FA,
-    secret: user.secret,
+    // Never expose the stored TOTP seed through user-info APIs. The UI only
+    // needs the enabled flag; returning the seed would let an API-key caller
+    // recover the account's second factor.
+    secret: "",
     token: ""
   };
 }

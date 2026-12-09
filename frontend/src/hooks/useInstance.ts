@@ -92,7 +92,8 @@ export function useInstanceMoreDetail(info: InstanceMoreDetail): InstanceMoreDet
 }
 
 export function useInstanceInfo(params: Params) {
-  let task: ReturnType<typeof setInterval> | undefined;
+  let task: ReturnType<typeof setTimeout> | undefined;
+  let mounted = false;
   const { daemonId, instanceId, instanceInfo, autoRefresh } = params;
 
   const { execute, state, isLoading, isReady } = getInstanceInfo();
@@ -118,30 +119,33 @@ export function useInstanceInfo(params: Params) {
     () => String(INSTANCE_STATUS[finalState.value?.status ?? -1]) || t("TXT_CODE_c8333afa")
   );
 
-  onMounted(async () => {
-    if (instanceId && daemonId) {
+  const refreshInstanceInfo = async () => {
+    if (!instanceId || !daemonId) return;
+
+    try {
       await execute({
         params: {
           uuid: instanceId,
           daemonId: daemonId
         }
       });
-
-      if (autoRefresh) {
-        task = setInterval(async () => {
-          await execute({
-            params: {
-              uuid: instanceId,
-              daemonId: daemonId
-            }
-          });
-        }, 3000);
+    } catch {
+      // Preserve the last successful state; the next poll can recover.
+    } finally {
+      if (autoRefresh && mounted) {
+        task = setTimeout(() => void refreshInstanceInfo(), 3000);
       }
     }
+  };
+
+  onMounted(() => {
+    mounted = true;
+    void refreshInstanceInfo();
   });
 
   onUnmounted(() => {
-    if (task) clearInterval(task);
+    mounted = false;
+    if (task) clearTimeout(task);
     task = undefined;
   });
 

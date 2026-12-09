@@ -12,8 +12,16 @@ export function isNumberValidator(value: any) {
 }
 
 export function getValidatorErrorMsg(error: any, def: string = "") {
-  if (error.message) {
-    return error.message;
+  const messageText = typeof error === "string" ? error : error?.message ? String(error.message) : "";
+  if (messageText) {
+    if (
+      /connect\s+ENOENT.*(?:docker_engine|docker\.sock)|(?:docker_engine|docker\.sock).*(?:ENOENT|ECONNREFUSED)|cannot connect to the Docker daemon/i.test(
+        messageText
+      )
+    ) {
+      return t("TXT_CODE_DOCKER_UNAVAILABLE");
+    }
+    return messageText;
   }
   if (error.errorFields instanceof Array) {
     return String(error.errorFields[0]?.errors[0] || "");

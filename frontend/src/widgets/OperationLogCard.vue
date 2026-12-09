@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@/config/router";
 import { useOperationLog } from "@/hooks/useOperationLog";
 import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
@@ -76,13 +77,15 @@ onMounted(loadLogs);
         <a-button size="small" :disabled="loading" @click="loadLogs">
           {{ loading ? t("TXT_CODE_OPERATION_LOG_CARD_LOADING") : t("TXT_CODE_OPERATION_LOG_CARD_REFRESH") }}
         </a-button>
+        <a-button type="link" size="small" @click="router.push({ path: '/audit' })">
+          {{ t("TXT_CODE_ac4ad8b0") }}
+        </a-button>
       </a-space>
     </template>
     <template #body>
       <div class="operation-log-body">
         <a-alert
           v-if="errorText"
-          show-icon
           type="warning"
           :message="errorText"
           class="operation-log-alert"

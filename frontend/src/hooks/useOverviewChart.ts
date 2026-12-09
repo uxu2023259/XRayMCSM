@@ -1,4 +1,4 @@
-import { init, graphic, type ECharts } from "echarts";
+import { init, type ECharts } from "echarts";
 import { onMounted, onUnmounted, ref } from "vue";
 
 export function useSimpleChart(dom: string) {
@@ -43,18 +43,18 @@ function getChartDefaultOption() {
   return {
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(20, 24, 35, 0.85)",
-      borderColor: "rgba(67, 145, 250, 0.3)",
+      backgroundColor: "#ffffff",
+      borderColor: "#777777",
       borderWidth: 1,
       padding: [6, 10],
       textStyle: {
-        color: "#e0e6f0",
+        color: "#111111",
         fontSize: 12
       },
       axisPointer: {
         type: "line",
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.5)",
+          color: "#777777",
           width: 1,
           type: "dashed"
         }
@@ -64,7 +64,8 @@ function getChartDefaultOption() {
         const data = p.data;
         const val =
           typeof data === "object" && data !== null && !Array.isArray(data)
-            ? (data as Record<string, unknown>).value ?? (data as Record<string, unknown>).runningInstance
+            ? (data as Record<string, unknown>).value ??
+              (data as Record<string, unknown>).runningInstance
             : Array.isArray(p.value)
               ? p.value[1]
               : p.value;
@@ -74,7 +75,7 @@ function getChartDefaultOption() {
             : p.axisValue;
         const num = Number(val);
         const displayVal = Number.isInteger(num) ? num : num.toFixed(1);
-        return `<span style="color:#94b8e0;font-size:11px">${xVal}</span><br/><span style="font-weight:600;font-size:13px">${displayVal}</span>`;
+        return `<span style="color:#454545;font-size:11px">${xVal}</span><br/><span style="font-weight:600;font-size:13px;color:#111111">${displayVal}</span>`;
       }
     },
     grid: {
@@ -90,10 +91,10 @@ function getChartDefaultOption() {
       show: true,
       axisLabel: {
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: "#454545",
         margin: 4
       },
-      axisLine: { show: true, lineStyle: { color: "rgba(100, 130, 180, 0.2)" } },
+      axisLine: { show: true, lineStyle: { color: "#777777" } },
       axisTick: { show: false }
     },
     yAxis: {
@@ -105,14 +106,14 @@ function getChartDefaultOption() {
       axisLabel: {
         formatter: "{value}",
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: "#454545",
         margin: 4
       },
       splitLine: {
         show: true,
         lineStyle: {
-          color: "rgba(100, 130, 180, 0.12)",
-          type: "dashed",
+          color: "#d0d0d0",
+          type: "solid",
           width: 1
         }
       },
@@ -122,21 +123,11 @@ function getChartDefaultOption() {
     series: [
       {
         type: "line",
-        smooth: 0.6,
-        smoothMonotone: "x",
+        smooth: false,
         showSymbol: false,
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.95)",
-          width: 1.5,
-          shadowColor: "rgba(67, 145, 250, 0.3)",
-          shadowBlur: 4
-        },
-        areaStyle: {
-          color: new graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "rgba(67, 145, 250, 0.55)" },
-            { offset: 0.6, color: "rgba(40, 100, 210, 0.15)" },
-            { offset: 1, color: "rgba(17, 60, 150, 0)" }
-          ])
+          color: "#000080",
+          width: 2
         }
       }
     ]
@@ -147,18 +138,18 @@ function getSimpleChartDefaultOption() {
   return {
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(20, 24, 35, 0.85)",
-      borderColor: "rgba(67, 145, 250, 0.3)",
+      backgroundColor: "#ffffff",
+      borderColor: "#777777",
       borderWidth: 1,
       padding: [6, 10],
       textStyle: {
-        color: "#e0e6f0",
+        color: "#111111",
         fontSize: 12
       },
       axisPointer: {
         type: "line",
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.5)",
+          color: "#777777",
           width: 1,
           type: "dashed"
         }
@@ -176,7 +167,7 @@ function getSimpleChartDefaultOption() {
           typeof data === "object" && data !== null && !Array.isArray(data)
             ? data.time
             : p.axisValue;
-        return `<span style="color:#94b8e0;font-size:11px">#${xVal}</span><br/><span style="font-weight:600;font-size:13px">${Number(val).toFixed(1)}<span style="font-size:11px;font-weight:400;margin-left:1px">%</span></span>`;
+        return `<span style="color:#454545;font-size:11px">#${xVal}</span><br/><span style="font-weight:600;font-size:13px;color:#111111">${Number(val).toFixed(1)}<span style="font-size:11px;font-weight:400;margin-left:1px">%</span></span>`;
       }
     },
     grid: {
@@ -197,14 +188,14 @@ function getSimpleChartDefaultOption() {
       axisLabel: {
         formatter: "{value}%",
         fontSize: 10,
-        color: "rgba(160, 180, 210, 0.7)",
+        color: "#454545",
         margin: 4
       },
       splitLine: {
         show: true,
         lineStyle: {
-          color: "rgba(100, 130, 180, 0.12)",
-          type: "dashed",
+          color: "#d0d0d0",
+          type: "solid",
           width: 1
         }
       },
@@ -214,30 +205,11 @@ function getSimpleChartDefaultOption() {
     series: [
       {
         type: "line",
-        smooth: 0.6,
-        smoothMonotone: "x",
+        smooth: false,
         showSymbol: false,
         lineStyle: {
-          color: "rgba(67, 145, 250, 0.95)",
-          width: 1.5,
-          shadowColor: "rgba(67, 145, 250, 0.3)",
-          shadowBlur: 4
-        },
-        areaStyle: {
-          color: new graphic.LinearGradient(0, 0, 0, 1, [
-            {
-              offset: 0,
-              color: "rgba(67, 145, 250, 0.55)"
-            },
-            {
-              offset: 0.6,
-              color: "rgba(40, 100, 210, 0.15)"
-            },
-            {
-              offset: 1,
-              color: "rgba(17, 60, 150, 0)"
-            }
-          ])
+          color: "#000080",
+          width: 2
         }
       }
     ]

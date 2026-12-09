@@ -13,9 +13,8 @@ interface IPackageInfo {
   description: string;
 }
 
-// A business platform for selling instances released by the MCSManager Dev Team.
-// Currently, it only supports some countries and regions.
-// If you do not turn on "Business Mode", MCSManager will not send any data.
+// The upstream commercial platform is available in selected countries and regions.
+// XRayMC sends no commercial-platform data unless "Business Mode" is enabled.
 export const REDEEM_PLATFORM_ADDR = "http://localhost:3000";
 
 const PACKAGE_JSON = "package.json";

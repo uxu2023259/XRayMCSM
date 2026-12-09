@@ -6,8 +6,8 @@ const LANGUAGES_DIR = path.join(import.meta.dirname, "../languages");
 
 async function fillMissingKeys() {
   try {
-    // Read the base file (en_US.json)
-    const baseFile = path.join(LANGUAGES_DIR, "en_US.json");
+    // Read the product's sole locale catalog.
+    const baseFile = path.join(LANGUAGES_DIR, "zh_CN.json");
     const baseContent = await fs.readFile(baseFile, "utf8");
     const baseJson = JSON.parse(baseContent);
 
@@ -16,7 +16,7 @@ async function fillMissingKeys() {
 
     for (const file of files) {
       // Skip the base file and non-json files
-      if (file === "en_US.json" || !file.endsWith(".json")) continue;
+      if (file === "zh_CN.json" || !file.endsWith(".json")) continue;
 
       const filePath = path.join(LANGUAGES_DIR, file);
       const fileContent = await fs.readFile(filePath, "utf8");
@@ -26,7 +26,7 @@ async function fillMissingKeys() {
 
       // Iterate through all keys in the base file
       for (const key in baseJson) {
-        // If the target file is missing this key, fill it with English value
+        // If the target file is missing this key, fill it from the Chinese source.
         if (!fileJson.hasOwnProperty(key)) {
           fileJson[key] = baseJson[key];
           hasChanges = true;

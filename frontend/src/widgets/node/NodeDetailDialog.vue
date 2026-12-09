@@ -309,7 +309,11 @@ defineExpose({ openDialog });
                     {{ t("TXT_CODE_daemon_enableSoftShutdownInfo") }}
                   </a-typography-text>
                 </a-typography-paragraph>
-                <a-switch v-model:checked="dialog.data.enableSoftShutdown" />
+                <a-switch
+                  v-model:checked="dialog.data.enableSoftShutdown"
+                  :checked-children="t('TXT_CODE_addfcb6b')"
+                  :un-checked-children="t('TXT_CODE_1e9c479e')"
+                />
               </a-form-item>
             </a-col>
             <a-col :span="12">
@@ -322,7 +326,11 @@ defineExpose({ openDialog });
                     {{ t("TXT_CODE_daemon_softShutdownSkipDockerInfo") }}
                   </a-typography-text>
                 </a-typography-paragraph>
-                <a-switch v-model:checked="dialog.data.softShutdownSkipDocker" />
+                <a-switch
+                  v-model:checked="dialog.data.softShutdownSkipDocker"
+                  :checked-children="t('TXT_CODE_addfcb6b')"
+                  :un-checked-children="t('TXT_CODE_1e9c479e')"
+                />
               </a-form-item>
             </a-col>
             <a-col :span="12">

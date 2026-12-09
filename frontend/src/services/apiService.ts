@@ -9,7 +9,7 @@ axios.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
 axios.interceptors.request.use(async (config) => {
   const { state } = useAppStateStore();
   if (!config.params) config.params = {};
-  config.params.token = state.userInfo?.token;
+  if (config.params.token == null) config.params.token = state.userInfo?.token;
   return config;
 });
 
@@ -49,19 +49,38 @@ class ApiService {
       config.url = "." + config.url;
     }
 
+    // The request interceptor adds this token before Axios sends the request.
+    // Include it before building the cache key so one signed-in user's GET
+    // response cannot be reused for another user's session.
+    const { state } = useAppStateStore();
+    config.params = config.params || {};
+    if (config.params.token == null) config.params.token = state.userInfo?.token;
+
     if (config.forceRequest === true) {
-      config.params = config?.params || {};
       config.params._force = Date.now();
       return await this.sendRequest<T>(config);
     }
 
+    const method = String(config.method || "GET").toUpperCase();
+    // Cache/coalesce read-only requests only. Replaying a cached response for
+    // POST/PUT/DELETE can report success without applying a state change.
+    if (method !== "GET") return await this.sendRequest<T>(config);
+
+    const headers = Object.fromEntries(
+      Object.entries(config.headers || {})
+        .map(([name, value]) => [name.toLowerCase(), value])
+        .sort(([left], [right]) => left.localeCompare(right))
+    );
     const reqId = encodeURIComponent(
-      [
-        String(config.method),
-        String(config.url),
-        JSON.stringify(config.data ?? {}),
-        JSON.stringify(config.params ?? {})
-      ].join("")
+      JSON.stringify([
+        method,
+        config.baseURL || "",
+        config.url,
+        config.data ?? {},
+        config.params,
+        headers,
+        config.auth ?? null
+      ])
     );
 
     return new Promise((resolve, reject) => {
@@ -91,6 +110,11 @@ class ApiService {
   }
 
   private async sendRequest<T>(config: RequestConfig, reqId?: string) {
+    // Keep every request bounded, including force requests that bypass the
+    // response cache and request coalescing path. A caller can still opt out
+    // explicitly with timeout: 0.
+    if (config.timeout == null) config.timeout = 1000 * 30;
+
     try {
       // Force request!
       if (!reqId) {
@@ -100,7 +124,6 @@ class ApiService {
 
       // Request cache
       const startTime = Date.now();
-      if (!config.timeout) config.timeout = 1000 * 30;
       const { data: result } = await axios<PacketProtocol<T>>(config);
       const endTime = Date.now();
       const reqSpeed = endTime - startTime;

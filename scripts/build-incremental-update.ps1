@@ -1,6 +1,6 @@
 ﻿param(
-  [string]$SourceProductionCode = "C:\Users\hyx\Desktop\XRayMCSM\MCSManager-master\production-code",
-  [string]$OutputDir = "C:\Users\hyx\Desktop\XRayMCSM\MCSManager-master\update-packages",
+  [string]$SourceProductionCode = "",
+  [string]$OutputDir = "",
   [string]$LatestPackageName = "XRayMC-latest-web-update.zip",
   [switch]$NoLatestCopy,
   [switch]$IncludeDaemon,
@@ -8,6 +8,14 @@
 )
 
 $ErrorActionPreference = "Stop"
+
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($SourceProductionCode)) {
+  $SourceProductionCode = Join-Path $repositoryRoot "production-code"
+}
+if ([string]::IsNullOrWhiteSpace($OutputDir)) {
+  $OutputDir = Join-Path $repositoryRoot "update-packages"
+}
 
 function Write-Step([string]$Message) {
   Write-Host "[增量更新] $Message"
@@ -100,21 +108,25 @@ try {
   New-Item -ItemType Directory -Path $toolsDir | Out-Null
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot "apply-incremental-update.ps1") -Destination (Join-Path $toolsDir "apply-incremental-update.ps1") -Force
   $sourceRoot = Split-Path -Parent $PSScriptRoot
-  $uiUpdater = Join-Path $sourceRoot "tools\mcsm-incremental-updater.ps1"
-  $uiLauncher = Join-Path $sourceRoot "启动MCSM增量更新器.bat"
-  if (!(Test-Path -LiteralPath $uiUpdater) -or !(Test-Path -LiteralPath $uiLauncher)) {
+  $uiUpdater = Join-Path $sourceRoot "tools\xraymc-incremental-updater.ps1"
+  $legacyUiUpdater = Join-Path $sourceRoot "tools\mcsm-incremental-updater.ps1"
+  $uiLauncher = Join-Path $sourceRoot "启动XRayMC增量更新器.bat"
+  $legacyUiLauncher = Join-Path $sourceRoot "启动MCSM增量更新器.bat"
+  if (!(Test-Path -LiteralPath $uiUpdater) -or !(Test-Path -LiteralPath $uiLauncher) -or !(Test-Path -LiteralPath $legacyUiUpdater) -or !(Test-Path -LiteralPath $legacyUiLauncher)) {
     throw "缺少图形更新器文件，无法生成增量更新包。"
   }
-  Copy-Item -LiteralPath $uiUpdater -Destination (Join-Path $toolsDir "mcsm-incremental-updater.ps1") -Force
-  Copy-Item -LiteralPath $uiLauncher -Destination (Join-Path $toolsDir "启动MCSM增量更新器.bat") -Force
+  Copy-Item -LiteralPath $uiUpdater -Destination (Join-Path $toolsDir "xraymc-incremental-updater.ps1") -Force
+  Copy-Item -LiteralPath $legacyUiUpdater -Destination (Join-Path $toolsDir "mcsm-incremental-updater.ps1") -Force
+  Copy-Item -LiteralPath $uiLauncher -Destination (Join-Path $toolsDir "启动XRayMC增量更新器.bat") -Force
+  Copy-Item -LiteralPath $legacyUiLauncher -Destination (Join-Path $toolsDir "启动MCSM增量更新器.bat") -Force
   @"
 XRayMC 增量更新包使用说明
 
 图形界面更新（推荐）：
 1. 先停止正在运行的面板进程；如果更新包包含 daemon，也先停止节点进程。
 2. 将本 zip 上传到服务器任意临时目录并解压。
-3. 进入 _update-tools 目录，双击“启动MCSM增量更新器.bat”。
-4. 在图形界面中选择 MCSM 根目录和本 zip 文件，然后点击“开始更新”。
+3. 进入 _update-tools 目录，双击“启动XRayMC增量更新器.bat”。
+4. 在图形界面中选择 XRayMC 根目录和本 zip 文件，然后点击“开始更新”。
 
 命令行更新：
 1. 先停止正在运行的面板进程；如果更新包包含 daemon，也先停止节点进程。

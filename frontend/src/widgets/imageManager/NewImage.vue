@@ -62,22 +62,22 @@ const selectType = (type: number) => {
   switch (type) {
     case 1:
       dockerFile.value = isZH ? jdk8DockerfileCN : jdk8Dockerfile;
-      name.value = "mcsm-eclipse-temurin";
+      name.value = "xraymc-eclipse-temurin";
       version.value = "8";
       break;
     case 2:
       dockerFile.value = isZH ? jdk17DockerfileCN : jdk17Dockerfile;
-      name.value = "mcsm-eclipse-temurin";
+      name.value = "xraymc-eclipse-temurin";
       version.value = "17";
       break;
     case 3:
       dockerFile.value = isZH ? ubuntu22DockerfileCN : ubuntu22Dockerfile;
-      name.value = "mcsm-ubuntu";
+      name.value = "xraymc-ubuntu";
       version.value = "22.04";
       break;
     case 4:
       dockerFile.value = defaultDockerfile;
-      name.value = "mcsm-custom";
+      name.value = "xraymc-custom";
       version.value = "latest";
       break;
     default:
@@ -186,7 +186,7 @@ onMounted(async () => {});
   cursor: pointer;
 
   &:hover {
-    border: 1px solid var(--color-gray-8);
+    border-color: var(--card-border-hover-color);
     box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.16);
   }
 }

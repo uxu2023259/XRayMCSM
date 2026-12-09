@@ -17,7 +17,6 @@ import { dockerPortsArray } from "@/tools/common";
 import { reportErrorMsg } from "@/tools/validator";
 import type { DockerNetworkModes, InstanceDetail, QuickStartPackages } from "@/types";
 import { defaultQuickStartPackages, TERMINAL_CODE } from "@/types/const";
-import { CheckOutlined, CloseOutlined } from "@ant-design/icons-vue";
 import type { FormInstance } from "ant-design-vue";
 import { message } from "ant-design-vue";
 import type { Rule } from "ant-design-vue/es/form";
@@ -67,11 +66,6 @@ enum TabSettings {
   ResLimit
 }
 const activeKey = ref<TabSettings>(TabSettings.Basic);
-
-const UPDATE_CMD_DESCRIPTION = t("TXT_CODE_fa487a47");
-const UPDATE_CMD_TEMPLATE =
-  t("TXT_CODE_61ca492b") +
-  '"C:/SteamCMD/steamcmd.exe" +login anonymous +force_install_dir "{mcsm_workspace}" "+app_update 380870 validate" +quit';
 
 const formType = ref<"template" | "normal">("normal");
 const isEditMode = ref(false);
@@ -580,7 +574,9 @@ defineExpose({
                     allow-clear
                     size="large"
                     :auto-size="{ minRows: 1 }"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-textarea>
                 </a-form-item>
 
                 <a-row :gutter="10">
@@ -659,9 +655,6 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appGameTypeList, 'appGameTypeList')"
                         >
-                          <template #icon>
-                            <PlusOutlined />
-                          </template>
                           {{ t("TXT_CODE_a1d885c1") }}
                         </a-button>
                       </a-space>
@@ -695,9 +688,6 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appPlatformList, 'appPlatformList')"
                         >
-                          <template #icon>
-                            <PlusOutlined />
-                          </template>
                           {{ t("TXT_CODE_a1d885c1") }}
                         </a-button>
                       </a-space>
@@ -731,9 +721,6 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appCategoryList, 'appCategoryList')"
                         >
-                          <template #icon>
-                            <PlusOutlined />
-                          </template>
                           {{ t("TXT_CODE_a1d885c1") }}
                         </a-button>
                       </a-space>
@@ -775,7 +762,9 @@ defineExpose({
                     v-model:value="formData.template.size"
                     placeholder="Example: 1024MB, 1GB"
                     allow-clear
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
             </a-row>
@@ -867,7 +856,22 @@ defineExpose({
                     style="width: 100%"
                     :placeholder="t('TXT_CODE_e3a77a77')"
                     :disabled="isGlobalTerminal"
-                  />
+                    :clear-icon="t('TXT_CODE_7333c7f7')"
+                  >
+                    <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+                    <template #superPrevIcon>
+                      <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                    </template>
+                    <template #prevIcon>
+                      <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                    </template>
+                    <template #nextIcon>
+                      <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                    </template>
+                    <template #superNextIcon>
+                      <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                    </template>
+                  </a-date-picker>
                 </a-form-item>
               </a-col>
 
@@ -893,7 +897,7 @@ defineExpose({
                 </a-form-item>
               </a-col>
 
-              <a-col :xs="24" :offset="0">
+              <a-col :xs="24" :md="12" :offset="0">
                 <a-form-item :name="['instance', 'config', 'stopCommand']">
                   <a-typography-title :level="5">
                     {{ t("TXT_CODE_11cfe3a1") }}
@@ -909,6 +913,28 @@ defineExpose({
                       :placeholder="t('TXT_CODE_83053cd5')"
                     />
                   </a-input-group>
+                </a-form-item>
+              </a-col>
+
+              <a-col :xs="24" :md="12" :offset="0">
+                <a-form-item :name="['instance', 'config', 'stopTimeout']">
+                  <a-typography-title :level="5">
+                    {{ t("TXT_CODE_f26ad72e") }}
+                  </a-typography-title>
+                  <a-typography-paragraph>
+                    <a-typography-text type="secondary" class="typography-text-ellipsis">
+                      {{ t("TXT_CODE_62232876") }}
+                    </a-typography-text>
+                  </a-typography-paragraph>
+                  <a-input-number
+                    v-model:value="formData.instance.config.stopTimeout"
+                    size="large"
+                    :min="0"
+                    :max="86400"
+                    :step="1"
+                    :precision="0"
+                    style="width: 100%"
+                  />
                 </a-form-item>
               </a-col>
             </a-row>
@@ -928,53 +954,6 @@ defineExpose({
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input v-model:value="formData.instance.config.cwd" />
-                </a-form-item>
-              </a-col>
-              <a-col :xs="24" :offset="0">
-                <a-form-item>
-                  <!-- Update Command -->
-                  <a-typography-title :level="5">{{ t("TXT_CODE_bb0b9711") }}</a-typography-title>
-                  <a-typography-paragraph>
-                    <a-tooltip :title="UPDATE_CMD_DESCRIPTION" placement="top">
-                      <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        <span>{{ t("TXT_CODE_4f387c5a") }}</span>
-                        <br />
-                        <!-- eslint-disable-next-line vue/no-v-html -->
-                        <span v-html="UPDATE_CMD_DESCRIPTION"> </span>
-                      </a-typography-text>
-                    </a-tooltip>
-                  </a-typography-paragraph>
-                  <!-- eslint-disable-next-line vue/html-quotes -->
-                  <a-input
-                    v-model:value="formData.instance.config.updateCommand"
-                    :placeholder="UPDATE_CMD_TEMPLATE"
-                    :disabled="isGlobalTerminal"
-                  />
-                </a-form-item>
-              </a-col>
-              <a-col :xs="24" :lg="12" :offset="0">
-                <a-form-item>
-                  <a-typography-title :level="5">
-                    {{ t("TXT_CODE_a3bcd4b5") }}
-                  </a-typography-title>
-                  <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_3bbdf523')" placement="top">
-                      <a-typography-text type="secondary" :class="['typography-text-ellipsis']">
-                        {{ t("TXT_CODE_3bbdf523") }}
-                      </a-typography-text>
-                    </a-tooltip>
-                  </a-typography-paragraph>
-                  <DockerImageSelect
-                    :is-allow-empty="true"
-                    :is-allow-text="t('TXT_CODE_8aca7994')"
-                    :model-value="formData.instance.config?.docker?.updateCommandImage ?? ''"
-                    :image-select-method="formData.instance.imageSelectMethod ?? 'SELECT'"
-                    :daemon-id="daemonId ?? ''"
-                    @update:model-value="
-                      (v) => (formData.instance.config!.docker!.updateCommandImage = v)
-                    "
-                    @update:image-select-method="(v) => (formData.instance.imageSelectMethod = v)"
-                  />
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="6" :offset="0">
@@ -1051,8 +1030,8 @@ defineExpose({
                       checked-value="docker"
                       un-checked-value="general"
                     >
-                      <template #checkedChildren><check-outlined /></template>
-                      <template #unCheckedChildren><close-outlined /></template>
+                      <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
+                      <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
                     </a-switch>
                   </div>
                 </a-form-item>
@@ -1119,8 +1098,8 @@ defineExpose({
                       :checked-value="true"
                       :un-checked-value="false"
                     >
-                      <template #checkedChildren><check-outlined /></template>
-                      <template #unCheckedChildren><close-outlined /></template>
+                      <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
+                      <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
                     </a-switch>
                   </a-form-item>
                 </a-col>
@@ -1327,8 +1306,8 @@ defineExpose({
                         :checked-value="true"
                         :un-checked-value="false"
                       >
-                        <template #checkedChildren><check-outlined /></template>
-                        <template #unCheckedChildren><close-outlined /></template>
+                        <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
+                        <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
                       </a-switch>
                     </div>
                   </a-form-item>
@@ -1397,7 +1376,9 @@ defineExpose({
                       :allow-clear="true"
                       :placeholder="t('TXT_CODE_91d857f5')"
                       suffix="%"
-                    />
+                    >
+                      <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    </a-input>
                   </a-tooltip>
                 </a-form-item>
               </a-col>
@@ -1419,7 +1400,9 @@ defineExpose({
                       v-model:value="formData.instance.config.docker.cpusetCpus"
                       :allow-clear="true"
                       :placeholder="t('TXT_CODE_30fe1717')"
-                    />
+                    >
+                      <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    </a-input>
                   </a-tooltip>
                 </a-form-item>
               </a-col>
@@ -1438,7 +1421,9 @@ defineExpose({
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_80790069')"
                     suffix="MB"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
@@ -1456,7 +1441,9 @@ defineExpose({
                     v-model:value="formData.instance.config.docker.memorySwap"
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_6f1129fb')"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
@@ -1478,7 +1465,9 @@ defineExpose({
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_285cef0c')"
                     suffix="GB"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
@@ -1496,14 +1485,16 @@ defineExpose({
                     v-model:value="formData.instance.config.docker.memorySwappiness"
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_6f1129fb')"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{
-                    t("TXT_CODE_network_upload_limit")
-                  }}</a-typography-title>
+                  <a-typography-title :level="5">
+                    {{ t("TXT_CODE_network_upload_limit") }}
+                  </a-typography-title>
                   <a-typography-paragraph>
                     <a-tooltip :title="t('TXT_CODE_network_upload_limit_help')" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
@@ -1516,14 +1507,16 @@ defineExpose({
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_network_upload_limit_placeholder')"
                     suffix="KB/s"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{
-                    t("TXT_CODE_network_download_limit")
-                  }}</a-typography-title>
+                  <a-typography-title :level="5">
+                    {{ t("TXT_CODE_network_download_limit") }}
+                  </a-typography-title>
                   <a-typography-paragraph>
                     <a-tooltip :title="t('TXT_CODE_network_download_limit_help')" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
@@ -1536,30 +1529,21 @@ defineExpose({
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_network_download_limit_placeholder')"
                     suffix="KB/s"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{
-                    t("TXT_CODE_59653f38")
-                  }}</a-typography-title>
+                  <a-typography-title :level="5">
+                    {{ t("TXT_CODE_59653f38") }}
+                  </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip
-                      :title="
-                        t(
-                          'TXT_CODE_edbb92dc'
-                        )
-                      "
-                      placement="top"
-                    >
+                    <a-tooltip :title="t('TXT_CODE_edbb92dc')" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{
-                          t(
-                            "TXT_CODE_edbb92dc"
-                          )
-                        }}
+                        {{ t("TXT_CODE_edbb92dc") }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -1567,30 +1551,21 @@ defineExpose({
                     v-model:value="formData.instance.deviceReadBpsText"
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_6542489a')"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{
-                    t("TXT_CODE_9d2e6d5e")
-                  }}</a-typography-title>
+                  <a-typography-title :level="5">
+                    {{ t("TXT_CODE_9d2e6d5e") }}
+                  </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip
-                      :title="
-                        t(
-                          'TXT_CODE_2b2ff3ff'
-                        )
-                      "
-                      placement="top"
-                    >
+                    <a-tooltip :title="t('TXT_CODE_2b2ff3ff')" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{
-                          t(
-                            "TXT_CODE_2b2ff3ff"
-                          )
-                        }}
+                        {{ t("TXT_CODE_2b2ff3ff") }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -1598,7 +1573,9 @@ defineExpose({
                     v-model:value="formData.instance.deviceWriteBpsText"
                     :allow-clear="true"
                     :placeholder="t('TXT_CODE_f0dc9eca')"
-                  />
+                  >
+                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  </a-input>
                 </a-form-item>
               </a-col>
 
@@ -1626,9 +1603,9 @@ defineExpose({
               <template v-if="formData.instance?.config?.docker?.gpuEnabled">
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{
-                      t("TXT_CODE_gpu_driver")
-                    }}</a-typography-title>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_gpu_driver") }}
+                    </a-typography-title>
                     <a-typography-paragraph>
                       <a-tooltip :title="t('TXT_CODE_gpu_driver_help')" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
@@ -1644,9 +1621,9 @@ defineExpose({
                 </a-col>
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{
-                      t("TXT_CODE_gpu_alloc_mode")
-                    }}</a-typography-title>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_gpu_alloc_mode") }}
+                    </a-typography-title>
                     <a-typography-paragraph>
                       <a-tooltip :title="t('TXT_CODE_gpu_alloc_mode_help')" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
@@ -1656,20 +1633,20 @@ defineExpose({
                     </a-typography-paragraph>
                     <a-radio-group v-model:value="gpuAllocMode" @change="onGpuAllocModeChange">
                       <a-radio-button value="all">{{ t("TXT_CODE_gpu_alloc_all") }}</a-radio-button>
-                      <a-radio-button value="count">{{
-                        t("TXT_CODE_gpu_alloc_count")
-                      }}</a-radio-button>
-                      <a-radio-button value="deviceIds">{{
-                        t("TXT_CODE_gpu_alloc_device_ids")
-                      }}</a-radio-button>
+                      <a-radio-button value="count">
+                        {{ t("TXT_CODE_gpu_alloc_count") }}
+                      </a-radio-button>
+                      <a-radio-button value="deviceIds">
+                        {{ t("TXT_CODE_gpu_alloc_device_ids") }}
+                      </a-radio-button>
                     </a-radio-group>
                   </a-form-item>
                 </a-col>
                 <a-col v-if="gpuAllocMode === 'count'" :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{
-                      t("TXT_CODE_gpu_count")
-                    }}</a-typography-title>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_gpu_count") }}
+                    </a-typography-title>
                     <a-typography-paragraph>
                       <a-tooltip :title="t('TXT_CODE_gpu_count_help')" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
@@ -1689,9 +1666,9 @@ defineExpose({
                 </a-col>
                 <a-col v-if="gpuAllocMode === 'deviceIds'" :xs="24" :lg="16" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{
-                      t("TXT_CODE_gpu_device_ids")
-                    }}</a-typography-title>
+                    <a-typography-title :level="5">
+                      {{ t("TXT_CODE_gpu_device_ids") }}
+                    </a-typography-title>
                     <a-typography-paragraph>
                       <a-tooltip :title="t('TXT_CODE_gpu_device_ids_help')" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">

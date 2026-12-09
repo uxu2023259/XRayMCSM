@@ -1,6 +1,5 @@
 import { $t as t } from "@/lang/i18n";
 import { useAppStateStore } from "@/stores/useAppStateStore";
-import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
 import type { LoginUserInfo } from "@/types/user";
 import InstallPage from "@/views/Install.vue";
 import LayoutContainer from "@/views/LayoutContainer.vue";
@@ -23,7 +22,6 @@ export interface RouterMetaInfo {
         to: RouteLocationNormalized,
         from: RouteLocationNormalized
       ) => string);
-  onlyDisplayEditMode?: boolean;
   customClass?: string[];
   condition?: () => boolean;
   breadcrumbs?: Array<{
@@ -184,6 +182,16 @@ const originRouterConfig: RouterConfig[] = [
   },
 
   {
+    path: "/audit",
+    name: t("TXT_CODE_ea1600d2"),
+    component: LayoutContainer,
+    meta: {
+      permission: ROLE.ADMIN,
+      mainMenu: false
+    }
+  },
+
+  {
     path: "/settings",
     name: t("TXT_CODE_b5c7b82d"),
     component: LayoutContainer,
@@ -191,15 +199,6 @@ const originRouterConfig: RouterConfig[] = [
       permission: ROLE.ADMIN,
       mainMenu: true,
       customClass: ["nav-button-success"]
-    }
-  },
-  {
-    path: "/user",
-    name: t("TXT_CODE_8c3164c9"),
-    component: LayoutContainer,
-    meta: {
-      permission: ROLE.ADMIN,
-      mainMenu: false
     }
   },
   {
@@ -217,18 +216,6 @@ const originRouterConfig: RouterConfig[] = [
     component: LoginPage,
     meta: {
       permission: ROLE.GUEST,
-      onlyDisplayEditMode: true,
-      customClass: ["nav-button-warning"]
-    }
-  },
-  {
-    path: "/_open_page",
-    name: t("TXT_CODE_2cf59872"),
-    component: LayoutContainer,
-    meta: {
-      permission: ROLE.ADMIN, // open page without permission
-      mainMenu: true,
-      onlyDisplayEditMode: true,
       customClass: ["nav-button-warning"]
     }
   }
@@ -261,7 +248,6 @@ const router = createRouter({
 
 router.beforeEach(async (to, from, next) => {
   const { state, isAdmin } = useAppStateStore();
-  const { containerState } = useLayoutContainerStore();
 
   const userPermission = state.userInfo?.permission ?? 0;
   const toPagePermission = Number(to.meta.permission ?? 0);
@@ -293,16 +279,12 @@ router.beforeEach(async (to, from, next) => {
 
   if (toRoutePath === "/login" && state.userInfo?.token) {
     if (isAdmin.value) {
-      if (containerState.isDesignMode) return next();
-      else return next("/");
+      return next("/");
     }
     return next("/instances");
   }
 
-  if (
-    toRoutePath.includes("_open_page") ||
-    ["/login", "/install", "/404"].includes(toRoutePath)
-  ) {
+  if (["/login", "/install", "/404"].includes(toRoutePath)) {
     return next();
   }
 

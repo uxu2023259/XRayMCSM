@@ -37,11 +37,6 @@ const open = ref(false);
 const { execute, isLoading } = updateInstanceConfig();
 const formRef = ref<FormInstance>();
 
-const updateCommandDesc = t("TXT_CODE_fa487a47");
-const UPDATE_CMD_TEMPLATE =
-  t("TXT_CODE_61ca492b") +
-  `"C:/SteamCMD/steamcmd.exe" +login anonymous +force_install_dir "{mcsm_workspace}" "+app_update 380870 validate" +quit`;
-
 const initFormDetail = () => {
   if (props.instanceInfo) {
     options.value = {
@@ -208,8 +203,23 @@ defineExpose({
                 show-time
                 style="width: 100%"
                 :placeholder="t('TXT_CODE_e3a77a77')"
+                :clear-icon="t('TXT_CODE_7333c7f7')"
                 disabled
-              />
+              >
+                <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+                <template #superPrevIcon>
+                  <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                </template>
+                <template #prevIcon>
+                  <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                </template>
+                <template #nextIcon>
+                  <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                </template>
+                <template #superNextIcon>
+                  <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                </template>
+              </a-date-picker>
             </a-form-item>
           </a-col>
 
@@ -253,26 +263,6 @@ defineExpose({
                   :disabled="!isDockerMode"
                 />
               </a-input-group>
-            </a-form-item>
-          </a-col>
-
-          <a-col :xs="24" :lg="18" :offset="0">
-            <a-form-item>
-              <a-typography-title :level="5">{{ t("TXT_CODE_bb0b9711") }}</a-typography-title>
-              <a-typography-paragraph>
-                <a-typography-text type="secondary">
-                  <span>{{ t("TXT_CODE_4f387c5a") }}</span>
-                  <br />
-                  <!-- eslint-disable-next-line vue/no-v-html -->
-                  <span v-html="updateCommandDesc"> </span>
-                </a-typography-text>
-              </a-typography-paragraph>
-              <!-- eslint-disable-next-line vue/html-quotes -->
-              <a-input
-                v-model:value="options.config.updateCommand"
-                :placeholder="UPDATE_CMD_TEMPLATE"
-                :disabled="!isDockerMode"
-              />
             </a-form-item>
           </a-col>
 

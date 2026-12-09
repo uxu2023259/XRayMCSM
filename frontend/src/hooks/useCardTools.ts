@@ -5,10 +5,6 @@ import { useRoute } from "vue-router";
 export function useLayoutCardTools(card: LayoutCard) {
   const route = useRoute();
 
-  const setMetaValue = <T extends any>(key: string, value: T) => {
-    card.meta[key] = value;
-  };
-
   const getMetaValue = <T extends any>(key: string, def?: T): T => {
     return card.meta[key] ?? def;
   };
@@ -28,7 +24,6 @@ export function useLayoutCardTools(card: LayoutCard) {
 
   return {
     getMetaOrRouteValue,
-    setMetaValue,
     getMetaValue
   };
 }

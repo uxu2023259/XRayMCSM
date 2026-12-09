@@ -9,11 +9,10 @@ import {
   ScheduleCreateType,
   ScheduleType
 } from "@/types/const";
-import { MinusCircleOutlined, PlusCircleOutlined } from "@ant-design/icons-vue";
 import { Flex, notification } from "ant-design-vue";
 import dayjs from "dayjs";
 import _ from "lodash";
-import { h, reactive, ref } from "vue";
+import { reactive, ref } from "vue";
 
 const props = defineProps<{
   daemonId: string;
@@ -222,8 +221,11 @@ defineExpose({
           v-model:value="newTask.objTime"
           size="large"
           :placeholder="$t('TXT_CODE_38591f72')"
+          :clear-icon="t('TXT_CODE_7333c7f7')"
           class="w-100"
-        />
+        >
+          <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+        </a-time-picker>
       </a-form-item>
       <a-form-item>
         <a-checkbox-group v-model:value="newTask.weekend" :options="weeks" />
@@ -242,7 +244,27 @@ defineExpose({
 
     <a-form-item v-if="newTask.type === ScheduleCreateType.SPECIFY">
       <a-typography-title :level="5">{{ t("TXT_CODE_f3fe5c8e") }}</a-typography-title>
-      <a-date-picker v-model:value="newTask.objTime" show-time size="large" class="w-100" />
+      <a-date-picker
+        v-model:value="newTask.objTime"
+        show-time
+        size="large"
+        :clear-icon="t('TXT_CODE_7333c7f7')"
+        class="w-100"
+      >
+        <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+        <template #superPrevIcon>
+          <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+        </template>
+        <template #prevIcon>
+          <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+        </template>
+        <template #nextIcon>
+          <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+        </template>
+        <template #superNextIcon>
+          <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+        </template>
+      </a-date-picker>
     </a-form-item>
 
     <a-form-item>
@@ -257,7 +279,7 @@ defineExpose({
             </a-typography-text>
           </a-typography-paragraph>
         </div>
-        <a-button :icon="h(PlusCircleOutlined)" @click="addEmptyAction()">
+        <a-button @click="addEmptyAction()">
           {{ t("TXT_CODE_dfc17a0c") }}
         </a-button>
       </div>
@@ -288,10 +310,11 @@ defineExpose({
             <a-col :xs="24" :md="2" :offset="0">
               <div>
                 <a-button
-                  :icon="h(MinusCircleOutlined)"
+                  :aria-label="t('TXT_CODE_ecbd7449')"
+                  :title="t('TXT_CODE_ecbd7449')"
                   danger
                   @click="delAction(index)"
-                ></a-button>
+                >{{ t("TXT_CODE_ecbd7449") }}</a-button>
               </div>
             </a-col>
           </a-row>

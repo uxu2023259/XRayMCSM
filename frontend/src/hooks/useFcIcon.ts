@@ -1,12 +1,14 @@
-import { LoadingOutlined } from "@ant-design/icons-vue";
+import { t } from "@/lang/i18n";
 import { h } from "vue";
 
 export function getLoadingIcon(fontSize = 24) {
-  const icon = h(LoadingOutlined, {
+  const label = h("span", {
+    class: "retro-loading-indicator",
+    role: "status",
+    "aria-live": "polite",
     style: {
       fontSize: `${fontSize}px`
-    },
-    spin: true
-  });
-  return icon;
+    }
+  }, t("TXT_CODE_b197be11"));
+  return label;
 }

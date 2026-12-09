@@ -15,18 +15,6 @@ export const panelInstall = useDefineApi<
   method: "POST"
 });
 
-export const updateSettings = useDefineApi<
-  {
-    data: {
-      language: string;
-    };
-  },
-  any
->({
-  url: "/api/overview/install",
-  method: "PUT"
-});
-
 export const panelStatus = useDefineApi<any, PanelStatus>({
   url: "/api/auth/status",
   method: "GET"
@@ -265,4 +253,46 @@ export const connectNode = useDefineApi<
 >({
   url: "/api/service/link_remote_service",
   method: "GET"
+});
+
+export interface IUpgradeInfo {
+  configured: boolean;
+  currentVersion: string;
+  onlineVersion?: string;
+  onlineNotes?: string | Record<string, string>;
+  updateAvailable: boolean;
+  updateSourceUrl: string;
+  error?: string;
+}
+
+export interface IUpgradeResult {
+  started: boolean;
+  onlineVersion?: string;
+  message?: string;
+}
+
+export const getPanelUpgradeInfo = useDefineApi<any, IUpgradeInfo>({
+  url: "/api/upgrade/panel_info"
+});
+
+export const upgradePanel = useDefineApi<any, IUpgradeResult>({
+  url: "/api/upgrade/panel",
+  method: "POST",
+  timeout: 1000 * 60 * 5
+});
+
+export const getDaemonUpgradeInfo = useDefineApi<
+  { params: { uuid: string } },
+  IUpgradeInfo
+>({
+  url: "/api/upgrade/daemon_info"
+});
+
+export const upgradeDaemon = useDefineApi<
+  { params: { uuid: string } },
+  IUpgradeResult
+>({
+  url: "/api/upgrade/daemon",
+  method: "POST",
+  timeout: 1000 * 60 * 5
 });

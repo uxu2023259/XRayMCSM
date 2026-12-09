@@ -43,6 +43,11 @@ defineProps<{
 
 const { state } = useOverviewInfo();
 
+const displayVersion = (value?: string) => {
+  if (!value) return "--";
+  return value.toLowerCase() === "unknown" ? t("TXT_CODE_UNKNOWN_VALUE") : value;
+};
+
 const overviewList = computed(() => {
   if (!state.value) {
     return [
@@ -69,12 +74,12 @@ const overviewList = computed(() => {
     {
       type: "text",
       title: t("TXT_CODE_af21e6b"),
-      value: version
+      value: displayVersion(version)
     },
     {
       type: "text",
       title: t("TXT_CODE_a0e70887"),
-      value: specifiedDaemonVersion
+      value: displayVersion(specifiedDaemonVersion)
     },
     {
       type: "text",
@@ -203,7 +208,7 @@ const overviewList = computed(() => {
               </div>
             </div>
 
-            <!-- Other: icon + text -->
+            <!-- Other numeric metrics -->
             <DataStatistic v-else :title="item.title" :value="item.value" />
           </a-col>
         </a-row>
@@ -218,20 +223,16 @@ const overviewList = computed(() => {
 }
 
 .overview-item {
-  min-height: 82px;
-  padding: 14px;
+  min-height: 64px;
+  padding: 8px 10px;
   border: 1px solid var(--card-border-color);
   border-radius: var(--card-radius-small);
-  background: rgba(255, 255, 255, 0.022);
-  transition:
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-standard);
+  background: #fff;
+  transition: border-color 0.12s linear, background-color 0.12s linear;
 
   &:hover {
-    transform: translateY(-1px);
     border-color: var(--card-border-hover-color);
-    background: rgba(255, 255, 255, 0.036);
+    background: #f3f6f8;
   }
 
   &__title {
@@ -240,7 +241,7 @@ const overviewList = computed(() => {
     gap: 8px;
     color: var(--text-color-secondary);
     font-size: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
 
   &__value {
@@ -250,10 +251,10 @@ const overviewList = computed(() => {
     gap: 8px;
     margin-top: 8px;
     color: var(--text-color);
-    font-size: var(--font-h5);
+    font-size: 16px;
 
     .overview-item__percent {
-      font-weight: 650;
+    font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
@@ -269,7 +270,7 @@ const overviewList = computed(() => {
 
     :deep(.ant-progress-outer),
     :deep(.ant-progress-inner) {
-      border-radius: 8px;
+      border-radius: 0;
     }
   }
 
