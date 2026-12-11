@@ -1,4 +1,3 @@
-import { $t } from "../../../i18n";
 
 import Instance from "../../instance/instance";
 import { encode } from "iconv-lite";
@@ -37,7 +36,7 @@ export default class GeneralSendCommand extends InstanceCommand {
       instance.process.write(encode(buf, instance.config.ie));
       instance.process.write(instance.getCrlfValue());
     } else {
-      instance.failure(new Error($t("TXT_CODE_command.instanceNotOpen")));
+      instance.failure(new Error("命令执行失败，因为实例实际进程不存在"));
     }
   }
 }

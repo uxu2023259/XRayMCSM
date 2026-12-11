@@ -1,4 +1,3 @@
-import { $t } from "../i18n";
 import logger from "./log";
 
 // Print the daemon startup banner.
@@ -9,15 +8,15 @@ import logger from "./log";
 // other banner line which goes through the logger.
 export function printStartupBanner(config: { port: number; ssl: boolean; key: string }) {
   logger.info("----------------------------");
-  logger.info($t("TXT_CODE_app.started"));
-  logger.info($t("TXT_CODE_app.doc"));
-  let appHost = $t("TXT_CODE_app.host", { port: config.port });
+  logger.info("守护进程现已成功启动");
+  logger.info("参考文档：XRayMC");
+  let appHost = `访问地址: http://localhost:${config.port}`;
   if (config.ssl) appHost = appHost.replace("http", "https");
   logger.info(appHost);
-  logger.info($t("TXT_CODE_app.configPathTip", { path: "" }));
-  console.log($t("TXT_CODE_app.password", { key: config.key }));
-  logger.info($t("TXT_CODE_app.passwordTip"));
-  logger.info($t("TXT_CODE_app.exitTip"));
+  logger.info("配置文件：data/Config/global.json");
+  console.log(`访问密钥：${config.key}`);
+  logger.info("密钥作为唯一认证方式，请使用 XRayMC 面板的节点功能连接程序");
+  logger.info("你可以使用 Ctrl+C 快捷键即可关闭程序");
   logger.info("----------------------------");
   console.log("");
 }

@@ -2,7 +2,6 @@
 import { getFileConfigAddr } from "@/hooks/useFileManager";
 import { INSTANCE_TYPE_TRANSLATION, TYPE_MINECRAFT_BUNGEECORD } from "@/hooks/useInstance";
 import { QUICKSTART_ACTION_TYPE, QUICKSTART_METHOD } from "@/hooks/widgets/quickStartFlow";
-import { t } from "@/lang/i18n";
 import { createInstance as createInstanceApi, uploadAddress } from "@/services/apis/instance";
 import uploadService, { UploadFiles } from "@/services/uploadService";
 import { parseForwardAddress } from "@/tools/protocol";
@@ -61,8 +60,8 @@ function changeInstanceType(appType: string) {
 }
 
 const rules: Record<string, Rule[]> = {
-  nickname: [{ required: true, message: t("TXT_CODE_68a504b3") }],
-  stopCommand: [{ required: true, message: t("TXT_CODE_83053cd5") }]
+  nickname: [{ required: true, message: "请输入实例名称" }],
+  stopCommand: [{ required: true, message: "请输入关闭实例命令，列如：stop、exit、^C、等" }]
 };
 
 const uFile = ref<File>();
@@ -72,7 +71,7 @@ const beforeUpload: UploadProps["beforeUpload"] = async (file) => {
 
   if (isImportMode) {
     const extName = file.name.split(".").pop()?.toLowerCase() || "";
-    if (!["zip", "jar"].includes(extName)) return reportErrorMsg(t("TXT_CODE_808e5ad9"));
+    if (!["zip", "jar"].includes(extName)) return reportErrorMsg("只能上传zip压缩文件");
     selectUnzipCodeDialog.value?.openDialog();
   } else {
     finalConfirm();
@@ -90,12 +89,12 @@ const finalConfirm = async () => {
   try {
     await formRef.value?.validate();
   } catch (err: any) {
-    return reportErrorMsg(t("TXT_CODE_47e21c80"));
+    return reportErrorMsg("请先完善基本参数再进行操作");
   }
   const thisModal = Modal.confirm({
-    title: t("TXT_CODE_2a3b0c17"),
-    content: needUpload ? t("TXT_CODE_e06841b5") : t("TXT_CODE_5deeefb5"),
-    okText: t("TXT_CODE_d507abff"),
+    title: "最终确认",
+    content: needUpload ? "上传文件时将同时创建实例，此操作不可逆，是否继续？" : "实例将创建，是否继续？",
+    okText: "确定",
     async onOk() {
       thisModal.destroy();
       try {
@@ -129,15 +128,13 @@ const percentComplete = computed(() => {
 
 const percentText = () => {
   if (!uploadFileInstance.value) {
-    return t("TXT_CODE_c17f6488");
+    return "选择 zip 文件";
   }
 
   if (uploadStarted.value) {
-    return t("TXT_CODE_b625dbf0") + percentComplete.value.toFixed(0) + "%";
+    return "正在上传：" + percentComplete.value.toFixed(0) + "%";
   } else {
-    return t("TXT_CODE_f63c4be2", {
-      n: uploadService.getFileNth(uploadFileInstance.value.id || "")
-    });
+    return `正在排队等待上传，剩余 ${uploadService.getFileNth(uploadFileInstance.value.id || "")} 个`;
   }
 };
 
@@ -154,7 +151,7 @@ const selectedFile = async () => {
       },
       data: formData
     });
-    if (!cfg.value) throw new Error(t("TXT_CODE_e8ce38c2"));
+    if (!cfg.value) throw new Error("获取上传地址失败");
 
     uploadStartCallback = () => {
       uploadStarted.value = true;
@@ -177,7 +174,7 @@ const selectedFile = async () => {
     const instanceUuid = cfg.value.instanceUuid;
     uploadEndCallback = () => {
       emit("nextStep", instanceUuid);
-      return message.success(t("TXT_CODE_d28c05df"));
+      return message.success("创建成功");
     };
     task.addCallback("end", uploadEndCallback);
   } catch (err: any) {
@@ -202,7 +199,7 @@ const createInstance = async () => {
       data: formData
     });
     if (newInstanceInfo.value) emit("nextStep", newInstanceInfo.value.instanceUuid);
-    return message.success(t("TXT_CODE_d28c05df"));
+    return message.success("创建成功");
   } catch (err: any) {
     return reportErrorMsg(err.message);
   }
@@ -212,37 +209,37 @@ const createInstance = async () => {
 <template>
   <div style="text-align: left">
     <a-typography-paragraph v-if="createMethod === QUICKSTART_METHOD.DOCKER" :level="5">
-      {{ t("TXT_CODE_b51bac6f") }}
+      {{ "使用 Docker 镜像创建实例，您必须确保 Docker 已正确安装！" }}
     </a-typography-paragraph>
     <a-form ref="formRef" :rules="rules" :model="formData" layout="vertical" autocomplete="off">
       <a-row :gutter="10">
         <a-col :xs="24" :md="12">
           <a-form-item name="nickname">
             <a-typography-title :level="5" class="require-field">
-              {{ t("TXT_CODE_f70badb9") }}
+              {{ "实例名称" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_818928ba") }}
+                {{ "支持任何语言，尽可能保证唯一性" }}
               </a-typography-text>
             </a-typography-paragraph>
-            <a-input v-model:value="formData.nickname" :placeholder="t('TXT_CODE_475c5890')" />
+            <a-input v-model:value="formData.nickname" :placeholder="'列如：我的第一个服务器'" />
           </a-form-item>
         </a-col>
 
         <a-col :xs="24" :md="12">
           <a-form-item>
             <a-typography-title :level="5" class="require-field">
-              {{ t("TXT_CODE_2f291d8b") }}
+              {{ "实例类型" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_be608c82") }}
+                {{ "不同的类型会在某些功能上有细微的差别" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-select
               v-model:value="formData.type"
-              :placeholder="t('TXT_CODE_3bb646e4')"
+              :placeholder="'请选择'"
               @change="(value) => changeInstanceType(value?.toString() ?? '')"
             >
               <a-select-option
@@ -261,12 +258,12 @@ const createInstance = async () => {
         <a-col :xs="24" :md="12">
           <a-form-item>
             <a-typography-title :level="5" class="require-field">
-              {{ t("TXT_CODE_d12f5b1c") }}
+              {{ "Docker 镜像名" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
                 <span>
-                  {{ t("TXT_CODE_c7a43089") }}
+                  {{ "实例将在运行时拉取镜像，并且使用镜像创建容器，此镜像名必须存在云端或本地" }}
                 </span>
               </a-typography-text>
             </a-typography-paragraph>
@@ -280,11 +277,11 @@ const createInstance = async () => {
         <a-col :xs="24" :md="12">
           <a-form-item>
             <a-typography-title :level="5" class="require-field">
-              {{ t("TXT_CODE_5484094a") }}
+              {{ "更变容器默认工作目录" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_60dd05d5") }}
+                {{ "启动容器时，将自动忽略镜像默认的工作目录，强制切换到当前目录到“数据储存目录”" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-switch
@@ -293,10 +290,10 @@ const createInstance = async () => {
               :un-checked-value="false"
             >
               <template #checkedChildren>
-                {{ t("TXT_CODE_addfcb6b") }}
+                {{ "是" }}
               </template>
               <template #unCheckedChildren>
-                {{ t("TXT_CODE_1e9c479e") }}
+                {{ "否" }}
               </template>
             </a-switch>
           </a-form-item>
@@ -307,29 +304,29 @@ const createInstance = async () => {
         <a-col :xs="24" :sm="12">
           <a-form-item name="cwd">
             <a-typography-title :level="5">
-              {{ t("TXT_CODE_20d110b3") }}
+              {{ "宿主机工作目录" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_877eea45") }}
+                {{ "选填，默认自动创建与管理，如需填写请写完整绝对路径" }}
               </a-typography-text>
             </a-typography-paragraph>
-            <a-input v-model:value="formData.cwd" :placeholder="t('TXT_CODE_a85091a4')" />
+            <a-input v-model:value="formData.cwd" :placeholder="'默认自动分配'" />
           </a-form-item>
         </a-col>
         <a-col :xs="24" :md="12">
           <a-form-item>
             <a-typography-title :level="5">
-              {{ t("TXT_CODE_81979d0f") }}
+              {{ "容器内工作目录" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_3407250a") }}
+                {{ "设置后，将挂载宿主机的实例工作目录到容器中，以实现数据持久化" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input
               v-model:value="formData.docker.workingDir"
-              :placeholder="t('TXT_CODE_2082f659')"
+              :placeholder="'注意：如果此处为空，则不会绑定文件管理中的文件到容器中！'"
             />
           </a-form-item>
         </a-col>
@@ -337,18 +334,18 @@ const createInstance = async () => {
 
       <a-form-item name="startCommand">
         <a-typography-title :level="5">
-          {{ t("TXT_CODE_d12fa808") }}
+          {{ "启动命令" }}
         </a-typography-title>
         <a-typography-paragraph>
           <a-typography-text type="secondary">
             <span v-if="createMethod === QUICKSTART_METHOD.IMPORT">
-              {{ t("TXT_CODE_17544b7b") }}
+              {{ "因为无法识别压缩包中的服务端文件名，请您自行填写启动命令" }}
             </span>
             <span v-else-if="createMethod === QUICKSTART_METHOD.DOCKER">
-              {{ t("TXT_CODE_26495d02") }}
+              {{ "可以填写启动命令，如 java -jar demo.jar，不填写启动命令将以镜像内部定义的命令为准" }}
             </span>
             <span v-else>
-              {{ t("TXT_CODE_8c0db3f4") }}
+              {{ "请您自行填写启动命令" }}
             </span>
           </a-typography-text>
         </a-typography-paragraph>
@@ -356,7 +353,7 @@ const createInstance = async () => {
           <a-textarea
             v-model:value="formData.startCommand"
             :rows="2"
-            :placeholder="t('TXT_CODE_d4ad1dd')"
+            :placeholder="'可选，如果不填写，则使用镜像自带的启动命令；如果填写启动命令，则会在容器运行时启动。'"
             style="min-height: 30px"
           />
         </a-input-group>
@@ -365,14 +362,14 @@ const createInstance = async () => {
       <a-form-item v-if="createMethod === QUICKSTART_METHOD.EXIST">
         <a-form-item name="cwd">
           <a-typography-title :level="5">
-            {{ t("TXT_CODE_ee67e1a3") }}
+            {{ "工作目录" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_877eea45") }}
+              {{ "选填，默认自动创建与管理，如需填写请写完整绝对路径" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.cwd" :placeholder="t('TXT_CODE_a85091a4')" />
+          <a-input v-model:value="formData.cwd" :placeholder="'默认自动分配'" />
         </a-form-item>
       </a-form-item>
 
@@ -380,25 +377,25 @@ const createInstance = async () => {
         <a-col :xs="24" :sm="12">
           <a-form-item name="stopCommand">
             <a-typography-title :level="5" class="require-field">
-              {{ t("TXT_CODE_11cfe3a1") }}
+              {{ "关闭实例命令" }}
             </a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_7ec7ccb8") }}
+                {{ "当点击“关闭实例”按钮时，会立刻执行此命令，^C 代表 Ctrl+C 信号。" }}
               </a-typography-text>
             </a-typography-paragraph>
-            <a-input v-model:value="formData.stopCommand" :placeholder="t('TXT_CODE_83053cd5')" />
+            <a-input v-model:value="formData.stopCommand" :placeholder="'请输入关闭实例命令，列如：stop、exit、^C、等'" />
           </a-form-item>
         </a-col>
       </a-row>
 
       <a-form-item v-if="createMethod === QUICKSTART_METHOD.FILE">
         <a-typography-title :level="5" class="require-field">
-          {{ t("TXT_CODE_444db70f") }}
+          {{ "上传单个服务端软件" }}
         </a-typography-title>
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_fc4e2173") }}
+            {{ "上传文件后实例将自动创建" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-upload
@@ -411,8 +408,8 @@ const createInstance = async () => {
           <a-button type="primary" :loading="percentComplete > 0">
             {{
               percentComplete > 0
-                ? t("TXT_CODE_b625dbf0") + percentComplete + "%"
-                : t("TXT_CODE_335ba209")
+                ? "正在上传：" + percentComplete + "%"
+                : "选择文件"
             }}
           </a-button>
         </a-upload>
@@ -420,13 +417,13 @@ const createInstance = async () => {
 
       <a-form-item v-else-if="createMethod === QUICKSTART_METHOD.IMPORT">
         <a-typography-title :level="5" class="require-field">
-          {{ t("TXT_CODE_f9b6e61b") }}
+          {{ "上传服务端压缩包" }}
         </a-typography-title>
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_510bd294") }}
+            {{ "仅支持 ZIP 格式，上传后压缩包会自动解压到 “文件目录”" }}
             <br />
-            {{ t("TXT_CODE_1561198c") }}
+            {{ "上传文件后实例将自动创建并解压文件，可能需要一段时间才能完成解压任务" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-upload
@@ -449,11 +446,11 @@ const createInstance = async () => {
       <a-form-item v-else>
         <a-typography-paragraph class="mt-10">
           <a-typography-text>
-            <span>{{ t("TXT_CODE_7da6e84") }}</span>
+            <span>{{ "完善所有必填项后即可创建，更多其他设置请创建完成后，在应用实例设置中可以编辑！" }}</span>
           </a-typography-text>
         </a-typography-paragraph>
         <a-button type="primary" :loading="createInstanceLoading" @click="finalConfirm">
-          {{ t("TXT_CODE_5a74975b") }}
+          {{ "创建实例" }}
         </a-button>
       </a-form-item>
     </a-form>

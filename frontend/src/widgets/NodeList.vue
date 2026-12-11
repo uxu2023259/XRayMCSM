@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import BetweenMenus from "@/components/BetweenMenus.vue";
 import { useScreen } from "@/hooks/useScreen";
-import { t } from "@/lang/i18n";
 import { reportErrorMsg } from "@/tools/validator";
 import type { LayoutCard } from "@/types/index";
 import { ref } from "vue";
@@ -52,13 +51,13 @@ const handleOpenDetailDialog = async () => {
           </template>
           <template #right>
             <a-button :disabled="refreshLoading" :loading="refreshLoading" @click="refresh">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
             <a-button type="primary" @click="handleOpenDetailDialog">
-              {{ t("TXT_CODE_15a381d5") }}
+              {{ "新增节点" }}
             </a-button>
             <a-button href="https://docs.mcsmanager.com/" target="_black">
-              {{ t("TXT_CODE_3a302f23") }}
+              {{ "使用手册" }}
             </a-button>
           </template>
           <template #center>
@@ -66,18 +65,18 @@ const handleOpenDetailDialog = async () => {
               <a-input-group compact>
                 <a-select v-model:value="currentStatus" style="width: 112px">
                   <a-select-option value="all">
-                    {{ t("TXT_CODE_c48f6f64") }}
+                    {{ "所有" }}
                   </a-select-option>
                   <a-select-option :value="true">
-                    {{ t("TXT_CODE_823bfe63") }}
+                    {{ "在线" }}
                   </a-select-option>
                   <a-select-option :value="false">
-                    {{ t("TXT_CODE_66ce073e") }}
+                    {{ "离线" }}
                   </a-select-option>
                 </a-select>
                 <a-input
                   v-model:value.trim="operationForm.name"
-                  :placeholder="t('TXT_CODE_461d1a01')"
+                  :placeholder="'根据节点名字搜索'"
                   style="width: calc(100% - 112px)"
                   @change="operationForm.current = 1"
                 />
@@ -90,9 +89,9 @@ const handleOpenDetailDialog = async () => {
       <a-col :span="24">
         <div class="desc">
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_f9a92e38") }}
+            {{ "远程节点上的应用实例的控制台，文件上传，文件下载都需要网页能够直接连接远程节点。" }}
             <br />
-            {{ t("TXT_CODE_a65c65c2") }}
+            {{ "因此必须避免使用除 localhost 外的局域网段任何 IP，必须使用外网 IP 或域名进行连接。" }}
           </a-typography-text>
           <div class="pagination">
             <a-pagination

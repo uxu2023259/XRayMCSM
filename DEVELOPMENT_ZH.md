@@ -8,7 +8,6 @@
 
 我们使用 `Visual Studio Code` 开发 MCSManager，我们**极力推荐**这些插件：
 
-- i18n 文案显示支持（I18n Ally）
 - 代码格式化（Prettier）
 - Vue - Offcial
 - ESLint
@@ -73,73 +72,9 @@ npm run dev
 
 <br />
 
-### 国际化你的代码
+### 界面文案与文件编码
 
-由于项目适配多国语言，所以代码中的所有 `字符串`，`注释` 都只接受英文，所以请勿直接硬文本非英语在代码中。
-
-比如你可能写了一行新的字符串，需要适配多国语言。
-
-```ts
-import { $t } from "../i18n";
-
-if (!checkName) {
-  const errorMsg = "Hello，这是一个错误！"; // 不要这样做！
-  const errorMsg = $t("TXT_CODE_MY_ERROR"); // 正确做法
-}
-
-// 带参数的使用方式
-const errorMsgWithParams = $t("TXT_CODE_INSTANCE_ERROR", {
-  uuid: instance.instanceUuid,
-  err: err
-});
-```
-
-languages/en_US.json
-
-```json
-{
-  // 所有的翻译文案 Key，不可有重复，所以请可能的取一个较长的名字！
-  "TXT_CODE_MY_ERROR": "Hello，这是一个错误！",
-  // 如果需要携带参数，Web 后端、Daemon 后端则使用两个花括号
-  "TXT_CODE_INSTANCE_ERROR": "Exception instance {{uuid}}: {{err}}"
-}
-```
-
-```html
-<script lang="ts" setup>
-  import { t } from "@/lang/i18n";
-  // ...
-</script>
-
-<template>
-  <!-- ... -->
-  <a-menu-item key="toNodesPage" @click="toNodesPage()">
-    <FormOutlined />
-    {{ t("TXT_CODE_NODE_INFO") }}
-
-    <!-- 如果需要携带参数，前端代码使用一个花括号 -->
-    <div>{{ t("TXT_CODE_FILE_ERROR", { name: props.fileName }) }}</div>
-  </a-menu-item>
-</template>
-```
-
-languages/en_US.json
-
-```json
-{
-  "TXT_CODE_NODE_INFO": "Jump to Node Page",
-  // 如果需要携带参数，前端代码使用一个花括号
-  "TXT_CODE_FILE_ERROR": "File {name} error!"
-}
-```
-
-请在语言文件中新增这一行，比如：`languages/en_US.json`
-
-> 所有语言的文案都在 `languages/*.json` 中，所有翻译以 `en_US.json` 为准，所以如果你修改了任何文案，或者新增了任何文件 `en_US.json` 是**必须修改和新增**的，它是所有国家语言的源文案，其他国家的语言可以由我们使用 AI 来自动翻译。
-
-如果你安装了 `I18n Ally` 插件，你的 `$t("TXT_CODE_MY_ERROR")` 应该会浮现对应的文案。
-
-<br />
+界面文案直接写简体中文。市场和实例语言独立设置。未指定的文件编码默认 UTF-8，不自动转码原文件，也不覆盖显式编码。
 
 ### 构建生产环境版本
 

@@ -1,4 +1,3 @@
-import { $t } from "../../../i18n";
 import Instance from "../../instance/instance";
 import logger from "../../../service/log";
 import {
@@ -36,14 +35,12 @@ export default class DockerTakeoverCommand extends AbsStartCommand {
       logger.error(e);
       logger.error("uuid:", instance.instanceUuid);
       logger.error("container:", this.containerInfo.Id);
-      throw new StartupDockerProcessError($t("TXT_CODE_786c22bd"));
+      throw new StartupDockerProcessError("容器接管失败");
     }
 
     instance.started(processAdapter);
     logger.info(
-      $t("TXT_CODE_instance.successful", {
-        v: `${instance.config.nickname} ${instance.instanceUuid}`
-      })
+      `实例 ${`${instance.config.nickname} ${instance.instanceUuid}`} 启动成功`
     );
   }
 }

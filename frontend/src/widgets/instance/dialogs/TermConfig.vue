@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { t } from "@/lang/i18n";
 import { useScreen } from "@/hooks/useScreen";
 import type { InstanceDetail } from "@/types";
 import { updateInstanceConfig } from "@/services/apis/instance";
@@ -42,7 +41,7 @@ const isChangingPtyWhileRunning = () => {
 const submit = async () => {
   try {
     if (isChangingPtyWhileRunning()) {
-      return reportErrorMsg(t("TXT_CODE_instanceConf.cantModifyPtyModel"));
+      return reportErrorMsg("正在运行时无法修改PTY模式");
     }
 
     await execute({
@@ -60,7 +59,7 @@ const submit = async () => {
     });
     emit("update");
     open.value = false;
-    return message.success(t("TXT_CODE_d3de39b4"));
+    return message.success("更新成功");
   } catch (err: any) {
     return reportErrorMsg(err.message);
   }
@@ -76,71 +75,71 @@ defineExpose({
     v-model:open="open"
     centered
     width="auto"
-    :title="t('TXT_CODE_d23631cb')"
+    :title="'终端设置'"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <a-form v-if="options" layout="vertical">
       <a-row :gutter="[10, 10]">
         <a-col :xs="24" :md="12" :offset="0">
           <a-form-item>
-            <a-typography-title :level="5">{{ t("TXT_CODE_ef650d57") }}</a-typography-title>
+            <a-typography-title :level="5">{{ "仿真终端" }}</a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_feeea328") }}
+                {{ "通过仿真终端转发程序来获得终端完全交互能力。包括使用 Tab，Ctrl 功能键等。" }}
                 <br />
-                {{ t("TXT_CODE_d6e7f572") }}
+                {{ "如果使用有问题，建议关闭。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-switch
               v-model:checked="options.config.terminalOption.pty"
-              :checked-children="t('TXT_CODE_addfcb6b')"
-              :un-checked-children="t('TXT_CODE_1e9c479e')"
+              :checked-children="'是'"
+              :un-checked-children="'否'"
             />
           </a-form-item>
 
           <a-form-item>
-            <a-typography-title :level="5">{{ t("TXT_CODE_e1a3b150") }}</a-typography-title>
+            <a-typography-title :level="5">{{ "前端颜色渲染" }}</a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_6a515e35") }}
+                {{ "网页自动给输出内容增加颜色渲染，渲染的颜色不一定完全正确。" }}
                 <br />
-                {{ t("TXT_CODE_1295831e") }}
+                {{ "如果颜色渲染功能与软件自带的颜色功能冲突，可以关闭此功能。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-switch
               v-model:checked="options.config.terminalOption.haveColor"
-              :checked-children="t('TXT_CODE_addfcb6b')"
-              :un-checked-children="t('TXT_CODE_1e9c479e')"
+              :checked-children="'是'"
+              :un-checked-children="'否'"
             />
           </a-form-item>
 
           <a-form-item>
-            <a-typography-title :level="5">{{ t("TXT_CODE_b91a94f9") }}</a-typography-title>
+            <a-typography-title :level="5">{{ "命令执行回车符" }}</a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_5b2daea0") }}
+                {{ "如果您输入命令按回车没有反应，可以尝试调整此选项。" }}
                 <br />
-                {{ t("TXT_CODE_b94f13ce") }}
+                {{ "Windows 平台下一般是“回车换行符”，Linux/MacOS 平台下一般是“换行符”。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-select
               v-model:value="options.config.crlf"
-              :placeholder="t('TXT_CODE_3bb646e4')"
+              :placeholder="'请选择'"
               :style="'width: ' + (isPhone ? '100%' : '220px')"
             >
-              <a-select-option :value="1"> {{ t("TXT_CODE_365aabd4") }}</a-select-option>
-              <a-select-option :value="2">{{ t("TXT_CODE_20cec54") }}</a-select-option>
+              <a-select-option :value="1"> {{ "换行符" }}</a-select-option>
+              <a-select-option :value="2">{{ "回车换行符" }}</a-select-option>
             </a-select>
           </a-form-item>
         </a-col>
         <a-col :xs="24" :md="12" :offset="0">
           <a-form-item>
-            <a-typography-title :level="5">{{ t("TXT_CODE_11cfe3a1") }}</a-typography-title>
+            <a-typography-title :level="5">{{ "关闭实例命令" }}</a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_7ec7ccb8") }}
+                {{ "当点击“关闭实例”按钮时，会立刻执行此命令，^C 代表 Ctrl+C 信号。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input
@@ -150,16 +149,16 @@ defineExpose({
           </a-form-item>
 
           <a-form-item>
-            <a-typography-title :level="5">{{ t("TXT_CODE_449d1581") }}</a-typography-title>
+            <a-typography-title :level="5">{{ "输入输出编码" }}</a-typography-title>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_d16d82ab") }}
+                {{ "如果控制台中的内容出现乱码，您可以尝试修改此编码解决问题。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-select
               v-model:value="options.config.ie"
               class="mr-10 mb-20"
-              :placeholder="t('TXT_CODE_bd2559f3')"
+              :placeholder="'终端输入编码'"
               :style="'width: ' + (isPhone ? '100%' : '220px')"
             >
               <a-select-option v-for="item in TERMINAL_CODE" :key="item" :value="item">
@@ -167,7 +166,7 @@ defineExpose({
             </a-select>
             <a-select
               v-model:value="options.config.oe"
-              :placeholder="t('TXT_CODE_6e96b2a9')"
+              :placeholder="'终端输出编码'"
               :style="'width: ' + (isPhone ? '100%' : '220px')"
             >
               <a-select-option v-for="item in TERMINAL_CODE" :key="item" :value="item">

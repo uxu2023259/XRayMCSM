@@ -13,7 +13,6 @@ import Instance, {
   GLOBAL_INSTANCE_UUID_KEY
 } from "../entity/instance/instance";
 import InstanceConfig from "../entity/instance/Instance_config";
-import { $t } from "../i18n";
 import { sleep } from "../utils/sleep";
 import logger from "./log";
 import InstanceControl from "./system_instance_control";
@@ -101,19 +100,12 @@ class InstanceSubsystem extends EventEmitter {
           .execPreset("start")
           .then(() => {
             logger.info(
-              $t("TXT_CODE_system_instance.autoStart", {
-                name: instance.config.nickname,
-                uuid: instance.instanceUuid
-              })
+              `实例 ${instance.config.nickname} ${instance.instanceUuid} 自动启动指令已发出`
             );
           })
           .catch((reason) => {
             logger.error(
-              $t("TXT_CODE_system_instance.autoStartErr", {
-                name: instance.config.nickname,
-                uuid: instance.instanceUuid,
-                reason: reason
-              })
+              `实例 ${instance.config.nickname} ${instance.instanceUuid} 自动启动时错误: ${reason}`
             );
           });
         await sleep(1000 * 5);
@@ -140,9 +132,9 @@ class InstanceSubsystem extends EventEmitter {
         this.addInstance(instance);
       } catch (error: any) {
         logger.error(
-          $t("TXT_CODE_system_instance.readInstanceFailed", { uuid: uuid, error: error.message })
+          `读取 ${uuid} 应用实例失败: ${error.message}`
         );
-        logger.error($t("TXT_CODE_system_instance.checkConf", { uuid: uuid }));
+        logger.error(`请检查或删除文件：data/InstanceConfig/${uuid}.json`);
       }
     });
 
@@ -195,7 +187,7 @@ class InstanceSubsystem extends EventEmitter {
         if (typeof reason == "string" && reason.includes("connect ENOENT")) {
           return;
         }
-        logger.error(`${$t("TXT_CODE_8d4c8f7e")}: ${reason}`);
+        logger.error(`${"实例接管失败"}: ${reason}`);
       })
       .finally(() => this.autoStart());
   }
@@ -219,7 +211,7 @@ class InstanceSubsystem extends EventEmitter {
   }
 
   addInstance(instance: Instance) {
-    if (instance.instanceUuid == null) throw new Error($t("TXT_CODE_system_instance.uuidEmpty"));
+    if (instance.instanceUuid == null) throw new Error("无法新增某实例，因为实例UUID为空");
     if (this.instances.has(instance.instanceUuid)) {
       throw new Error(`The application instance ${instance.instanceUuid} already exists.`);
     }
@@ -263,7 +255,7 @@ class InstanceSubsystem extends EventEmitter {
   removeInstance(instanceUuid: string, deleteFile: boolean) {
     const instance = this.getInstance(instanceUuid);
     if (instance) {
-      if (instance.status() !== Instance.STATUS_STOP) throw new Error($t("TXT_CODE_fb547313"));
+      if (instance.status() !== Instance.STATUS_STOP) throw new Error("请确保实例处于停止状态再删除！");
       instance.destroy();
       this.instances.delete(instanceUuid);
       StorageSubsystem.delete("InstanceConfig", instanceUuid);
@@ -271,7 +263,7 @@ class InstanceSubsystem extends EventEmitter {
       if (deleteFile) fs.remove(instance.absoluteCwdPath(), (err) => {});
       return true;
     }
-    throw new Error($t("TXT_CODE_3bfb9e04"));
+    throw new Error("目标实例不存在！");
   }
 
   forward(targetInstanceUuid: string, socket: Socket) {
@@ -283,7 +275,7 @@ class InstanceSubsystem extends EventEmitter {
   stopForward(targetInstanceUuid: string, socket: Socket) {
     try {
       const instance = this.getInstance(targetInstanceUuid);
-      if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+      if (!instance) throw new Error("目标实例不存在！");
       instance.watchers.delete(socket.id);
       this.instanceStream.cannelForward(socket, targetInstanceUuid);
     } catch (err) {}
@@ -345,20 +337,18 @@ class InstanceSubsystem extends EventEmitter {
             count++;
             if (checkCount > 10) {
               logger.info(
-                $t("TXT_CODE_eadac3c2", {
-                  instance: instance.config.nickname
-                })
+                `实例 ${instance.config.nickname} 正常关闭超时，正在强制关闭...`
               );
               this.exitInstance(instance, true);
             }
           }
         }
         if (count === 0) {
-          logger.info($t("TXT_CODE_187bb567"));
+          logger.info("所有实例已关闭，正在退出程序...");
           clearInterval(checkTask);
           resolve();
         } else {
-          logger.info($t("TXT_CODE_6f23ce93", { count }));
+          logger.info(`${count} 个实例仍在关闭中，等待中...`);
         }
       }, 1000);
     });
@@ -394,9 +384,7 @@ class InstanceSubsystem extends EventEmitter {
             count++;
             if (checkCount > waitSeconds) {
               logger.info(
-                $t("TXT_CODE_eadac3c2", {
-                  instance: instance.config.nickname
-                })
+                `实例 ${instance.config.nickname} 正常关闭超时，正在强制关闭...`
               );
               // If it takes too long, force close target instances
               this.exitInstance(instance, true);
@@ -404,11 +392,11 @@ class InstanceSubsystem extends EventEmitter {
           }
         }
         if (count === 0) {
-          logger.info($t("TXT_CODE_187bb567"));
+          logger.info("所有实例已关闭，正在退出程序...");
           clearInterval(checkTask);
           resolve();
         } else {
-          logger.info($t("TXT_CODE_6f23ce93", { count }));
+          logger.info(`${count} 个实例仍在关闭中，等待中...`);
         }
       }, 1000);
     });

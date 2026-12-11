@@ -4,7 +4,6 @@ import fs from "fs/promises";
 import path from "path";
 import { promisify } from "util";
 import { SEVEN_ZIP_PATH } from "../const";
-import { $t } from "../i18n";
 import logger from "./log";
 
 const execPromise = promisify(exec);
@@ -74,13 +73,13 @@ export async function check7zipStatus(): Promise<boolean> {
     try {
       await fs.chmod(SEVEN_ZIP_PATH, 0o755);
     } catch (chmodError: any) {
-      logger.warn($t("TXT_CODE_9ade0fb8", { message: chmodError.message }));
+      logger.warn(`设置 7zip 文件权限失败: ${chmodError.message}`);
     }
     const { stdout } = await execPromise(`"${SEVEN_ZIP_PATH}" i`, {
       timeout: 5 * 1000
     });
     if (stdout.includes("7-Zip") && stdout.includes("Copyright")) {
-      logger.info($t("TXT_CODE_a7c73a51", { info: stdout.split("\n")[1].trim() }));
+      logger.info(`7zip 成功加载: ${stdout.split("\n")[1].trim()}`);
       isChecked7zip = true;
       return true;
     }

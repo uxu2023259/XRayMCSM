@@ -10,7 +10,6 @@ import {
 } from "@/components/fc";
 import { INSTANCE_TYPE_TRANSLATION } from "@/hooks/useInstance";
 import { useScreen } from "@/hooks/useScreen";
-import { isCN, t } from "@/lang/i18n";
 import { getNetworkModeList } from "@/services/apis/envImage";
 import { updateAnyInstanceConfig } from "@/services/apis/instance";
 import { dockerPortsArray } from "@/tools/common";
@@ -73,9 +72,9 @@ const isTemplateMode = computed(() => formType.value === "template");
 const title = computed(() =>
   isTemplateMode.value
     ? isEditMode.value
-      ? t("TXT_CODE_921206fc")
-      : t("TXT_CODE_3d45d8d")
-    : t("TXT_CODE_aac98b2a")
+      ? "编辑模板"
+      : "新增模板"
+    : "应用实例设置"
 );
 const { isPhone } = useScreen();
 
@@ -89,23 +88,23 @@ const formData = ref<CombinedFormData>({
 const formRules = computed<Record<string, any>>(() => ({
   instance: {
     config: {
-      nickname: [{ required: true, message: t("TXT_CODE_68a504b3") }],
+      nickname: [{ required: true, message: "请输入实例名称" }],
       startCommand: [
         {
           required: true,
           validator: async (_rule: Rule, value: string) => {
-            if (value.includes("\n")) throw new Error(t("TXT_CODE_bbbda29"));
+            if (value.includes("\n")) throw new Error("启动命令中不可包含换行，这并非脚本文件，不可执行多条命令");
           },
           trigger: "change"
         }
       ],
-      cwd: [{ required: true, message: t("TXT_CODE_71c948a9") }],
+      cwd: [{ required: true, message: "请输入工作目录" }],
       basePort: [
         {
           validator: async (_rule: Rule, value: number) => {
             if (value !== undefined && value !== null && value !== 0) {
               if (value < 0 || value > 65535) {
-                throw new Error(t("TXT_CODE_12040bf0"));
+                throw new Error("端口号必须在 0-65535 范围内");
               }
             }
           },
@@ -120,8 +119,8 @@ const formRules = computed<Record<string, any>>(() => ({
               if (!isDockerMode.value) return;
               const ErrMsg =
                 formData.value?.instance?.imageSelectMethod === "EDIT"
-                  ? t("TXT_CODE_9fed23ab")
-                  : t("TXT_CODE_be6484f7");
+                  ? "请输入镜像名称"
+                  : "请选择实例镜像";
               if (value === "") throw new Error(ErrMsg);
             },
             trigger: "change"
@@ -131,7 +130,7 @@ const formRules = computed<Record<string, any>>(() => ({
           {
             validator: async (_rule: Rule, value: string) => {
               if (!isDockerMode.value) return;
-              if (value === "") throw new Error(t("TXT_CODE_b52cb76c"));
+              if (value === "") throw new Error("请选择网络模式");
             }
           }
         ]
@@ -139,18 +138,18 @@ const formRules = computed<Record<string, any>>(() => ({
     }
   },
   template: {
-    title: [{ required: true, message: t("TXT_CODE_6b5509c7") }],
-    language: [{ required: true, message: t("TXT_CODE_60752a40") }],
-    platform: [{ required: true, message: t("TXT_CODE_46039f9b") }],
-    description: [{ required: true, message: t("TXT_CODE_8d6c8ae7") }],
-    image: [{ required: true, message: t("TXT_CODE_c11ac499") }],
-    author: [{ required: true, message: t("TXT_CODE_f6d73056") }],
-    gameType: [{ required: true, message: t("TXT_CODE_f0694685") }],
-    category: [{ required: true, message: t("TXT_CODE_b2391fca") }],
-    runtime: [{ required: true, message: t("TXT_CODE_8717ed9d") }],
-    hardware: [{ required: true, message: t("TXT_CODE_f7909939") }],
+    title: [{ required: true, message: "请输入模板名称" }],
+    language: [{ required: true, message: "请选择语言" }],
+    platform: [{ required: true, message: "请选择运行平台" }],
+    description: [{ required: true, message: "请输入模板介绍" }],
+    image: [{ required: true, message: "请输入封面URL" }],
+    author: [{ required: true, message: "请输入模板作者" }],
+    gameType: [{ required: true, message: "请选择一级分类" }],
+    category: [{ required: true, message: "请选择二级分类" }],
+    runtime: [{ required: true, message: "请输入环境要求" }],
+    hardware: [{ required: true, message: "请输入硬件要求" }],
     setupInfo: {
-      type: [{ required: true, message: t("TXT_CODE_9f4eaa41") }]
+      type: [{ required: true, message: "请选择游戏类型" }]
     }
   }
 }));
@@ -305,7 +304,7 @@ const openDialog = async ({ item, i }: { item?: QuickStartPackages; i?: number }
     activeKey.value = TabSettings.Template;
   } else if (Number(i) < 0) {
     formData.value.template = _.cloneDeep(defaultQuickStartPackages);
-    formData.value.template.language = isCN() ? "zh_cn" : "en_us";
+    formData.value.template.language = "zh_cn";
     isEditMode.value = false;
 
     formType.value = "template";
@@ -323,7 +322,7 @@ const submit = async () => {
       await formRef.value?.validate();
       emit("save-template", _.cloneDeep(formData.value.template), templateIndex.value);
       open.value = false;
-      message.success(isEditMode.value ? t("TXT_CODE_a7907771") : t("TXT_CODE_d28c05df"));
+      message.success(isEditMode.value ? "保存成功" : "创建成功");
       formRef.value?.resetFields();
       formData.value.template = _.cloneDeep(defaultQuickStartPackages);
       return;
@@ -339,11 +338,11 @@ const submit = async () => {
       });
       emit("update");
       open.value = false;
-      return message.success(t("TXT_CODE_d3de39b4"));
+      return message.success("更新成功");
     }
   } catch (error: any) {
     console.error(error);
-    return reportErrorMsg(error.message ?? t("TXT_CODE_9911ac11"));
+    return reportErrorMsg(error.message ?? "无法保存，请填写所有必填项");
   }
 };
 
@@ -504,17 +503,17 @@ defineExpose({
     :width="isPhone ? '100%' : '1200px'"
     :title="title"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <div class="dialog-overflow-container">
-      <a-tooltip v-if="!isTemplateMode" :title="t('TXT_CODE_cdf7c16a')" placement="top">
+      <a-tooltip v-if="!isTemplateMode" :title="'这些设置只有管理员能够查看与更改'" placement="top">
         <a-typography-text type="secondary" class="typography-text-ellipsis">
-          {{ t("TXT_CODE_cdf7c16a") }}
+          {{ "这些设置只有管理员能够查看与更改" }}
         </a-typography-text>
       </a-tooltip>
       <div v-if="!formData?.instance?.config">
-        <a-typography-title :level="5"> {{ t("TXT_CODE_2dae1294") }}. </a-typography-title>
+        <a-typography-title :level="5"> {{ "此实例配置存在问题，请刷新页面重试，或重新创建实例！" }}. </a-typography-title>
       </div>
       <a-form
         v-if="formData?.instance?.config"
@@ -528,13 +527,13 @@ defineExpose({
           <a-tab-pane
             v-if="isTemplateMode && formData.template"
             :key="TabSettings.Template"
-            :tab="t('TXT_CODE_d9c63fdd')"
+            :tab="'模板信息'"
           >
             <a-row :gutter="10">
               <a-col :span="24" :sm="24" :md="12">
                 <a-form-item :name="['template', 'image']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_80c5409f") }}
+                    {{ "封面图" }}
                   </a-typography-title>
                   <a-image
                     fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1700' height='800' viewBox='0 0 170 80'%3E%3Crect width='1700' height='800' fill='%230044ff' fill-opacity='0.1'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='%23ffffff80'%3EEmpty%3C/text%3E%3C/svg%3E"
@@ -549,33 +548,33 @@ defineExpose({
                   <a-input
                     v-model:value="formData.template.image"
                     class="mt-10"
-                    :placeholder="t('TXT_CODE_99a42341')"
+                    :placeholder="'例如：https://example.com/image.png'"
                   />
                 </a-form-item>
               </a-col>
               <a-col :span="24" :sm="24" :md="12">
                 <a-form-item :name="['template', 'title']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_f4fba0cd") }}
+                    {{ "模板名称" }}
                   </a-typography-title>
                   <a-input
                     v-model:value="formData.template.title"
-                    :placeholder="t('TXT_CODE_6b5509c7')"
+                    :placeholder="'请输入模板名称'"
                   />
                 </a-form-item>
 
                 <a-form-item :name="['template', 'description']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_59cdbec3") }}
+                    {{ "介绍" }}
                   </a-typography-title>
                   <a-textarea
                     v-model:value="formData.template.description"
-                    :placeholder="t('TXT_CODE_98dbd049')"
+                    :placeholder="'建议不要超过 3 行'"
                     allow-clear
                     size="large"
                     :auto-size="{ minRows: 1 }"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-textarea>
                 </a-form-item>
 
@@ -583,11 +582,11 @@ defineExpose({
                   <a-col :span="24" :lg="12">
                     <a-form-item :name="['template', 'language']">
                       <a-typography-title :level="5" class="require-field">
-                        {{ t("TXT_CODE_2a34c50a") }}
+                        {{ "语言" }}
                       </a-typography-title>
                       <a-select
                         v-model:value="formData.template.language"
-                        :placeholder="t('TXT_CODE_60752a40')"
+                        :placeholder="'请选择语言'"
                         :options="languageOptions"
                       />
                     </a-form-item>
@@ -595,11 +594,11 @@ defineExpose({
                   <a-col :span="24" :lg="12">
                     <a-form-item :name="['template', 'author']">
                       <a-typography-title :level="5" class="require-field">
-                        {{ t("TXT_CODE_3d56da34") }}
+                        {{ "模板作者 / 提供者" }}
                       </a-typography-title>
                       <a-input
                         v-model:value="formData.template.author"
-                        :placeholder="t('TXT_CODE_e6adf32d')"
+                        :placeholder="'请输入作者名称'"
                       />
                     </a-form-item>
                   </a-col>
@@ -611,12 +610,12 @@ defineExpose({
               <a-col :span="24" :sm="12" :lg="6">
                 <a-form-item :name="['template', 'setupInfo', 'type']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_c5ace40b") }}
+                    {{ "游戏类型" }}
                   </a-typography-title>
                   <a-select
                     v-if="formData.template.setupInfo"
                     v-model:value="formData.template.setupInfo.type"
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                     show-search
                   >
                     <a-select-option
@@ -632,12 +631,12 @@ defineExpose({
               <a-col :span="24" :sm="12" :lg="6">
                 <a-form-item :name="['template', 'gameType']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_ebfb4831") }}
+                    {{ "一级分类（游戏名称）" }}
                   </a-typography-title>
                   <a-select
                     v-model:value="formData.template.gameType"
                     show-search
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                     :options="
                       selectOptions.appGameTypeList?.filter((item) => item.value !== SEARCH_ALL_KEY)
                     "
@@ -655,7 +654,7 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appGameTypeList, 'appGameTypeList')"
                         >
-                          {{ t("TXT_CODE_a1d885c1") }}
+                          {{ "添加" }}
                         </a-button>
                       </a-space>
                     </template>
@@ -665,12 +664,12 @@ defineExpose({
               <a-col :span="24" :sm="12" :lg="6">
                 <a-form-item :name="['template', 'platform']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_1ce1d1d1") }}
+                    {{ "运行平台" }}
                   </a-typography-title>
                   <a-select
                     v-model:value="formData.template.platform"
                     show-search
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                     :options="
                       selectOptions.appPlatformList?.filter((item) => item.value !== SEARCH_ALL_KEY)
                     "
@@ -688,7 +687,7 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appPlatformList, 'appPlatformList')"
                         >
-                          {{ t("TXT_CODE_a1d885c1") }}
+                          {{ "添加" }}
                         </a-button>
                       </a-space>
                     </template>
@@ -698,12 +697,12 @@ defineExpose({
               <a-col :span="24" :sm="12" :lg="6">
                 <a-form-item :name="['template', 'category']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_2d8a400") }}
+                    {{ "二级分类（版本类型）" }}
                   </a-typography-title>
                   <a-select
                     v-model:value="formData.template.category"
                     show-search
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                     :options="
                       selectOptions.appCategoryList?.filter((item) => item.value !== SEARCH_ALL_KEY)
                     "
@@ -721,7 +720,7 @@ defineExpose({
                           type="text"
                           @click="addOption(searchFormData.appCategoryList, 'appCategoryList')"
                         >
-                          {{ t("TXT_CODE_a1d885c1") }}
+                          {{ "添加" }}
                         </a-button>
                       </a-space>
                     </template>
@@ -734,36 +733,36 @@ defineExpose({
               <a-col :span="24" :sm="12" :lg="8">
                 <a-form-item :name="['template', 'runtime']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_80c85070") }}
+                    {{ "环境需求" }}
                   </a-typography-title>
                   <a-input
                     v-model:value="formData.template.runtime"
-                    :placeholder="t('TXT_CODE_772bb48a')"
+                    :placeholder="'例如：Java 18+'"
                   />
                 </a-form-item>
               </a-col>
               <a-col :span="24" :sm="12" :lg="8">
                 <a-form-item :name="['template', 'hardware']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_683e3033") }}
+                    {{ "硬件要求" }}
                   </a-typography-title>
                   <a-input
                     v-model:value="formData.template.hardware"
-                    :placeholder="t('TXT_CODE_d79ff710')"
+                    :placeholder="'例如：RAM 4G'"
                   />
                 </a-form-item>
               </a-col>
               <a-col :span="24" :sm="12" :lg="8">
                 <a-form-item :name="['template', 'size']">
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_8dbcf565") }}
+                    {{ "安装包体积（可选）" }}
                   </a-typography-title>
                   <a-input
                     v-model:value="formData.template.size"
                     placeholder="Example: 1024MB, 1GB"
                     allow-clear
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
@@ -771,37 +770,37 @@ defineExpose({
 
             <a-form-item :name="['template', 'targetLink']">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_13eac7e1") }}
+                {{ "安装包下载地址（可选）" }}
               </a-typography-title>
               <a-input
                 v-model:value="formData.template.targetLink"
-                :placeholder="t('TXT_CODE_8d83752')"
+                :placeholder="'仅支持游戏官方下载地址及 ZIP 格式文件'"
               />
             </a-form-item>
 
             <a-form-item :name="['template', 'tags']">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_9901af98") }}
+                {{ "标签（可选）" }}
               </a-typography-title>
               <a-select
                 v-model:value="formData.template.tags"
                 mode="tags"
-                :placeholder="t('TXT_CODE_7d839745')"
+                :placeholder="'例如：apple, banana, cherry'"
                 :token-separators="[',']"
               ></a-select>
             </a-form-item>
           </a-tab-pane>
-          <a-tab-pane :key="TabSettings.Basic" :tab="t('TXT_CODE_cc7b54b9')">
+          <a-tab-pane :key="TabSettings.Basic" :tab="'基础设置'">
             <a-row :gutter="10">
               <a-col v-if="!isTemplateMode" :xs="24" :lg="8" :offset="0">
                 <a-form-item :name="['instance', 'config', 'nickname']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_f70badb9") }}
+                    {{ "实例名称" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_818928ba')" placement="top">
+                    <a-tooltip :title="'支持任何语言，尽可能保证唯一性'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_818928ba") }}
+                        {{ "支持任何语言，尽可能保证唯一性" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -814,18 +813,18 @@ defineExpose({
               <a-col v-if="!isTemplateMode" :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_2f291d8b") }}
+                    {{ "实例类型" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_be608c82')" placement="top">
+                    <a-tooltip :title="'不同的类型会在某些功能上有细微的差别'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_be608c82") }}
+                        {{ "不同的类型会在某些功能上有细微的差别" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-select
                     v-model:value="formData.instance.config.type"
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                     :disabled="isGlobalTerminal"
                   >
                     <a-select-option
@@ -841,11 +840,11 @@ defineExpose({
 
               <a-col v-if="!isTemplateMode" :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_fa920c0") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "到期时间" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_b029a155')" placement="top">
+                    <a-tooltip :title="'到期后实例将无法启动'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_b029a155") }}
+                        {{ "到期后实例将无法启动" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -854,22 +853,22 @@ defineExpose({
                     size="large"
                     show-time
                     style="width: 100%"
-                    :placeholder="t('TXT_CODE_e3a77a77')"
+                    :placeholder="'无限制'"
                     :disabled="isGlobalTerminal"
-                    :clear-icon="t('TXT_CODE_7333c7f7')"
+                    :clear-icon="'清空'"
                   >
-                    <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+                    <template #suffixIcon>{{ "打开" }}</template>
                     <template #superPrevIcon>
-                      <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                      <span :title="'上一年'">{{ "上一个" }}</span>
                     </template>
                     <template #prevIcon>
-                      <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                      <span :title="'上个月'">{{ "上一个" }}</span>
                     </template>
                     <template #nextIcon>
-                      <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                      <span :title="'下个月'">{{ "下一个" }}</span>
                     </template>
                     <template #superNextIcon>
-                      <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                      <span :title="'下一年'">{{ "下一个" }}</span>
                     </template>
                   </a-date-picker>
                 </a-form-item>
@@ -878,12 +877,12 @@ defineExpose({
               <a-col :xs="24" :offset="0">
                 <a-form-item :name="['instance', 'config', 'startCommand']">
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_d12fa808") }}
+                    {{ "启动命令" }}
                   </a-typography-title>
                   <a-typography-paragraph>
                     <a-typography-text type="secondary" class="typography-text-ellipsis">
                       <!-- eslint-disable-next-line vue/no-v-html -->
-                      <span v-html="t('TXT_CODE_A0000001')"></span>
+                      <span v-html="'适用于任何控制台程序的启动命令，不支持脚本文件；<br />列如： \u0022C://Program Files/Java/bin/java.exe\u0022 -Dfile.encoding=utf-8 -Djline.terminal=jline.UnsupportedTerminal -jar my server.jar -nogui <br/>如果使用 Docker 容器，则可以不填写启动命令，将以镜像定义的命令启动'"></span>
                     </a-typography-text>
                   </a-typography-paragraph>
                   <a-input-group compact style="display: flex">
@@ -891,7 +890,7 @@ defineExpose({
                       v-model:value="formData.instance.config.startCommand"
                       :rows="5"
                       style="min-height: 40px"
-                      :placeholder="isDockerMode ? t('TXT_CODE_98e7c829') : t('TXT_CODE_f50cfe2')"
+                      :placeholder="isDockerMode ? '留空将使用 Docker 镜像自带命令启动' : '请填写启动命令'"
                     />
                   </a-input-group>
                 </a-form-item>
@@ -900,17 +899,17 @@ defineExpose({
               <a-col :xs="24" :md="12" :offset="0">
                 <a-form-item :name="['instance', 'config', 'stopCommand']">
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_11cfe3a1") }}
+                    {{ "关闭实例命令" }}
                   </a-typography-title>
                   <a-typography-paragraph>
                     <a-typography-text type="secondary" class="typography-text-ellipsis">
-                      {{ t("TXT_CODE_7ec7ccb8") }}
+                      {{ "当点击“关闭实例”按钮时，会立刻执行此命令，^C 代表 Ctrl+C 信号。" }}
                     </a-typography-text>
                   </a-typography-paragraph>
                   <a-input-group compact style="display: flex">
                     <a-input
                       v-model:value="formData.instance.config.stopCommand"
-                      :placeholder="t('TXT_CODE_83053cd5')"
+                      :placeholder="'请输入关闭实例命令，列如：stop、exit、^C、等'"
                     />
                   </a-input-group>
                 </a-form-item>
@@ -919,11 +918,11 @@ defineExpose({
               <a-col :xs="24" :md="12" :offset="0">
                 <a-form-item :name="['instance', 'config', 'stopTimeout']">
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_f26ad72e") }}
+                    {{ "停止超时（秒）" }}
                   </a-typography-title>
                   <a-typography-paragraph>
                     <a-typography-text type="secondary" class="typography-text-ellipsis">
-                      {{ t("TXT_CODE_62232876") }}
+                      {{ "发送关闭实例命令后，超过此秒数仍未关闭，将自动强制终止，设为 0 代表停用。" }}
                     </a-typography-text>
                   </a-typography-paragraph>
                   <a-input-number
@@ -939,17 +938,17 @@ defineExpose({
               </a-col>
             </a-row>
           </a-tab-pane>
-          <a-tab-pane :key="TabSettings.Advanced" :tab="t('TXT_CODE_31a1d824')">
+          <a-tab-pane :key="TabSettings.Advanced" :tab="'高级设置'">
             <a-row :gutter="10">
               <a-col v-if="!isTemplateMode" :xs="24" :offset="0">
                 <a-form-item :name="['instance', 'config', 'cwd']">
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_ee67e1a3") }}
+                    {{ "工作目录" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_962d9320')" placement="top">
+                    <a-tooltip :title="'实例运行的工作目录，可填绝对路径与相对路径'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_962d9320") }}
+                        {{ "实例运行的工作目录，可填绝对路径与相对路径" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -959,18 +958,18 @@ defineExpose({
               <a-col :xs="24" :lg="6" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5" class="require-field">
-                    {{ t("TXT_CODE_f041de90") }}
+                    {{ "文件管理编码" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_6e69b5a5')" placement="top">
+                    <a-tooltip :title="'文件管理功能的解压缩，编辑等编码'" placement="top">
                       <a-typography-text type="secondary" :class="['typography-text-ellipsis']">
-                        {{ t("TXT_CODE_6e69b5a5") }}
+                        {{ "文件管理功能的解压缩，编辑等编码" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-select
                     v-model:value="formData.instance.config.fileCode"
-                    :placeholder="t('TXT_CODE_3bb646e4')"
+                    :placeholder="'请选择'"
                   >
                     <a-select-option v-for="item in TERMINAL_CODE" :key="item" :value="item">
                     </a-select-option>
@@ -979,23 +978,23 @@ defineExpose({
               </a-col>
               <a-col :xs="24" :lg="6" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_fffaeb17") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "使用其他系统用户" }}</a-typography-title>
                   <a-typography-paragraph>
                     <a-tooltip
-                      :title="t('TXT_CODE_fffaeb18') + '\n' + t('TXT_CODE_50a2b2d9')"
+                      :title="'设定启动进程使用的系统用户，您可能需要自行解决因为权限问题带来的问题。' + '\n' + '同时此选项也会影响实例 Docker 容器中的用户：留空则普通实例继承面板用户，Docker 实例使用镜像默认用户。不确定请勿修改。'"
                       placement="top"
                     >
                       <a-typography-text
                         type="secondary"
                         :class="[!isPhone && 'two-line-height', 'typography-text-ellipsis']"
                       >
-                        <span>{{ t("TXT_CODE_fffaeb18") }}</span>
+                        <span>{{ "设定启动进程使用的系统用户，您可能需要自行解决因为权限问题带来的问题。" }}</span>
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.runAs"
-                    :placeholder="t('TXT_CODE_9aa83c05')"
+                    :placeholder="'留空使用面板用户'"
                     :disabled="isGlobalTerminal"
                   />
                 </a-form-item>
@@ -1005,21 +1004,21 @@ defineExpose({
           <a-tab-pane
             v-if="!isGlobalTerminal"
             :key="TabSettings.Docker"
-            :tab="t('TXT_CODE_afb12200')"
+            :tab="'容器化'"
           >
             <a-row :gutter="10">
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_61a8296e") }}
+                    {{ "启用 Docker 容器" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_2b221e02')" placement="top">
+                    <a-tooltip :title="'启用后，实例将在“沙盒”环境中运行，大部分操作不会影响到宿主机安全'" placement="top">
                       <a-typography-text
                         type="secondary"
                         :class="[!isPhone && 'two-line-height', 'typography-text-ellipsis']"
                       >
-                        {{ t("TXT_CODE_2b221e02") }}
+                        {{ "启用后，实例将在“沙盒”环境中运行，大部分操作不会影响到宿主机安全" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
@@ -1030,8 +1029,8 @@ defineExpose({
                       checked-value="docker"
                       un-checked-value="general"
                     >
-                      <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
-                      <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
+                      <template #checkedChildren>{{ "是" }}</template>
+                      <template #unCheckedChildren>{{ "否" }}</template>
                     </a-switch>
                   </div>
                 </a-form-item>
@@ -1042,16 +1041,16 @@ defineExpose({
                     <a-typography-title :level="5" :class="{ 'require-field': isDockerMode }">
                       {{
                         formData.instance.imageSelectMethod === "SELECT"
-                          ? t("TXT_CODE_6904cb3")
-                          : t("TXT_CODE_4e4d9680")
+                          ? "Docker 镜像"
+                          : "完整镜像名"
                       }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-tooltip
                         :title="
                           formData.instance.imageSelectMethod === 'SELECT'
-                            ? t('TXT_CODE_ec734b5c')
-                            : t('TXT_CODE_4a570d32')
+                            ? '指定容器使用哪个镜像运行'
+                            : '请自行确保此镜像存在，且需要携带 tag 等信息，实例运行前将自动拉取此镜像'
                         "
                         placement="top"
                       >
@@ -1061,8 +1060,8 @@ defineExpose({
                         >
                           {{
                             formData.instance.imageSelectMethod === "SELECT"
-                              ? t("TXT_CODE_ec734b5c")
-                              : t("TXT_CODE_4a570d32")
+                              ? "指定容器使用哪个镜像运行"
+                              : "请自行确保此镜像存在，且需要携带 tag 等信息，实例运行前将自动拉取此镜像"
                           }}
                         </a-typography-text>
                       </a-tooltip>
@@ -1080,15 +1079,15 @@ defineExpose({
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item name="changeWorkdir">
                     <a-typography-title :level="5" :class="{ 'require-field': isDockerMode }">
-                      {{ t("TXT_CODE_5484094a") }}
+                      {{ "更变容器默认工作目录" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_60dd05d5')" placement="top">
+                      <a-tooltip :title="'启动容器时，将自动忽略镜像默认的工作目录，强制切换到当前目录到“数据储存目录”'" placement="top">
                         <a-typography-text
                           type="secondary"
                           :class="[!isPhone && 'two-line-height', 'typography-text-ellipsis']"
                         >
-                          {{ t("TXT_CODE_60dd05d5") }}
+                          {{ "启动容器时，将自动忽略镜像默认的工作目录，强制切换到当前目录到“数据储存目录”" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
@@ -1098,45 +1097,45 @@ defineExpose({
                       :checked-value="true"
                       :un-checked-value="false"
                     >
-                      <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
-                      <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
+                      <template #checkedChildren>{{ "是" }}</template>
+                      <template #unCheckedChildren>{{ "否" }}</template>
                     </a-switch>
                   </a-form-item>
                 </a-col>
 
                 <a-col :xs="24" :lg="16" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_81979d0f") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "容器内工作目录" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_c800cb31')" placement="top">
+                      <a-tooltip :title="'请填写容器内部的目录路径，设置后，“文件管理”中的所有文件将挂载到填写的路径目录内'" placement="top">
                         <a-typography-text
                           type="secondary"
                           :class="[!isPhone && 'two-line-height', 'typography-text-ellipsis']"
                         >
-                          {{ t("TXT_CODE_c800cb31") }}
+                          {{ "请填写容器内部的目录路径，设置后，“文件管理”中的所有文件将挂载到填写的路径目录内" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.instance.config.docker.workingDir"
-                      :placeholder="t('TXT_CODE_2082f659')"
+                      :placeholder="'注意：如果此处为空，则不会绑定文件管理中的文件到容器中！'"
                     />
                   </a-form-item>
                 </a-col>
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_d9c73520") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "挂载更多目录" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_828ea87f')" placement="top">
+                      <a-tooltip :title="'挂载额外路径到容器中'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_828ea87f") }}
+                          {{ "挂载额外路径到容器中" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('volume')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1144,17 +1143,17 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_cf88c936") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "开放端口" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_1a37f514')" placement="top">
+                      <a-tooltip :title="'通过映射让容器进程使用主机的真实端口'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_1a37f514") }}
+                          {{ "通过映射让容器进程使用主机的真实端口" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('port')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1163,12 +1162,12 @@ defineExpose({
                 <a-col v-if="!isTemplateMode" :xs="24" :lg="8" :offset="0">
                   <a-form-item :name="['instance', 'config', 'basePort']">
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_15f5fb07") }}
+                      {{ "分配的起始端口" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_dfd06954')" placement="top">
+                      <a-tooltip :title="'这个数字对应 mcsm_port1 到 mcsm_port5 的变量，每次新增实例都会递增分配'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_dfd06954") }}
+                          {{ "这个数字对应 mcsm_port1 到 mcsm_port5 的变量，每次新增实例都会递增分配" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
@@ -1176,7 +1175,7 @@ defineExpose({
                       v-model:value="formData.instance.config.basePort"
                       :min="0"
                       :max="65535"
-                      :placeholder="t('TXT_CODE_3bb646e4')"
+                      :placeholder="'请选择'"
                       :disabled="isGlobalTerminal"
                       style="width: 100%"
                     />
@@ -1185,17 +1184,17 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_b916a8dc") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "环境变量" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_33ce1c5c')" placement="top">
+                      <a-tooltip :title="'为容器传递环境变量'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_33ce1c5c") }}
+                          {{ "为容器传递环境变量" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('env')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1203,17 +1202,17 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_g1c43s2h") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "标签" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_MimBB1Ea')" placement="top">
+                      <a-tooltip :title="'传递标签到容器'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_MimBB1Ea") }}
+                          {{ "传递标签到容器" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('label')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1222,12 +1221,12 @@ defineExpose({
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item :name="['instance', 'config', 'docker', 'networkMode']">
                     <a-typography-title :level="5" :class="{ 'require-field': isDockerMode }">
-                      {{ t("TXT_CODE_efcef926") }}
+                      {{ "网络模式" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_38a430d8')" placement="top">
+                      <a-tooltip :title="'选择容器接入的网络模式 如 bridge 网桥'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_38a430d8") }}
+                          {{ "选择容器接入的网络模式 如 bridge 网桥" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
@@ -1235,7 +1234,7 @@ defineExpose({
                       v-model:value="formData.instance.config.docker.networkMode"
                       size="large"
                       style="width: 100%"
-                      :placeholder="t('TXT_CODE_3bb646e4')"
+                      :placeholder="'请选择'"
                       @focus="loadNetworkModes"
                     >
                       <a-select-option
@@ -1249,36 +1248,36 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_10194e6a") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "网络别名" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_97655c5d')" placement="top">
+                      <a-tooltip :title="'用于在自定义网络中容器互相访问，空格分隔'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_97655c5d") }}
+                          {{ "用于在自定义网络中容器互相访问，空格分隔" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.instance.networkAliasesText"
-                      :placeholder="t('TXT_CODE_8d4882b0')"
+                      :placeholder="'选填，无特殊需求不建议填写此项'"
                     />
                   </a-form-item>
                 </a-col>
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_c3a3b6b1") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "容器名" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_d1c78fbf')" placement="top">
+                      <a-tooltip :title="'容器创建使用的名字，为空随机生成'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_d1c78fbf") }}
+                          {{ "容器创建使用的名字，为空随机生成" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-tooltip placement="bottom">
-                      <template #title>{{ t("TXT_CODE_8d4882b0") }}</template>
+                      <template #title>{{ "选填，无特殊需求不建议填写此项" }}</template>
                       <a-input
                         v-model:value="formData.instance.config.docker.containerName"
-                        :placeholder="t('TXT_CODE_f6047384')"
+                        :placeholder="'选填，示例 lobby-1'"
                       />
                     </a-tooltip>
                   </a-form-item>
@@ -1287,15 +1286,15 @@ defineExpose({
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item name="privilegedMode">
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_dc47d2aa") }}
+                      {{ "特权模式" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_18437e81')" placement="top">
+                      <a-tooltip :title="'特权模式允许容器访问宿主机上的所有设备，权限较高，存在安全风险。'" placement="top">
                         <a-typography-text
                           type="secondary"
                           :class="[!isPhone && 'two-line-height', 'typography-text-ellipsis']"
                         >
-                          {{ t("TXT_CODE_18437e81") }}
+                          {{ "特权模式允许容器访问宿主机上的所有设备，权限较高，存在安全风险。" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
@@ -1306,8 +1305,8 @@ defineExpose({
                         :checked-value="true"
                         :un-checked-value="false"
                       >
-                        <template #checkedChildren>{{ t("TXT_CODE_addfcb6b") }}</template>
-                        <template #unCheckedChildren>{{ t("TXT_CODE_1e9c479e") }}</template>
+                        <template #checkedChildren>{{ "是" }}</template>
+                        <template #unCheckedChildren>{{ "否" }}</template>
                       </a-switch>
                     </div>
                   </a-form-item>
@@ -1315,17 +1314,17 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_bbbd4133") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "能力" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_377319df')" placement="top">
+                      <a-tooltip :title="'管理容器能力'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_377319df") }}
+                          {{ "管理容器能力" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('capability')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1333,17 +1332,17 @@ defineExpose({
 
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_b3a60c78") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "设备" }}</a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_b6e18b87')" placement="top">
+                      <a-tooltip :title="'允许容器访问特定主机硬件设备'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_b6e18b87") }}
+                          {{ "允许容器访问特定主机硬件设备" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input-group compact>
                       <a-button type="default" @click="() => handleEditDockerConfig('device')">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                     </a-input-group>
                   </a-form-item>
@@ -1354,95 +1353,95 @@ defineExpose({
           <a-tab-pane
             v-if="!isGlobalTerminal"
             :key="TabSettings.ResLimit"
-            :tab="t('TXT_CODE_604d8d63')"
+            :tab="'容器限制'"
           >
             <a-row :gutter="10">
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_53046822") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "限制 CPU 使用率（百分比）" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_750ab5c6')" placement="top">
+                    <a-tooltip :title="'限制所有 CPU 总和使用率，会有少许偏差'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_750ab5c6") }}
+                        {{ "限制所有 CPU 总和使用率，会有少许偏差" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-tooltip placement="bottom">
                     <template #title>
-                      {{ t("TXT_CODE_dce87e42") }}
+                      {{ "填写 50 代表所有核心使用率和限制在 50%，若填写 200 则代表准许使用所有核心使用率总和为 200%" }}
                     </template>
                     <a-input
                       v-model:value="formData.instance.config.docker.cpuUsage"
                       :allow-clear="true"
-                      :placeholder="t('TXT_CODE_91d857f5')"
+                      :placeholder="'选填，0 到 无限大'"
                       suffix="%"
                     >
-                      <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                      <template #clearIcon>{{ "清空" }}</template>
                     </a-input>
                   </a-tooltip>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_b0c4e4ae") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "指定 CPU 计算核心" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_2b9e9b5')" placement="top">
+                    <a-tooltip :title="'限制容器在指定的 CPU 核心上运行'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_2b9e9b5") }}
+                        {{ "限制容器在指定的 CPU 核心上运行" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-tooltip placement="bottom">
                     <template #title>
-                      {{ t("TXT_CODE_67c765be") }}
+                      {{ "指定进程在某些核心上运行，合理分配可以更好的利用您的系统硬件资源，例如 0,1 代表在第1，2核心上运作，逗号隔开" }}
                     </template>
                     <a-input
                       v-model:value="formData.instance.config.docker.cpusetCpus"
                       :allow-clear="true"
-                      :placeholder="t('TXT_CODE_30fe1717')"
+                      :placeholder="'选填，例如 0,1,2,3'"
                     >
-                      <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                      <template #clearIcon>{{ "清空" }}</template>
                     </a-input>
                   </a-tooltip>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_6fe24924") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "最大内存（MB）" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_a0d214ac')" placement="top">
+                    <a-tooltip :title="'例如 1024，2048 等，请勿加单位'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_a0d214ac") }}
+                        {{ "例如 1024，2048 等，请勿加单位" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.memory"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_80790069')"
+                    :placeholder="'选填，例如 1024'"
                     suffix="MB"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
 
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_a68b3a9c") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "最大 Spawn 内存" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_b946a322')" placement="top">
+                    <a-tooltip :title="'在最大内存的基础上，额外分配的虚拟内存，使用此内存效率很低，留空代表自动分配'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_b946a322") }}
+                        {{ "在最大内存的基础上，额外分配的虚拟内存，使用此内存效率很低，留空代表自动分配" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.memorySwap"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_6f1129fb')"
+                    :placeholder="'自动分配'"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
@@ -1450,87 +1449,87 @@ defineExpose({
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_ca61b504") }}
-                    <a-tag color="blue">{{ t("TXT_CODE_33d7a685") }}</a-tag>
+                    {{ "最大储存空间" }}
+                    <a-tag color="blue">{{ "仅 Linux 系统" }}</a-tag>
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_d86fbff5')" placement="top">
+                    <a-tooltip :title="'此限制仅支持 Linux 系统，依靠系统命令 du 支持，启动前和运行时每隔 1～10 分钟会检查一次工作目录大小是否超出限额，超出后会自动停止实例。'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_d86fbff5") }}
+                        {{ "此限制仅支持 Linux 系统，依靠系统命令 du 支持，启动前和运行时每隔 1～10 分钟会检查一次工作目录大小是否超出限额，超出后会自动停止实例。" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.maxSpace"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_285cef0c')"
+                    :placeholder="'单位 GB，列如 60 代表 60GB，0 代表不限制'"
                     suffix="GB"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
 
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_5c43374f") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "虚拟内存使用倾向" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_a7885cbc')" placement="top">
+                    <a-tooltip :title="'控制容器对虚拟内存页的使用倾向，范围为 0 到 100 的整数。'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_a7885cbc") }}
+                        {{ "控制容器对虚拟内存页的使用倾向，范围为 0 到 100 的整数。" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.memorySwappiness"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_6f1129fb')"
+                    :placeholder="'自动分配'"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_network_upload_limit") }}
+                    {{ "上传速度限制" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_network_upload_limit_help')" placement="top">
+                    <a-tooltip :title="'设置容器上传带宽限制，0 表示不限制'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_network_upload_limit_help") }}
+                        {{ "设置容器上传带宽限制，0 表示不限制" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.uploadSpeedLimit"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_network_upload_limit_placeholder')"
+                    :placeholder="'例如：1024 (1 MB/s)'"
                     suffix="KB/s"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_network_download_limit") }}
+                    {{ "下载速度限制" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_network_download_limit_help')" placement="top">
+                    <a-tooltip :title="'设置容器下载带宽限制，0 表示不限制'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_network_download_limit_help") }}
+                        {{ "设置容器下载带宽限制，0 表示不限制" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.config.docker.downloadSpeedLimit"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_network_download_limit_placeholder')"
+                    :placeholder="'例如：2048 (2 MB/s)'"
                     suffix="KB/s"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
@@ -1538,21 +1537,21 @@ defineExpose({
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_59653f38") }}
+                    {{ "设备读取速率限制 (BPS)" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_edbb92dc')" placement="top">
+                    <a-tooltip :title="'限制容器对特定块设备的读取速率。格式如: /dev/sda:10MB。多个设备用逗号分隔。'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_edbb92dc") }}
+                        {{ "限制容器对特定块设备的读取速率。格式如: /dev/sda:10MB。多个设备用逗号分隔。" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.deviceReadBpsText"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_6542489a')"
+                    :placeholder="'例如: /dev/sda:10MB'"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
@@ -1560,43 +1559,43 @@ defineExpose({
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_9d2e6d5e") }}
+                    {{ "设备写入速率限制 (BPS)" }}
                   </a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_2b2ff3ff')" placement="top">
+                    <a-tooltip :title="'限制容器对特定块设备的写入速率。格式如: /dev/sda:5MB。多个设备用逗号分隔。'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_2b2ff3ff") }}
+                        {{ "限制容器对特定块设备的写入速率。格式如: /dev/sda:5MB。多个设备用逗号分隔。" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-input
                     v-model:value="formData.instance.deviceWriteBpsText"
                     :allow-clear="true"
-                    :placeholder="t('TXT_CODE_f0dc9eca')"
+                    :placeholder="'例如: /dev/sda:5MB'"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
               </a-col>
 
               <!-- GPU Configuration -->
               <a-col :xs="24" :offset="0">
-                <a-divider orientation="left">{{ t("TXT_CODE_gpu_section_title") }}</a-divider>
+                <a-divider orientation="left">{{ "GPU 配置" }}</a-divider>
               </a-col>
               <a-col :xs="24" :lg="8" :offset="0">
                 <a-form-item>
-                  <a-typography-title :level="5">{{ t("TXT_CODE_gpu_enable") }}</a-typography-title>
+                  <a-typography-title :level="5">{{ "启用 GPU" }}</a-typography-title>
                   <a-typography-paragraph>
-                    <a-tooltip :title="t('TXT_CODE_gpu_enable_help')" placement="top">
+                    <a-tooltip :title="'为此 Docker 容器启用 GPU 透传，需要宿主机已安装 NVIDIA Container Toolkit。'" placement="top">
                       <a-typography-text type="secondary" class="typography-text-ellipsis">
-                        {{ t("TXT_CODE_gpu_enable_help") }}
+                        {{ "为此 Docker 容器启用 GPU 透传，需要宿主机已安装 NVIDIA Container Toolkit。" }}
                       </a-typography-text>
                     </a-tooltip>
                   </a-typography-paragraph>
                   <a-switch
                     v-model:checked="formData.instance.config.docker.gpuEnabled"
-                    :checked-children="t('TXT_CODE_gpu_enabled')"
-                    :un-checked-children="t('TXT_CODE_gpu_disabled')"
+                    :checked-children="'已启用'"
+                    :un-checked-children="'已禁用'"
                   />
                 </a-form-item>
               </a-col>
@@ -1604,40 +1603,40 @@ defineExpose({
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_gpu_driver") }}
+                      {{ "GPU 驱动" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_gpu_driver_help')" placement="top">
+                      <a-tooltip :title="'GPU 驱动名称，通常为 nvidia。仅允许字母和数字。'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_gpu_driver_help") }}
+                          {{ "GPU 驱动名称，通常为 nvidia。仅允许字母和数字。" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.instance.config.docker.gpuDriver"
-                      :placeholder="t('TXT_CODE_gpu_driver_placeholder')"
+                      :placeholder="'例如：nvidia'"
                     />
                   </a-form-item>
                 </a-col>
                 <a-col :xs="24" :lg="8" :offset="0">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_gpu_alloc_mode") }}
+                      {{ "GPU 分配模式" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_gpu_alloc_mode_help')" placement="top">
+                      <a-tooltip :title="'选择 GPU 分配方式：使用全部 GPU、指定数量、或指定设备 ID。三种模式互斥，只能选择其一。'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_gpu_alloc_mode_help") }}
+                          {{ "选择 GPU 分配方式：使用全部 GPU、指定数量、或指定设备 ID。三种模式互斥，只能选择其一。" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-radio-group v-model:value="gpuAllocMode" @change="onGpuAllocModeChange">
-                      <a-radio-button value="all">{{ t("TXT_CODE_gpu_alloc_all") }}</a-radio-button>
+                      <a-radio-button value="all">{{ "全部 GPU" }}</a-radio-button>
                       <a-radio-button value="count">
-                        {{ t("TXT_CODE_gpu_alloc_count") }}
+                        {{ "指定数量" }}
                       </a-radio-button>
                       <a-radio-button value="deviceIds">
-                        {{ t("TXT_CODE_gpu_alloc_device_ids") }}
+                        {{ "指定设备 ID" }}
                       </a-radio-button>
                     </a-radio-group>
                   </a-form-item>
@@ -1645,12 +1644,12 @@ defineExpose({
                 <a-col v-if="gpuAllocMode === 'count'" :xs="24" :lg="8" :offset="0">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_gpu_count") }}
+                      {{ "GPU 数量" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_gpu_count_help')" placement="top">
+                      <a-tooltip :title="'分配的 GPU 数量，必须为正整数。'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_gpu_count_help") }}
+                          {{ "分配的 GPU 数量，必须为正整数。" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
@@ -1660,25 +1659,25 @@ defineExpose({
                       :max="128"
                       :precision="0"
                       style="width: 100%"
-                      :placeholder="t('TXT_CODE_gpu_count_placeholder')"
+                      :placeholder="'例如：1'"
                     />
                   </a-form-item>
                 </a-col>
                 <a-col v-if="gpuAllocMode === 'deviceIds'" :xs="24" :lg="16" :offset="0">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_gpu_device_ids") }}
+                      {{ "GPU 设备 ID" }}
                     </a-typography-title>
                     <a-typography-paragraph>
-                      <a-tooltip :title="t('TXT_CODE_gpu_device_ids_help')" placement="top">
+                      <a-tooltip :title="'以逗号分隔的 GPU 设备 ID。每个 ID 只允许包含字母、数字、连字符和下划线。例如：0,1 或 GPU-xxxx'" placement="top">
                         <a-typography-text type="secondary" class="typography-text-ellipsis">
-                          {{ t("TXT_CODE_gpu_device_ids_help") }}
+                          {{ "以逗号分隔的 GPU 设备 ID。每个 ID 只允许包含字母、数字、连字符和下划线。例如：0,1 或 GPU-xxxx" }}
                         </a-typography-text>
                       </a-tooltip>
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="gpuDeviceIdsText"
-                      :placeholder="t('TXT_CODE_gpu_device_ids_placeholder')"
+                      :placeholder="'例如：0,1 或 GPU-abc123'"
                     />
                   </a-form-item>
                 </a-col>

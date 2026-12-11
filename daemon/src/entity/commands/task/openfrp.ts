@@ -4,7 +4,6 @@ import os from "os";
 import { ILifeCycleTask } from "../../instance/life_cycle";
 import Instance from "../../instance/instance";
 import logger from "../../../service/log";
-import { $t } from "../../../i18n";
 import { ProcessWrapper } from "mcsmanager-common";
 import { FRPC_PATH } from "../../../const";
 import { downloadFileToLocalFile } from "../../../service/download";
@@ -55,17 +54,17 @@ export default class OpenFrpTask implements ILifeCycleTask {
 
     if (!fs.existsSync(OpenFrpTask.FRP_EXE_PATH)) {
       const tmpTask = setInterval(() => {
-        instance.println("FRP", $t("TXT_CODE_frp.installing"));
+        instance.println("FRP", "正在同时下载并安装 FRP 内网映射程序，稍后我们将自动启动映射功能...");
       }, 2000);
       try {
         await downloadFileToLocalFile(
           OpenFrpTask.FRP_DOWNLOAD_ADDR + OpenFrpTask.FRP_EXE_NAME,
           OpenFrpTask.FRP_EXE_PATH
         );
-        instance.println("FRP", $t("TXT_CODE_frp.done"));
+        instance.println("FRP", "FRP 内网映射程序安装完毕，您可以从左上角查看映射状态，如果没有显示，则有可能是杀毒软件拦截，文件权限不足，或者 FRP 密钥错误。");
       } catch (error: any) {
-        logger.error($t("TXT_CODE_frp.downloadErr"), error);
-        instance.println("ERROR", $t("TXT_CODE_frp.downloadErr") + `: ${error}`);
+        logger.error("下载 FRP 应用程序失败，无法正常启动 FRP 内网映射程序。", error);
+        instance.println("ERROR", "下载 FRP 应用程序失败，无法正常启动 FRP 内网映射程序。" + `: ${error}`);
         fs.remove(OpenFrpTask.FRP_EXE_PATH, () => {});
         return;
       } finally {

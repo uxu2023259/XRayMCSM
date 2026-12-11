@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { t } from "@/lang/i18n";
 import type { InstanceDetail } from "@/types";
 import { updateInstanceConfig } from "@/services/apis/instance";
 import { message } from "ant-design-vue";
@@ -34,7 +33,7 @@ const submit = async () => {
     });
     emit("update");
     open.value = false;
-    return message.success(t("TXT_CODE_d3de39b4"));
+    return message.success("更新成功");
   } catch (err: any) {
     return reportErrorMsg(err.message);
   }
@@ -49,34 +48,34 @@ defineExpose({
   <a-modal
     v-model:open="open"
     centered
-    :title="t('TXT_CODE_10150756')"
+    :title="'事件触发型任务'"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <a-form v-if="options" layout="vertical">
       <a-form-item>
-        <a-typography-title :level="5">{{ t("TXT_CODE_a64da7c4") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "自动重启" }}</a-typography-title>
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_619faab6") }}
+            {{ "若实例状态在未经面板操作的情况下变为非运行状态将立刻发起启动实例操作。" }}
             <br />
-            {{ t("TXT_CODE_3eb58633") }}
+            {{ "可用于崩溃后自动重启功能。" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-switch
           v-model:checked="options.config.eventTask.autoRestart"
-          :checked-children="t('TXT_CODE_addfcb6b')"
-          :un-checked-children="t('TXT_CODE_1e9c479e')"
+          :checked-children="'是'"
+          :un-checked-children="'否'"
         />
       </a-form-item>
       
       <template v-if="options.config.eventTask.autoRestart">
         <a-form-item>
-          <a-typography-title :level="5">{{ t("TXT_CODE_f4b52ed4") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "最大自动重启次数" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_9d2fca76") }}
+              {{ "若达到自动重启次数，就不进行自动重启。(设定为-1则不限制)" }}
             </a-typography-text>
           </a-typography-paragraph>
           <a-input
@@ -87,18 +86,18 @@ defineExpose({
       </template>
 
       <a-form-item>
-        <a-typography-title :level="5">{{ t("TXT_CODE_273d24e0") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "自动启动" }}</a-typography-title>
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_8d9f5a4e") }}
+            {{ "只要远程节点（远程节点）运行，就自动发起一次启动实例操作。" }}
             <br />
-            {{ t("TXT_CODE_64bf4386") }}
+            {{ "如果将远程节点开机自启则可用于开机自启实例。" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-switch
           v-model:checked="options.config.eventTask.autoStart"
-          :checked-children="t('TXT_CODE_addfcb6b')"
-          :un-checked-children="t('TXT_CODE_1e9c479e')"
+          :checked-children="'是'"
+          :un-checked-children="'否'"
         />
       </a-form-item>
     </a-form>

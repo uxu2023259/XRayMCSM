@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { t } from "@/lang/i18n";
 import { message, Modal, type FormInstance } from "ant-design-vue";
 import type { Rule } from "ant-design-vue/es/form";
 import type { Key } from "ant-design-vue/es/_util/type";
@@ -56,14 +55,14 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_eb9fcdad"),
+      title: "用户名",
       dataIndex: "userName",
       key: "userName",
       minWidth: 200
     },
     {
       align: "center",
-      title: t("TXT_CODE_511aea70"),
+      title: "权限",
       dataIndex: "permission",
       key: "permission",
       minWidth: 200,
@@ -73,7 +72,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_d7ee9ba"),
+      title: "最后登录",
       dataIndex: "loginTime",
       key: "loginTime",
       minWidth: 200,
@@ -81,7 +80,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_c5c56801"),
+      title: "注册时间",
       dataIndex: "registerTime",
       key: "registerTime",
       minWidth: 200,
@@ -89,7 +88,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       key: "action",
       minWidth: 200
     }
@@ -144,7 +143,7 @@ const deleteUser = async (userList: string[]) => {
     await execute({
       data: userList
     });
-    message.success(t("TXT_CODE_28190dbc"));
+    message.success("删除成功");
     await fetchData();
   } catch (error: any) {
     reportErrorMsg(error.message);
@@ -157,7 +156,7 @@ const handleDeleteUser = async (user: BaseUserInfo) => {
 
 const handleBatchDelete = async () => {
   if (selectedUsers.value.length === 0) {
-    return message.warn(t("TXT_CODE_d78ad17a"));
+    return message.warn("请选择要删除的用户");
   }
   await deleteUser(selectedUsers.value);
 };
@@ -165,7 +164,7 @@ const handleBatchDelete = async () => {
 
 const showDeleteConfirm = (user: BaseUserInfo) => {
   Modal.confirm({
-    title: () => t("TXT_CODE_e99ab99a", { userName: user.userName } as any),
+    title: () => `你确定要删除用户 ${user.userName} 吗？`,
     okType: "danger",
     onOk: () => handleDeleteUser(user),
     maskClosable: true
@@ -175,7 +174,7 @@ const showDeleteConfirm = (user: BaseUserInfo) => {
 const isAddMode = ref(true);
 const userDialog = ref({
   status: false,
-  title: t("TXT_CODE_e83ffa03"),
+  title: "新增用户",
   confirmBtnLoading: false,
   show: () => {
     userDialog.value.status = true;
@@ -196,7 +195,7 @@ const userDialog = ref({
             permission: formData.value.permission
           }
         });
-        message.success(t("TXT_CODE_c855fc29"));
+        message.success("新增用户成功");
       } else {
         await editUserInfo().execute({
           data: {
@@ -204,7 +203,7 @@ const userDialog = ref({
             uuid: formData.value.uuid
           }
         });
-        message.success(t("TXT_CODE_27efac3b"));
+        message.success("编辑成功");
       }
       userDialog.value.status = false;
       formData.value = _.cloneDeep(formDataOrigin);
@@ -235,10 +234,10 @@ const formRef = ref<FormInstance>();
 const formData = ref<EditUserInfo>(_.cloneDeep(formDataOrigin));
 const baseRules: Record<string, Rule[]> = {
   userName: [
-    { required: true, message: t("TXT_CODE_2695488c") },
-    { min: 3, max: 20, message: t("TXT_CODE_3f477ec"), trigger: "blur" }
+    { required: true, message: "请输入用户名" },
+    { min: 3, max: 20, message: "长度只能 3 ~ 20 个字符", trigger: "blur" }
   ],
-  permission: [{ required: true, message: t("TXT_CODE_3bb646e4") }]
+  permission: [{ required: true, message: "请选择" }]
 };
 const addUserRules: Record<string, Rule[]> = {
   ...baseRules,
@@ -247,7 +246,7 @@ const addUserRules: Record<string, Rule[]> = {
       min: 9,
       max: 36,
       validator: async (_rule: Rule, value: string) => {
-        if (!PASSWORD_REGEX.test(value)) throw new Error(t("TXT_CODE_6032f5a3"));
+        if (!PASSWORD_REGEX.test(value)) throw new Error("9 到 36 个字符，必须包含大小写字母和数字");
       },
       trigger: "blur"
     }
@@ -263,7 +262,7 @@ const editUserRules: Record<string, Rule[]> = {
       min: 9,
       max: 36,
       validator: async (_rule: Rule, value: string) => {
-        if (value && !PASSWORD_REGEX.test(value)) throw new Error(t("TXT_CODE_6032f5a3"));
+        if (value && !PASSWORD_REGEX.test(value)) throw new Error("9 到 36 个字符，必须包含大小写字母和数字");
       },
       trigger: "blur"
     }
@@ -272,7 +271,7 @@ const editUserRules: Record<string, Rule[]> = {
 
 // Add user
 const handleAddUser = async () => {
-  userDialog.value.title = t("TXT_CODE_e83ffa03");
+  userDialog.value.title = "新增用户";
   formData.value = _.cloneDeep(formDataOrigin);
   isAddMode.value = true;
   userDialog.value.show();
@@ -280,7 +279,7 @@ const handleAddUser = async () => {
 
 // Edit user
 const handleEditUser = (user: BaseUserInfo) => {
-  userDialog.value.title = t("TXT_CODE_79f9a172");
+  userDialog.value.title = "编辑用户";
   formData.value = _.cloneDeep(user);
   isAddMode.value = false;
   userDialog.value.show();
@@ -311,10 +310,10 @@ onMounted(async () => {
       :model="formData"
       layout="vertical"
     >
-      <a-form-item required name="permission" :label="t('TXT_CODE_511aea70')">
+      <a-form-item required name="permission" :label="'权限'">
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_21b8b71a") }}
+            {{ "普通权限适用于商业用户，最高权限适用于管理人员" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-select v-model:value="formData.permission">
@@ -324,38 +323,38 @@ onMounted(async () => {
         </a-select>
       </a-form-item>
 
-      <a-form-item required name="userName" :label="t('TXT_CODE_eb9fcdad')">
+      <a-form-item required name="userName" :label="'用户名'">
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_1987587b") }}
+            {{ "必填，3 到 12 个字符，支持任何语言" }}
           </a-typography-text>
         </a-typography-paragraph>
-        <a-input v-model:value="formData.userName" :placeholder="t('TXT_CODE_4ea93630')" />
+        <a-input v-model:value="formData.userName" :placeholder="'请输入内容'" />
       </a-form-item>
 
-      <a-form-item :required="isAddMode" name="passWord" :label="t('TXT_CODE_551b0348')">
+      <a-form-item :required="isAddMode" name="passWord" :label="'密码'">
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ !isAddMode ? t("TXT_CODE_af1f921d") : t("TXT_CODE_1f2062c7") }}
+            {{ !isAddMode ? "不填写则不更变原有值，重置用户的密码后，2FA也会跟随一并重置" : "必填，9 到 36 个字符，必须包含大小写字母和数字" }}
           </a-typography-text>
         </a-typography-paragraph>
-        <a-input v-model:value="formData.passWord" :placeholder="t('TXT_CODE_4ea93630')" />
+        <a-input v-model:value="formData.passWord" :placeholder="'请输入内容'" />
       </a-form-item>
 
       <a-form-item v-if="!isAddMode" label="API 密钥">
         <a-typography-paragraph v-if="!formData.apiKey">
-          {{ t("TXT_CODE_6c274bdc") }}
+          {{ "此用户没有开启 APIKEY 功能。" }}
         </a-typography-paragraph>
-        <a-input v-else :value="t('TXT_CODE_2f56b56e')" :readonly="true" />
+        <a-input v-else :value="'**已启用**'" :readonly="true" />
       </a-form-item>
 
-      <a-form-item v-if="isAddMode" required :label="t('TXT_CODE_ef0ce2e')">
+      <a-form-item v-if="isAddMode" required :label="'注意事项'">
         <a-typography-paragraph>
           <a-typography-text type="secondary">
-            {{ t("TXT_CODE_9e9d3767") }}
+            {{ "若您从事出租商业活动，请务必保证应用实例运行在 Linux 的 Docker 虚拟容器中，否则将有安全隐患。" }}
             <br />
             <a href="https://docs.mcsmanager.com/" target="_blank">
-              {{ t("TXT_CODE_b01f8383") }}
+              {{ "了解更多" }}
             </a>
           </a-typography-text>
         </a-typography-paragraph>
@@ -374,21 +373,21 @@ onMounted(async () => {
           </template>
           <template #right>
             <a-button type="default" :loading="getUserInfoLoading" @click="reload">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
             <a-dropdown>
               <template #overlay>
                 <a-menu>
                   <a-menu-item key="1" @click="handleAddUser">
-                    {{ t("TXT_CODE_e83ffa03") }}
+                    {{ "新增用户" }}
                   </a-menu-item>
                   <a-menu-item key="2" @click="handleBatchDelete()">
-                    {{ t("TXT_CODE_ecbd7449") }}
+                    {{ "删除" }}
                   </a-menu-item>
                 </a-menu>
               </template>
               <a-button type="primary">
-                {{ t("TXT_CODE_f7084f84") }}
+                {{ "用户操作" }}
               </a-button>
             </a-dropdown>
           </template>
@@ -397,7 +396,7 @@ onMounted(async () => {
               <a-input-group compact>
                 <a-select v-model:value="currentRole" style="width: 112px" @change="search()">
                   <a-select-option value="">
-                    {{ t("TXT_CODE_c48f6f64") }}
+                    {{ "所有" }}
                   </a-select-option>
                   <a-select-option v-for="(p, i) in PERMISSION_MAP" :key="i" :value="i">
                     {{ p }}
@@ -405,12 +404,12 @@ onMounted(async () => {
                 </a-select>
                 <a-input
                   v-model:value.trim.lazy="operationForm.name"
-                  :placeholder="t('TXT_CODE_2471b9c')"
+                  :placeholder="'根据用户名搜索'"
                   allow-clear
                   style="width: calc(100% - 112px)"
                   @change="search()"
                 >
-                  <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                  <template #clearIcon>{{ "清空" }}</template>
                 </a-input>
               </a-input-group>
             </div>
@@ -452,18 +451,18 @@ onMounted(async () => {
                       <template #overlay>
                         <a-menu>
                           <a-menu-item key="1" @click="handleEditUser(record)">
-                            {{ t("TXT_CODE_236f70aa") }}
+                            {{ "用户配置" }}
                           </a-menu-item>
                           <a-menu-item key="2" @click="handleToUserResources(record)">
-                            {{ t("TXT_CODE_4d934e3a") }}
+                            {{ "分配资源" }}
                           </a-menu-item>
                           <a-menu-item key="3" @click="showDeleteConfirm(record)">
-                            {{ t("TXT_CODE_ecbd7449") }}
+                            {{ "删除" }}
                           </a-menu-item>
                         </a-menu>
                       </template>
                       <a-button size="large">
-                        {{ t("TXT_CODE_fe731dfc") }}
+                        {{ "操作" }}
                       </a-button>
                     </a-dropdown>
                   </template>

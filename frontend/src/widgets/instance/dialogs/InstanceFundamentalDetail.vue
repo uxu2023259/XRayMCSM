@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed, unref } from "vue";
-import { t } from "@/lang/i18n";
 import { useScreen } from "@/hooks/useScreen";
 import type { InstanceDetail } from "@/types";
 import type { FormInstance } from "ant-design-vue";
@@ -61,7 +60,7 @@ const rules: Record<string, any> = {
     {
       required: true,
       validator: async (_rule: Rule, value: string) => {
-        if (value.includes("\n")) throw new Error(t("TXT_CODE_bbbda29"));
+        if (value.includes("\n")) throw new Error("启动命令中不可包含换行，这并非脚本文件，不可执行多条命令");
       },
       trigger: "change"
     }
@@ -82,10 +81,10 @@ const submit = async () => {
     });
     emit("update");
     open.value = false;
-    return message.success(t("TXT_CODE_d3de39b4"));
+    return message.success("更新成功");
   } catch (error: any) {
     console.error(error);
-    return reportErrorMsg(error.message ?? t("TXT_CODE_9911ac11"));
+    return reportErrorMsg(error.message ?? "无法保存，请填写所有必填项");
   }
 };
 
@@ -124,15 +123,15 @@ defineExpose({
     centered
     :mask-closable="false"
     :width="isPhone ? '100%' : '1200px'"
-    :title="t('TXT_CODE_aac98b2a')"
+    :title="'应用实例设置'"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <div class="dialog-overflow-container">
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_66f38b2e") }}
+          {{ "普通用户仅可修改部分设置" }}
         </a-typography-text>
       </a-typography-paragraph>
 
@@ -148,11 +147,11 @@ defineExpose({
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item name="nickname">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_f70badb9") }}
+                {{ "实例名称" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_818928ba") }}
+                  {{ "支持任何语言，尽可能保证唯一性" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-input v-model:value="options.config.nickname" disabled />
@@ -161,28 +160,28 @@ defineExpose({
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item name="group">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_INSTANCE_GROUP") }}
+                {{ "实例分组" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_INSTANCE_GROUP_DESC") }}
+                  {{ "用于按用途或权限归类实例，留空会归入未分组。" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-input
                 v-model:value="options.config.group"
                 :disabled="!isAdmin"
-                :placeholder="t('TXT_CODE_INSTANCE_GROUP_UNGROUPED')"
+                :placeholder="'未分组'"
               />
             </a-form-item>
           </a-col>
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item>
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_2f291d8b") }}
+                {{ "实例类型" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_be608c82") }}
+                  {{ "不同的类型会在某些功能上有细微的差别" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-input :value="INSTANCE_TYPE_TRANSLATION[options.config.type]" disabled />
@@ -191,10 +190,10 @@ defineExpose({
 
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item>
-              <a-typography-title :level="5">{{ t("TXT_CODE_fa920c0") }}</a-typography-title>
+              <a-typography-title :level="5">{{ "到期时间" }}</a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_b029a155") }}
+                  {{ "到期后实例将无法启动" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-date-picker
@@ -202,22 +201,22 @@ defineExpose({
                 size="large"
                 show-time
                 style="width: 100%"
-                :placeholder="t('TXT_CODE_e3a77a77')"
-                :clear-icon="t('TXT_CODE_7333c7f7')"
+                :placeholder="'无限制'"
+                :clear-icon="'清空'"
                 disabled
               >
-                <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+                <template #suffixIcon>{{ "打开" }}</template>
                 <template #superPrevIcon>
-                  <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                  <span :title="'上一年'">{{ "上一个" }}</span>
                 </template>
                 <template #prevIcon>
-                  <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                  <span :title="'上个月'">{{ "上一个" }}</span>
                 </template>
                 <template #nextIcon>
-                  <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                  <span :title="'下个月'">{{ "下一个" }}</span>
                 </template>
                 <template #superNextIcon>
-                  <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                  <span :title="'下一年'">{{ "下一个" }}</span>
                 </template>
               </a-date-picker>
             </a-form-item>
@@ -226,16 +225,16 @@ defineExpose({
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item>
               <a-typography-title :level="5" class="require-field">
-                {{ t("TXT_CODE_f041de90") }}
+                {{ "文件管理编码" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_6e69b5a5") }}
+                  {{ "文件管理功能的解压缩，编辑等编码" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-select
                 v-model:value="options.config.fileCode"
-                :placeholder="t('TXT_CODE_3bb646e4')"
+                :placeholder="'请选择'"
               >
                 <a-select-option v-for="item in TERMINAL_CODE" :key="item" :value="item">
                 </a-select-option>
@@ -246,12 +245,12 @@ defineExpose({
           <a-col :xs="24" :offset="0">
             <a-form-item name="startCommand">
               <a-typography-title :level="5" :class="{ 'require-field': isDockerMode }">
-                {{ t("TXT_CODE_d12fa808") }}
+                {{ "启动命令" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
                   <!-- eslint-disable-next-line vue/no-v-html -->
-                  <span v-html="t('TXT_CODE_A0000001')"></span>
+                  <span v-html="'适用于任何控制台程序的启动命令，不支持脚本文件；<br />列如： \u0022C://Program Files/Java/bin/java.exe\u0022 -Dfile.encoding=utf-8 -Djline.terminal=jline.UnsupportedTerminal -jar my server.jar -nogui <br/>如果使用 Docker 容器，则可以不填写启动命令，将以镜像定义的命令启动'"></span>
                 </a-typography-text>
               </a-typography-paragraph>
               <a-input-group compact style="display: flex">
@@ -259,7 +258,7 @@ defineExpose({
                   v-model:value="options.config.startCommand"
                   :rows="5"
                   style="min-height: 40px"
-                  :placeholder="isDockerMode ? t('TXT_CODE_98e7c829') : t('TXT_CODE_f50cfe2')"
+                  :placeholder="isDockerMode ? '留空将使用 Docker 镜像自带命令启动' : '请填写启动命令'"
                   :disabled="!isDockerMode"
                 />
               </a-input-group>
@@ -268,15 +267,15 @@ defineExpose({
 
           <a-col :xs="24" :lg="6" :offset="0">
             <a-form-item>
-              <a-typography-title :level="5">{{ t("TXT_CODE_b916a8dc") }}</a-typography-title>
+              <a-typography-title :level="5">{{ "环境变量" }}</a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary" :class="!isPhone && 'two-line-height'">
-                  {{ t("TXT_CODE_33ce1c5c") }}
+                  {{ "为容器传递环境变量" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-input-group compact>
                 <a-button type="default" @click="handleEditDockerEnv">
-                  {{ t("TXT_CODE_ad207008") }}
+                  {{ "编辑" }}
                 </a-button>
               </a-input-group>
             </a-form-item>

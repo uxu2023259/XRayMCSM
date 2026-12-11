@@ -3,7 +3,6 @@ import Router from "@koa/router";
 import permission from "../middleware/permission";
 import userSystem from "../service/user_service";
 import { ICompleteUser } from "../entity/entity_interface";
-import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 
 const router = new Router({ prefix: "/auth" });
@@ -13,7 +12,7 @@ router.put("/", permission({ level: ROLE.ADMIN }), async (ctx: Koa.Parameterized
   const { uuid, config } = ctx.request.body;
   const { passWord } = config;
   if (passWord && !userSystem.validatePassword(passWord))
-    throw new Error($t("TXT_CODE_router.user.passwordCheck"));
+    throw new Error("密码不规范，必须为拥有大小写字母，数字，长度在9到36之间");
   try {
     // If the administrator resets the user's password, 2FA is automatically turned off.
     if (passWord) {

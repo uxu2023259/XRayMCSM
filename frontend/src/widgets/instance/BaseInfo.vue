@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useInstanceInfo } from "@/hooks/useInstance";
-import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
 import { computed, onMounted, ref } from "vue";
 import { GLOBAL_INSTANCE_NAME } from "../../config/const";
@@ -27,7 +26,7 @@ const { statusText, isRunning, isStopped, instanceTypeText, instanceInfo, execut
 
 const getInstanceName = computed(() => {
   if (instanceInfo.value?.config.nickname === GLOBAL_INSTANCE_NAME) {
-    return t("TXT_CODE_5bdaf23d");
+    return "节点终端";
   } else {
     return instanceInfo.value?.config.nickname;
   }
@@ -64,7 +63,7 @@ onMounted(async () => {
     </template>
     <template #body>
       <a-typography-paragraph>
-        {{ t("TXT_CODE_7ec9c59c") }}
+        {{ "名称：" }}
         <span class="mr-10">{{ getInstanceName }}</span>
         <a-tag v-if="isRunning" color="green" class="tag">
           {{ statusText }}
@@ -77,12 +76,12 @@ onMounted(async () => {
         </a-tag>
       </a-typography-paragraph>
       <a-typography-paragraph>
-        <span>{{ t("TXT_CODE_68831be6") }}</span>
+        <span>{{ "类型：" }}</span>
         <span>{{ instanceTypeText }}</span>
       </a-typography-paragraph>
       <a-typography-paragraph>
         <span>
-          {{ t("TXT_CODE_ad30f3c5") }}
+          {{ "启动次数：" }}
           <a-tag v-if="Number(instanceInfo?.started) > 0">
             {{ instanceInfo?.started }}
           </a-tag>
@@ -91,7 +90,7 @@ onMounted(async () => {
       </a-typography-paragraph>
       <a-typography-paragraph>
         <span>
-          {{ t("TXT_CODE_6420023d") }}
+          {{ "自动重启次数: " }}
           <a-tag v-if="Number(instanceInfo?.autoRestarted) > 0" class="ml-6">
             {{ instanceInfo?.autoRestarted }}
           </a-tag>
@@ -100,12 +99,12 @@ onMounted(async () => {
       </a-typography-paragraph>
 
       <a-typography-paragraph v-if="instanceGameServerInfo">
-        <span>{{ t("TXT_CODE_855c4a1c") }}</span>
+        <span>{{ "玩家数：" }}</span>
         <span>{{ instanceGameServerInfo.players }}</span>
       </a-typography-paragraph>
       <a-typography-paragraph v-if="instanceGameServerInfo">
         <span>
-          {{ t("TXT_CODE_e260a220") }}
+          {{ "游戏版本：" }}
         </span>
         <span>
           {{ instanceGameServerInfo.version }}
@@ -114,14 +113,14 @@ onMounted(async () => {
 
       <template v-if="instanceInfo?.config.processType === 'docker'">
         <a-typography-paragraph>
-          {{ t("TXT_CODE_4f917a65") }}
+          {{ "资源限制：" }}
           <a href="javascript:;" @click="DockerInfoDialog?.openDialog()">
-            {{ t("TXT_CODE_530f5951") }}
+            {{ "查看" }}
           </a>
         </a-typography-paragraph>
       </template>
       <a-typography-paragraph v-if="Number(instanceInfo?.info?.allocatedPorts?.length) > 0">
-        {{ t("TXT_CODE_2e4469f6") }}
+        {{ "可用端口：" }}
         <div style="padding: 10px 0px 0px 16px">
           <div
             v-for="(item, index) in instanceInfo?.info?.allocatedPorts"
@@ -132,50 +131,50 @@ onMounted(async () => {
               <a-tag color="green">{{ item.protocol.toUpperCase() }}</a-tag>
             </span>
             <a-tag>
-              <span>{{ t("TXT_CODE_8dfc41ef") }}: {{ item.host }}</span>
-              <span class="ml-4"> {{ t("TXT_CODE_8f8103b7") }}: {{ item.container }} </span>
+              <span>{{ "主机" }}: {{ item.host }}</span>
+              <span class="ml-4"> {{ "容器" }}: {{ item.container }} </span>
             </a-tag>
           </div>
         </div>
       </a-typography-paragraph>
 
       <a-typography-paragraph>
-        <span>{{ t("TXT_CODE_ae747cc0") }}</span>
-        <span>{{ parseTimestamp(instanceInfo?.config.endTime) || t("TXT_CODE_e3a77a77") }}</span>
+        <span>{{ "到期时间：" }}</span>
+        <span>{{ parseTimestamp(instanceInfo?.config.endTime) || "无限制" }}</span>
       </a-typography-paragraph>
       <a-typography-paragraph v-if="!instanceGameServerInfo">
-        {{ t("TXT_CODE_8b8e08a6") }}{{ parseTimestamp(instanceInfo?.config.createDatetime) }}
+        {{ "创建时间：" }}{{ parseTimestamp(instanceInfo?.config.createDatetime) }}
       </a-typography-paragraph>
       <a-typography-paragraph>
-        {{ t("TXT_CODE_46f575ae") }}{{ parseTimestamp(instanceInfo?.config.lastDatetime) }}
+        {{ "最后启动：" }}{{ parseTimestamp(instanceInfo?.config.lastDatetime) }}
       </a-typography-paragraph>
       <a-typography-paragraph v-if="!instanceGameServerInfo">
-        <span>{{ t("TXT_CODE_cec321b4") }}{{ instanceInfo?.config.oe.toUpperCase() }} </span>
+        <span>{{ "输出编码：" }}{{ instanceInfo?.config.oe.toUpperCase() }} </span>
         <span class="ml-6">
-          {{ t("TXT_CODE_400a4210") }}{{ instanceInfo?.config.ie.toUpperCase() }}
+          {{ "输入编码：" }}{{ instanceInfo?.config.ie.toUpperCase() }}
         </span>
       </a-typography-paragraph>
       <a-typography-paragraph>
         <a-typography-text :title="instanceInfo?.instanceUuid">
-          {{ t("TXT_CODE_30051f9b") }}
+          {{ "实例ID：" }}
         </a-typography-text>
         <a-typography-text :copyable="{ text: instanceInfo?.instanceUuid }">
           <template #copyableIcon="{ copied }">
-            {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+            {{ copied ? "复制成功" : "复制" }}
           </template>
         </a-typography-text>
         <a-typography-text class="ml-20" :title="daemonId">
-          {{ t("TXT_CODE_5f2d2e30") }}
+          {{ "节点ID：" }}
         </a-typography-text>
         <a-typography-text :copyable="{ text: daemonId }">
           <template #copyableIcon="{ copied }">
-            {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+            {{ copied ? "复制成功" : "复制" }}
           </template>
         </a-typography-text>
       </a-typography-paragraph>
       <a-typography-paragraph v-if="instanceInfo?.config.tag.length">
         <details open>
-          <summary>{{ t("TXT_CODE_eaabd222") }}:</summary>
+          <summary>{{ "标签" }}:</summary>
           <a-tag
             v-for="tag in instanceInfo.config.tag"
             :key="tag"

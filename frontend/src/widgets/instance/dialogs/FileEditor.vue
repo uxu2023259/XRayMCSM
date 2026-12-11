@@ -2,7 +2,6 @@
 import Editor from "@/components/Editor.vue";
 import { useKeyboardEvents } from "@/hooks/useKeyboardEvents";
 import { useScreen } from "@/hooks/useScreen";
-import { t } from "@/lang/i18n";
 import { fileContent } from "@/services/apis/fileManager";
 import { reportErrorMsg } from "@/tools/validator";
 import { message } from "ant-design-vue";
@@ -37,7 +36,7 @@ const initKeydownListener = () => {
     async () => {
       try {
         await submitRequest();
-        message.success(t("TXT_CODE_8f47d95"));
+        message.success("已通过快捷键保存！");
         emit("save");
       } catch (err: any) {
         return reportErrorMsg(err.message);
@@ -100,7 +99,7 @@ const submitRequest = async () => {
 const submit = async () => {
   try {
     await submitRequest();
-    message.success(t("TXT_CODE_a7907771"));
+    message.success("保存成功");
     cancel();
     resolve(editorText.value);
     emit("save");
@@ -131,8 +130,8 @@ defineExpose({
     v-model:open="open"
     centered
     :wrap-class-name="fullScreen ? 'full-modal' : ''"
-    :cancel-text="t('TXT_CODE_3b1cc020')"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :cancel-text="'放弃'"
+    :ok-text="'保存'"
     :mask-closable="false"
     :width="fullScreen ? '100%' : '1600px'"
     :confirm-loading="isLoading"
@@ -142,7 +141,7 @@ defineExpose({
     <template #title>
       {{ dialogTitle }}
       <a-button v-if="!isPhone" type="text" size="small" @click="fullScreen = !fullScreen">
-        {{ fullScreen ? t('TXT_CODE_2818a7bc') : t('TXT_CODE_52ba5942') }}
+        {{ fullScreen ? "取消占满" : "占满卡片" }}
       </a-button>
     </template>
     <Editor

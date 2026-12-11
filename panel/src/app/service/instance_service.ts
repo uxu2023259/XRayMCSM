@@ -1,6 +1,5 @@
 import axios from "axios";
 import fs from "fs-extra";
-import { t } from "i18next";
 import { toText } from "mcsmanager-common";
 import path from "path";
 import { MARKET_CACHE_FILE_PATH, SAVE_DIR_PATH } from "../const";
@@ -17,11 +16,11 @@ export enum INSTANCE_STATUS {
   RUNNING = 3
 }
 export const INSTANCE_STATUS_TEXT: Record<number, string> = {
-  [INSTANCE_STATUS.BUSY]: t("TXT_CODE_342a04a9"),
-  [INSTANCE_STATUS.STOP]: t("TXT_CODE_15f2e564"),
-  [INSTANCE_STATUS.STOPPING]: t("TXT_CODE_a409b8a9"),
-  [INSTANCE_STATUS.STARTING]: t("TXT_CODE_175b570d"),
-  [INSTANCE_STATUS.RUNNING]: t("TXT_CODE_bdb620b9")
+  [INSTANCE_STATUS.BUSY]: "维护中",
+  [INSTANCE_STATUS.STOP]: "未运行",
+  [INSTANCE_STATUS.STOPPING]: "停止中",
+  [INSTANCE_STATUS.STARTING]: "启动中",
+  [INSTANCE_STATUS.RUNNING]: "运行中"
 };
 
 export interface IAdvancedInstanceInfo {

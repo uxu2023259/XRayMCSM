@@ -3,7 +3,6 @@ import { GlobalVariable } from "mcsmanager-common";
 import { authenticator } from "otplib";
 import QRCode from "qrcode";
 import { ROLE, User } from "../entity/user";
-import { $t } from "../i18n";
 import { systemConfig } from "../setting";
 import { checkSafeName } from "../utils/safe";
 import {
@@ -54,7 +53,7 @@ export function login(
 export function loginSuccess(ctx: Koa.ParameterizedContext, userName: string) {
   const ip = getLoginIp(ctx);
   const user = userSystem.getUserByUserName(userName);
-  if (!user) throw new Error($t("TXT_CODE_router.login.nameOrPassError"));
+  if (!user) throw new Error("账号或密码错误");
   if (!ctx.session) throw new Error("Session is Null!");
 
   // A successful authentication (password or SSO) resets this IP's failure
@@ -70,10 +69,10 @@ export function loginSuccess(ctx: Koa.ParameterizedContext, userName: string) {
   ctx.session["token"] = timeUuid();
   ctx.session.save();
 
-  logger.info($t("TXT_CODE_42036f92"));
+  logger.info("------ 用户登录事件 ------");
   logger.info(`[LOGIN] IP: ${ip} Login ${userName} successful!`);
   logger.info(`[LOGIN] Token: ${ctx.session["token"]}`);
-  logger.info($t("TXT_CODE_42036f92"));
+  logger.info("------ 用户登录事件 ------");
 
   return String(ctx.session["token"]);
 }

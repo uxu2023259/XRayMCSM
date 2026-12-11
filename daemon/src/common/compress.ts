@@ -1,10 +1,8 @@
 import { spawn } from "child_process";
 import fs from "fs-extra";
-import { t } from "i18next";
 import { ProcessWrapper } from "mcsmanager-common";
 import path from "path";
 import { GOLANG_ZIP_PATH, SEVEN_ZIP_PATH, ZIP_TIMEOUT_SECONDS } from "../const";
-import { $t } from "../i18n";
 import logger from "../service/log";
 import {
   check7zipStatus,
@@ -38,10 +36,10 @@ function runSpawn(
 }
 
 const COMPRESS_ERROR_MSG = {
-  invalidName: t("TXT_CODE_3aa9f36"),
-  exitErr: t("TXT_CODE_2be83d36"),
-  startErr: t("TXT_CODE_37d839a4"),
-  timeoutErr: t("TXT_CODE_15c07350")
+  invalidName: "压缩或解压的文件名中包含非法字符，请重命名更改文件！",
+  exitErr: "解压、压缩程序异常，确保您要处理的文件存在并且合法，请稍后重试！",
+  startErr: "解压/压缩程序启动失败！请确保 daemon/lib 目录下文件存在且权限正确！如果依然无效，请重新安装面板",
+  timeoutErr: "解压/压缩任务超时，已自动结束！"
 };
 
 function checkFileName(fileName: string) {
@@ -73,20 +71,18 @@ export async function decompress(
   const tryUnzip = async () => {
     if (!isZipFormat(zipPath)) {
       const fileExt = getFileExtension(zipPath);
-      throw new Error($t("TXT_CODE_69c42450", { fileExt: fileExt }));
+      throw new Error(`缺少 7zip 依赖库支持，暂无法解压 ${fileExt} 格式文件。`);
     }
 
     if (isMultiVolume(zipPath)) {
-      throw new Error($t("TXT_CODE_91d066aa"));
+      throw new Error("7zip未加载，不支持分卷压缩包的解压。分卷压缩包（包括zip、7z、rar等格式）需要启用7zip支持才能正确解压，请联系管理员尝试安装 7zip 依赖库功能。");
     }
     try {
       return await useUnzip(zipPath, dest, fileCode || "utf-8");
     } catch (error: any) {
-      logger.error($t("TXT_CODE_842929d0", { message: error.message }));
+      logger.error(`ZIP 解压失败: ${error.message}`);
       throw new Error(
-        $t("TXT_CODE_f0512848", {
-          message: error?.message
-        })
+        `ZIP文件解压失败，可能是因为文件损坏或不完整：${error?.message}`
       );
     }
   };
@@ -152,7 +148,7 @@ async function use7zip(sourceZip: string, destDir: string): Promise<boolean> {
   try {
     await fs.ensureDir(destDir);
     const args = ["x", sourceZip, `-o${destDir}`, "-aoa"];
-    logger.info($t("TXT_CODE_35d2ee7a", { command: `${SEVEN_ZIP_PATH} ${args.join(" ")}` }));
+    logger.info(`使用7zip解压到指定目录: ${`${SEVEN_ZIP_PATH} ${args.join(" ")}`}`);
 
     const { stdout, stderr } = await runSpawn(SEVEN_ZIP_PATH, args, {
       cwd: path.dirname(sourceZip),
@@ -183,35 +179,35 @@ async function use7zip(sourceZip: string, destDir: string): Promise<boolean> {
       if (stdout.includes("Missing volume")) {
         const volumeMatch = stdout.match(/Missing volume\s*:\s*([^\s\n]+)/);
         if (volumeMatch) {
-          cleanErrorMsg = $t("TXT_CODE_c0401ba7", { file: volumeMatch[1] });
+          cleanErrorMsg = `缺少分卷文件: ${volumeMatch[1]}`;
         } else {
-          cleanErrorMsg = $t("TXT_CODE_908a4ace");
+          cleanErrorMsg = "缺少分卷文件";
         }
       } else if (stdout.includes("Data Error")) {
-        cleanErrorMsg = $t("TXT_CODE_b1ef1d4a");
+        cleanErrorMsg = "压缩包数据损坏";
       } else if (stdout.includes("Open Errors")) {
-        cleanErrorMsg = $t("TXT_CODE_5778848e");
+        cleanErrorMsg = "压缩包无法打开";
       } else {
-        const firstError = errorLines[0]?.trim() || $t("TXT_CODE_11ecd5a9");
+        const firstError = errorLines[0]?.trim() || "未知错误";
         cleanErrorMsg = firstError.length > 100 ? firstError.substring(0, 100) + "..." : firstError;
       }
 
-      logger.error($t("TXT_CODE_cacd8840", { message: cleanErrorMsg }));
-      throw new Error($t("TXT_CODE_ec7fc405", { message: cleanErrorMsg }));
+      logger.error(`7zip解压出现错误: ${cleanErrorMsg}`);
+      throw new Error(`解压失败: ${cleanErrorMsg}`);
     }
 
     if (stderr && stderr.trim()) {
-      logger.warn($t("TXT_CODE_8a9c6364", { warning: stderr }));
+      logger.warn(`7zip解压警告: ${stderr}`);
     }
 
     if (stdout.includes("Everything is Ok")) {
-      logger.info($t("TXT_CODE_e96a91cd"));
+      logger.info("7zip解压完成: Everything is Ok");
     } else {
       const resultLines = stdout
         .split("\n")
         .filter((line) => line.trim())
         .slice(-3);
-      logger.info($t("TXT_CODE_143db7d9", { result: resultLines.join("; ") }));
+      logger.info(`7zip解压完成: ${resultLines.join("; ")}`);
     }
     return true;
   } catch (error: any) {
@@ -219,25 +215,22 @@ async function use7zip(sourceZip: string, destDir: string): Promise<boolean> {
     if (error.message.includes("Missing volume")) {
       const volumeMatch = error.message.match(/Missing volume\s*:\s*([^\s\n]+)/);
       simpleErrorMsg = volumeMatch
-        ? $t("TXT_CODE_c0401ba7", { file: volumeMatch[1] })
-        : $t("TXT_CODE_908a4ace");
+        ? `缺少分卷文件: ${volumeMatch[1]}`
+        : "缺少分卷文件";
     } else if (error.message.includes("timeout")) {
-      simpleErrorMsg = $t("TXT_CODE_1d1ec400");
+      simpleErrorMsg = "解压超时";
     } else if (error.message.includes("ENOENT")) {
-      simpleErrorMsg = $t("TXT_CODE_a0ede210");
+      simpleErrorMsg = "7zip程序未找到";
     } else if (error.message.includes("Command failed")) {
-      simpleErrorMsg = $t("TXT_CODE_4fb3fad1");
+      simpleErrorMsg = "解压过程中出现错误";
     } else {
-      simpleErrorMsg = $t("TXT_CODE_f460677f");
+      simpleErrorMsg = "解压失败";
     }
 
     logger.error(
-      $t("TXT_CODE_1b688710", {
-        message: simpleErrorMsg,
-        details: error.message.substring(0, 200)
-      })
+      `7zip解压失败: ${simpleErrorMsg} (详细: ${error.message.substring(0, 200)})`
     );
-    throw new Error($t("TXT_CODE_ec7fc405", { message: simpleErrorMsg }));
+    throw new Error(`解压失败: ${simpleErrorMsg}`);
   }
 }
 
@@ -263,7 +256,7 @@ async function useUnzip(sourceZip: string, destDir: string, code = "utf-8"): Pro
 
 // ./file-zip -mode 1 --file main.go --file file-zip --file 123 --file README.md --zipPath aaabb.zip
 async function useZip(distZip: string, files: string[], code = "utf-8"): Promise<boolean> {
-  if (!files || files.length == 0) throw new Error(t("TXT_CODE_2038ec2c"));
+  if (!files || files.length == 0) throw new Error("请至少选择一个文件！");
   const cwd = path.dirname(distZip);
   const params = ["--mode=1", `--code=${code}`, `--zipPath=${path.basename(distZip)}`];
   files.forEach((v) => {

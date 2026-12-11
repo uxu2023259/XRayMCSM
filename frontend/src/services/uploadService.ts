@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import {
   uploadFile as uploadFileApi,
   uploadFilePiece as uploadFilePieceApi
@@ -63,7 +62,7 @@ export class UploadFiles {
       });
 
       if (!uploadCfg.value?.id) {
-        throw new Error(t("TXT_CODE_62051fcc"));
+        throw new Error("上传失败");
       }
       const id = uploadCfg.value?.id;
       this.id = id;
@@ -210,13 +209,10 @@ class UploadTask {
     if (!isStopping) {
       this.retries += 1;
       message.error(
-        t("TXT_CODE_6adffa20") +
+        "切片上传失败，" +
           (this.retries < 3
-            ? t("TXT_CODE_31145b04", {
-                retries: this.retries + 1,
-                maxRetries: 3
-              })
-            : t("TXT_CODE_3f828072"))
+            ? `正在重试 ${this.retries + 1}/${3}`
+            : "已达最大重试次数")
       );
     }
     const msg = error.response?.data || error.message;
@@ -374,9 +370,9 @@ class UploadService {
         }
         this.files.delete(this.current);
         if (removeFile) {
-          message.error(t("TXT_CODE_c3adc044") + ": " + currentFile.file.name);
+          message.error("上传任务不存在" + ": " + currentFile.file.name);
         } else {
-          message.success(currentFile.file.name + " " + t("TXT_CODE_773f36a0"));
+          message.success(currentFile.file.name + " " + "上传成功");
         }
         while (this.files.size > 0) {
           const current = this.files.keys().next().value ?? "";

@@ -4,7 +4,6 @@ import { logger } from "../service/log";
 import RemoteRequest from "../service/remote_command";
 import { InstanceStreamListener, removeTrail } from "mcsmanager-common";
 import { systemConfig } from "../setting";
-import { $t, i18next } from "../i18n";
 
 export default class RemoteService {
   public static readonly STATUS_OK = 200;
@@ -41,17 +40,17 @@ export default class RemoteService {
     const daemonInfo = this.getDaemonInfo();
 
     if (this.available) {
-      logger.info(`${$t("TXT_CODE_daemonInfo.resetConnect")}:${daemonInfo}`);
+      logger.info(`${"用户发起重连已可用状态的远程节点，正在重置连接通道"}:${daemonInfo}`);
       this.disconnect();
     }
 
     // prevent duplicate registration of events
     if (this.socket && this.socket.hasListeners("connect")) {
-      logger.info(`${$t("TXT_CODE_daemonInfo.replaceConnect")}:${daemonInfo}`);
+      logger.info(`${"用户发起重复连接请求，现进行重置连接配置"}:${daemonInfo}`);
       return this.refreshReconnect();
     }
 
-    logger.info(`${$t("TXT_CODE_daemonInfo.tryConnect")}:${daemonInfo}`);
+    logger.info(`${"正在尝试连接远程节点"}:${daemonInfo}`);
     this.socket = io(this.realUrl, {
       ...this.config.connectOpts,
       path: removeTrail(this.config.prefix, "/") + "/socket.io"
@@ -59,11 +58,11 @@ export default class RemoteService {
 
     // register built-in events
     this.socket.on("connect", async () => {
-      logger.info($t("TXT_CODE_daemonInfo.connect", { v: daemonInfo }));
+      logger.info(`远程节点 ${daemonInfo} 已连接`);
       await this.onConnect();
     });
     this.socket.on("disconnect", async () => {
-      logger.info($t("TXT_CODE_daemonInfo.disconnect", { v: daemonInfo }));
+      logger.info(`远程节点 ${daemonInfo} 已断开`);
       await this.onDisconnect();
     });
     this.socket.on("connect_error", async (error: Error) => {
@@ -72,9 +71,9 @@ export default class RemoteService {
   }
 
   public async setLanguage(language?: string) {
-    if (!language) language = i18next.language;
+    if (!language) language = "zh_cn";
     logger.info(
-      `${$t("TXT_CODE_daemonInfo.setLanguage")} (${this.config.ip}:${this.config.port}/${
+      `设置节点语言 (${this.config.ip}:${this.config.port}/${
         this.config.remarks
       }) language: ${language}`
     );
@@ -94,14 +93,14 @@ export default class RemoteService {
       if (res === true) {
         this.available = true;
         await this.setLanguage();
-        logger.info($t("TXT_CODE_daemonInfo.authSuccess", { v: daemonInfo }));
+        logger.info(`远程节点 ${daemonInfo} 密钥验证通过`);
         return true;
       }
       this.available = false;
-      logger.warn($t("TXT_CODE_daemonInfo.authFailure", { v: daemonInfo }));
+      logger.warn(`远程节点 ${daemonInfo} 密钥验证拒绝`);
       return false;
     } catch (error: any) {
-      logger.warn($t("TXT_CODE_daemonInfo.authError", { v: daemonInfo }));
+      logger.warn(`远程节点 ${daemonInfo} 密钥验证错误`);
       logger.warn(error);
       return false;
     }
@@ -123,7 +122,7 @@ export default class RemoteService {
   disconnect() {
     if (this.socket) {
       const daemonInfo = this.getDaemonInfo();
-      logger.info($t("TXT_CODE_daemonInfo.closed", { v: daemonInfo }));
+      logger.info(`主动断开远程节点 ${daemonInfo} `);
       this.socket.removeAllListeners();
       this.socket.disconnect();
       this.socket.close();

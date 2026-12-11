@@ -4,7 +4,6 @@ import type { UserInstance } from "@/types/user";
 import CmdAssistantDialog from "@/components/fc/CmdAssistantDialog/index.vue";
 import KvOptionsDialogVue from "@/components/fc/KvOptionsDialog.vue";
 import SelectInstances from "@/components/fc/SelectInstances.vue";
-import { t } from "@/lang/i18n";
 import type { AntColumnsType } from "@/types/ant";
 import type { DownloadFileConfigItem } from "@/types/fileManager";
 import type { AddJavaConfigItem, DownloadJavaConfigItem } from "@/types/javaManager";
@@ -64,22 +63,22 @@ export async function useUploadFileDialog() {
 export async function useSelectInstances(data: UserInstance[] = []) {
   return await useMountComponent({
     data,
-    title: t("TXT_CODE_8145d25a"),
+    title: "请选择实例",
     columns: [
       {
         align: "center",
-        title: t("TXT_CODE_f70badb9"),
+        title: "实例名称",
         dataIndex: "nickname",
         key: "instanceUuid"
       },
       {
         align: "center",
-        title: t("TXT_CODE_5def0cbe"),
+        title: "安全性",
         key: "safe"
       },
       {
         align: "center",
-        title: t("TXT_CODE_fe731dfc"),
+        title: "操作",
         key: "operation"
       }
     ]
@@ -103,18 +102,18 @@ export async function useVolumeEditDialog(data: DockerConfigItem[] = []) {
   return (
     (await useMountComponent({
       data,
-      subTitle: t("TXT_CODE_6c232c9c"),
-      title: t("TXT_CODE_820ebc92"),
+      subTitle: "用于挂载主机上额外的文件夹到容器中，支持 &lbrace;mcsm_workspace&rbrace;（工作目录）和 &lbrace;mcsm_instance_id&rbrace;（实例ID）两个变量字符串。",
+      title: "挂载目录到容器",
       columns: [
         {
           align: "center",
           dataIndex: "host",
-          title: t("TXT_CODE_681aaeb9")
+          title: "主机目录"
         },
         {
           align: "center",
           dataIndex: "container",
-          title: t("TXT_CODE_30258325")
+          title: "容器目录"
         }
       ] as AntColumnsType[],
       textarea: true
@@ -126,17 +125,17 @@ export async function useDockerEnvEditDialog(data: DockerEnvItem[] = []) {
   return (
     (await useMountComponent({
       data,
-      title: t("TXT_CODE_90a9d317"),
+      title: "容器环境变量",
       columns: [
         {
           align: "center",
           dataIndex: "label",
-          title: t("TXT_CODE_a42984e")
+          title: "变量名"
         },
         {
           align: "center",
           dataIndex: "value",
-          title: t("TXT_CODE_115e8a25")
+          title: "变量值"
         }
       ] as AntColumnsType[],
       textarea: true
@@ -148,18 +147,18 @@ export async function useDockerLabelEditDialog(data: DockerLabelItem[] = []) {
   return (
     (await useMountComponent({
       data,
-      title: t("TXT_CODE_g1c43s2h"),
-      subTitle: t("TXT_CODE_MimBB1Ea"),
+      title: "标签",
+      subTitle: "传递标签到容器",
       columns: [
         {
           align: "center",
           dataIndex: "label",
-          title: t("TXT_CODE_a42984e")
+          title: "变量名"
         },
         {
           align: "center",
           dataIndex: "value",
-          title: t("TXT_CODE_115e8a25")
+          title: "变量值"
         }
       ] as AntColumnsType[],
       textarea: true
@@ -171,8 +170,8 @@ export async function useDockerCapabilityEditDialog(data: DockerCapabilityItem[]
   return (
     (await useMountComponent({
       data,
-      title: t("TXT_CODE_bbbd4133"),
-      subTitle: t("TXT_CODE_377319df"),
+      title: "能力",
+      subTitle: "管理容器能力",
       textarea: false
     }).mount<DockerCapabilityItem[]>(DockerCapabilityDialogVue)) || []
   );
@@ -182,8 +181,8 @@ export async function useDockerDeviceEditDialog(data: DockerDeviceItem[] = []) {
   return (
     (await useMountComponent({
       data,
-      title: t("TXT_CODE_b3a60c78"),
-      subTitle: t("TXT_CODE_b6e18b87"),
+      title: "设备",
+      subTitle: "允许容器访问特定主机硬件设备",
       textarea: false
     }).mount<DockerDeviceItem[]>(DockerDeviceDialogVue)) || []
   );

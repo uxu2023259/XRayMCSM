@@ -4,7 +4,6 @@ import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { register } from "../service/passport_service";
 import userSystem, { MASKED_SECRET_DATA } from "../service/user_service";
-import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 import { operationLogger } from "../service/operation_logger";
 import { error } from "console";
@@ -21,9 +20,9 @@ router.post(
     const passWord = String(ctx.request.body.password);
     const permission = Number(ctx.request.body.permission);
     if (!userSystem.validatePassword(passWord))
-      throw new Error($t("TXT_CODE_router.user.invalidPassword"));
+      throw new Error("非法的密码格式");
     if (userSystem.existUserName(userName))
-      throw new Error($t("TXT_CODE_router.user.existsUserName"));
+      throw new Error("用户名已经被占用");
     operationLogger.log("user_create", {
       operator_ip: ctx.ip,
       operator_name: ctx.session?.["userName"],
@@ -52,7 +51,7 @@ router.del("/", permission({ level: ROLE.ADMIN }), async (ctx: Koa.Parameterized
     }
     ctx.body = true;
   } catch (error: any) {
-    ctx.throw(500, $t("TXT_CODE_router.user.deleteFailure") as string);
+    ctx.throw(500, "无法完成用户数据删除" as string);
   }
 });
 

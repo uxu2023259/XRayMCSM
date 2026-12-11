@@ -1,13 +1,11 @@
 import { randomUUID } from "crypto";
 import { EventEmitter } from "events";
-import { t } from "i18next";
 import iconv, { encode } from "iconv-lite";
 import { configureEntityParams } from "mcsmanager-common";
 import path from "path";
 import { CircularBuffer } from "../../common/string_cache";
 import StorageSubsystem from "../../common/system_storage";
 import { STEAM_CMD_PATH } from "../../const";
-import { $t } from "../../i18n";
 import javaManager from "../../service/java_manager";
 import logger from "../../service/log";
 import InstanceCommand from "../commands/base/command";
@@ -86,7 +84,7 @@ const IGNORE_TEXT = [
   "[XRAYMC] ",
   TERM_RESET,
   TERM_TEXT_YELLOW,
-  t("TXT_CODE_c5ed896f"),
+  "此刻瞬时输出内容过长，已拒绝显示...",
   TERM_RESET,
   "\n\n"
 ].join("");
@@ -143,7 +141,7 @@ export default class Instance extends EventEmitter {
   constructor(instanceUuid: string, config: InstanceConfig) {
     super();
 
-    if (!instanceUuid || !config) throw new Error($t("TXT_CODE_instanceConf.initInstanceErr"));
+    if (!instanceUuid || !config) throw new Error("初始化实例失败，唯一标识符或配置参数为空");
 
     // Basic information
     this.instanceStatus = Instance.STATUS_STOP;
@@ -171,20 +169,20 @@ export default class Instance extends EventEmitter {
     // If the instance type changes, default commands and lifecycle events must be reset
     if (cfg?.type && cfg?.type != this.config.type) {
       if (!this.isStoppedOrBusy())
-        throw new Error($t("TXT_CODE_instanceConf.cantModifyInstanceType"));
+        throw new Error("正在运行时无法修改此实例类型");
       configureEntityParams(this.config, cfg, "type", String);
       this.forceExec(new FunctionDispatcher());
     }
 
     if (cfg?.enableRcon != null && cfg?.enableRcon !== this.config.enableRcon) {
-      if (!this.isStoppedOrBusy()) throw new Error($t("TXT_CODE_bdfa3457"));
+      if (!this.isStoppedOrBusy()) throw new Error("运行中状态无法启用或关闭 RCON 协议");
       configureEntityParams(this.config, cfg, "enableRcon", Boolean);
       this.forceExec(new FunctionDispatcher());
     }
 
     if (cfg?.processType && cfg?.processType !== this.config.processType) {
       if (!this.isStoppedOrBusy())
-        throw new Error($t("TXT_CODE_instanceConf.cantModifyProcessType"));
+        throw new Error("正在运行时无法修改此实例进程类型");
       configureEntityParams(this.config, cfg, "processType", String);
       this.forceExec(new FunctionDispatcher());
     }
@@ -194,7 +192,7 @@ export default class Instance extends EventEmitter {
       cfg?.terminalOption?.pty != null &&
       cfg?.terminalOption?.pty !== this.config.terminalOption.pty
     ) {
-      if (!this.isStoppedOrBusy()) throw new Error($t("TXT_CODE_instanceConf.cantModifyPtyModel"));
+      if (!this.isStoppedOrBusy()) throw new Error("正在运行时无法修改PTY模式");
       configureEntityParams(this.config.terminalOption, cfg.terminalOption, "pty", Boolean);
       this.forceExec(new FunctionDispatcher());
     }
@@ -367,7 +365,7 @@ export default class Instance extends EventEmitter {
 
   setLock(bool: boolean) {
     if (this.lock === true && bool === true) {
-      throw new Error($t("TXT_CODE_ca030197"));
+      throw new Error("实例有其他任务正在进行中，无法进行此操作！");
     }
     this.lock = bool;
   }
@@ -397,7 +395,7 @@ export default class Instance extends EventEmitter {
   }
 
   sendConsoleCommand(command: string) {
-    if (!this.process) throw new Error($t("TXT_CODE_command.instanceNotOpen"));
+    if (!this.process) throw new Error("命令执行失败，因为实例实际进程不存在");
     this.process.write(encode(command, this.config.ie));
     this.process.write(this.getCrlfValue());
   }
@@ -452,7 +450,7 @@ export default class Instance extends EventEmitter {
     // Close all lifecycle tasks
     this.stopOutputLoop();
     this.lastProcessCheckAt = Date.now();
-    this.println("INFO", $t("TXT_CODE_70ce6fbb"));
+    this.println("INFO", "实例已停止。");
     this.releaseResources();
     if (this.instanceStatus != Instance.STATUS_STOP) {
       this.instanceStatus = Instance.STATUS_STOP;
@@ -470,16 +468,16 @@ export default class Instance extends EventEmitter {
         this.execPreset("start")
           .then(() => {
             this.autoRestartCount++;
-            this.println($t("TXT_CODE_instanceConf.info"), $t("TXT_CODE_instanceConf.autoRestart"));
+            this.println("信息", "检测到实例关闭，根据主动事件机制，自动重启指令已发出...");
           })
           .catch((err) => {
             this.println(
-              $t("TXT_CODE_instanceConf.error"),
-              $t("TXT_CODE_instanceConf.autoRestartErr", { err: err })
+              "错误",
+              `自动重启错误: ${err}`
             );
           });
       } else {
-        this.println($t("TXT_CODE_instanceConf.error"), $t("TXT_CODE_894b8e52"));
+        this.println("错误", "达到自动重启最大次数上限");
       }
     }
 
@@ -489,7 +487,7 @@ export default class Instance extends EventEmitter {
     const currentTimestamp = new Date().getTime();
     const startThreshold = 2 * 1000;
     if (currentTimestamp - this.startTimestamp < startThreshold) {
-      this.println("ERROR", $t("TXT_CODE_aae2918f"));
+      this.println("ERROR", "实例进程启动失败，请检查启动命令和运行环境等配置！");
     }
   }
 

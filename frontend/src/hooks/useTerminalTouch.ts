@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import { toCopy } from "@/tools/copy";
 import type { IBuffer, IMarker, Terminal } from "@xterm/xterm";
 import { message } from "ant-design-vue";
@@ -125,15 +124,15 @@ export function attachTerminalTouchControls({
 
   const copyButton = document.createElement("button");
   copyButton.type = "button";
-  copyButton.textContent = t("TXT_CODE_13ae6a93");
+  copyButton.textContent = "复制";
 
   const pasteButton = document.createElement("button");
   pasteButton.type = "button";
-  pasteButton.textContent = t("TXT_CODE_43248597");
+  pasteButton.textContent = "粘贴";
 
   const cancelButton = document.createElement("button");
   cancelButton.type = "button";
-  cancelButton.textContent = t("TXT_CODE_abedfd03");
+  cancelButton.textContent = "取消选择";
 
   toolbar.append(copyButton, pasteButton, cancelButton);
   selectionUi.append(startHandle, endHandle, toolbar);
@@ -630,7 +629,7 @@ export function attachTerminalTouchControls({
   pasteButton.addEventListener("click", async () => {
     if (!canPaste()) return;
     if (!navigator.clipboard?.readText) {
-      message.error(t("TXT_CODE_ca07c84c"));
+      message.error("您当前的浏览器不支持自动复制");
       return;
     }
     try {
@@ -639,9 +638,9 @@ export function attachTerminalTouchControls({
       clearSelection();
     } catch (error: any) {
       if (error?.name === "NotAllowedError") {
-        message.error(t("TXT_CODE_2a22c2ff"));
+        message.error("无剪切板权限，请检查您的浏览器设置");
       } else {
-        message.error(error?.message ?? t("TXT_CODE_ca07c84c"));
+        message.error(error?.message ?? "您当前的浏览器不支持自动复制");
       }
     }
   });

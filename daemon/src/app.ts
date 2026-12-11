@@ -6,7 +6,6 @@ import path from "path";
 import { Server, Socket } from "socket.io";
 import { GOLANG_ZIP_PATH, PTY_PATH } from "./const";
 import { globalConfiguration } from "./entity/config";
-import { $t, i18next } from "./i18n";
 import "./service/async_task_service";
 import "./service/async_task_service/quick_install";
 import { checkDependencies } from "./service/dependencies";
@@ -42,9 +41,9 @@ checkDependencies();
 
 // The daemon UI locale is fixed to Simplified Chinese.
 config.language = "zh_cn";
-i18next.changeLanguage("zh_cn");
+
 logger.info("LANGUAGE: zh_cn");
-logger.info($t("TXT_CODE_app.welcome"));
+logger.info("欢迎使用 XRayMC 守护进程");
 
 // Initialize HTTP service
 const koaApp = koa.initKoa();
@@ -67,7 +66,7 @@ if (config.ssl) {
 }
 
 httpServer.on("error", (err) => {
-  logger.error($t("TXT_CODE_app.httpSetupError"));
+  logger.error("HTTP/Socket 服务启动错误，可能是端口被占用，权限不足或网卡设备不可用。");
   logger.error(err);
   process.exit(1);
 });
@@ -90,9 +89,9 @@ const io = new Server(httpServer, {
 // Initialize application instance system
 try {
   InstanceSubsystem.loadInstances();
-  logger.info($t("TXT_CODE_app.instanceLoad", { n: InstanceSubsystem.getInstances().length }));
+  logger.info(`所有应用实例已加载，总计 ${InstanceSubsystem.getInstances().length} 个`);
 } catch (err) {
-  logger.error($t("TXT_CODE_app.instanceLoadError"), err);
+  logger.error("读取本地实例文件失败:", err);
   process.exit(-1);
 }
 
@@ -102,7 +101,7 @@ try {
     fs.chmodSync(PTY_PATH, 0o755);
   } catch (error: any) {
     logger.error(error?.message);
-    logger.error($t("TXT_CODE_a8b245fa"));
+    logger.error("初始化部分模块失败，请检查 daemon/lib 下的文件是否存在或权限是否正常！");
   }
 })();
 
@@ -130,36 +129,36 @@ process.on("unhandledRejection", (reason, p) => {
 });
 
 logger.info("----------------------------");
-logger.info($t("TXT_CODE_app.started"));
-logger.info($t("TXT_CODE_app.doc"));
-let appHost = $t("TXT_CODE_app.host", { port: config.port });
+logger.info("守护进程现已成功启动");
+logger.info("参考文档：XRayMC");
+let appHost = `访问地址: http://localhost:${config.port}`;
 if (config.ssl) appHost = appHost.replace("http", "https");
 logger.info(appHost);
-logger.info($t("TXT_CODE_app.configPathTip", { path: "" }));
-logger.info($t("TXT_CODE_app.password", { key: config.key }));
-logger.info($t("TXT_CODE_app.passwordTip"));
-logger.info($t("TXT_CODE_app.exitTip"));
+logger.info("配置文件：data/Config/global.json");
+logger.info(`访问密钥：${config.key}`);
+logger.info("密钥作为唯一认证方式，请使用 XRayMC 面板的节点功能连接程序");
+logger.info("你可以使用 Ctrl+C 快捷键即可关闭程序");
 logger.info("----------------------------");
 console.log("");
 
 let isExiting = false;
 async function listenExitSig(signal: string, isForce = true) {
   if (isExiting && !isForce) {
-    logger.warn($t("TXT_CODE_6f862823"));
+    logger.warn("程序正在退出中，请稍等...");
     return;
   }
 
   try {
     if (isExiting) {
       // User interrupted the process, now force exit
-      logger.warn($t("TXT_CODE_4ffdc91d", { signal }));
-      logger.info($t("TXT_CODE_app.forcedShutdown"));
+      logger.warn(`收到来自系统的 ${signal} 信号，正在尝试关闭所有实例...`);
+      logger.info("正在强制关闭守护进程");
       await InstanceSubsystem.exit(true); // Force close all instances
       await uploadManager.exit();
-      logger.info($t("TXT_CODE_dff680b7"));
+      logger.info("程序已退出！");
       process.exit(0);
     } else {
-      logger.warn($t("TXT_CODE_4ffdc91d", { signal }));
+      logger.warn(`收到来自系统的 ${signal} 信号，正在尝试关闭所有实例...`);
       isExiting = true;
 
       if (isForce || !config.enableSoftShutdown) {
@@ -174,7 +173,7 @@ async function listenExitSig(signal: string, isForce = true) {
       }
 
       await uploadManager.exit();
-      logger.info($t("TXT_CODE_dff680b7"));
+      logger.info("程序已退出！");
       process.exit(0);
     }
   } catch (err) {

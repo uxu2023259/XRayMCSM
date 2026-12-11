@@ -7,7 +7,6 @@ import { getToken, isAjax } from "../service/passport_service";
 import { getUserByUserName, isTopPermissionByUuid } from "../service/permission_service";
 import validator from "../middleware/validator";
 import { v4 } from "uuid";
-import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 import { getInstancesByUuid } from "../service/instance_service";
 import { toBoolean } from "mcsmanager-common";
@@ -63,7 +62,7 @@ router.put("/update", permission({ level: ROLE.USER }), async (ctx: Koa.Paramete
     const config = ctx.request.body;
     const { passWord, isInit } = config;
     if (!userSystem.validatePassword(passWord))
-      throw new Error($t("TXT_CODE_router.user.passwordCheck"));
+      throw new Error("密码不规范，必须为拥有大小写字母，数字，长度在9到36之间");
     await userSystem.edit(userUuid, { passWord, isInit });
     ctx.body = logout(ctx);
   }

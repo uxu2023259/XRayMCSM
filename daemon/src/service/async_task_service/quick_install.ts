@@ -1,6 +1,5 @@
 import axios, { isAxiosError } from "axios";
 import fs from "fs-extra";
-import { t } from "i18next";
 import path from "path";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
@@ -8,7 +7,6 @@ import { v4 } from "uuid";
 import { getCommonHeaders } from "../../common/network";
 import Instance from "../../entity/instance/instance";
 import InstanceConfig from "../../entity/instance/Instance_config";
-import { $t } from "../../i18n";
 import { getFileManager } from "../file_router_service";
 import { InstanceUpdateAction } from "../instance_update_action";
 import logger from "../log";
@@ -47,7 +45,7 @@ function createSafeDownloadError(error: unknown): Error {
   }
   // Messages, stacks, causes and request/response objects may contain credentials.
   const details = diagnostics.length ? ` (${diagnostics.join(", ")})` : "";
-  return new Error(`${$t("TXT_CODE_9ea5696b")}${details}`);
+  return new Error(`${"下载失败!"}${details}`);
 }
 
 export class QuickInstallTask extends AsyncTask {
@@ -182,7 +180,7 @@ export class QuickInstallTask extends AsyncTask {
       const now = Date.now();
       const PROGRESS_THROTTLE_MS = 1000;
       if (now - this.lastProgressOutput >= PROGRESS_THROTTLE_MS) {
-        const downloadText = t("TXT_CODE_b135e9bd");
+        const downloadText = "下载中...";
         const speed = `${(this.downloadProgress.speed / 1024 / 1024).toFixed(2)} MB/s`;
         this.instance.println(
           "INFO",
@@ -196,7 +194,7 @@ export class QuickInstallTask extends AsyncTask {
 
     this.downloadProgress.percentage = 100;
     this.downloadProgress.downloadedBytes = this.downloadProgress.totalBytes;
-    this.instance.println("INFO", `${t("TXT_CODE_b135e9bd")} 100%`);
+    this.instance.println("INFO", `${"下载中..."} 100%`);
   }
 
   async onStart() {
@@ -205,36 +203,36 @@ export class QuickInstallTask extends AsyncTask {
       this.instance.config.processType === "docker" &&
       this.buildParams?.processType !== "docker"
     ) {
-      this.instance.println("ERROR", $t("TXT_CODE_f8145844"));
+      this.instance.println("ERROR", "无法使用此应用模板重新安装，使用 Docker 容器创建的实例无法重装为普通模板，请选择含 Docker 标签的预设包进行重装。如果你确实需要安装其他模板，请联系管理员手动关闭实例的容器化设置。");
       this.stop();
       return;
     }
 
-    this.instance.println("INFO", $t("TXT_CODE_e166bc2f"));
+    this.instance.println("INFO", "安装任务正在启动...");
 
     const fileManager = getFileManager(this.instance.instanceUuid);
     try {
       this.instance.status(Instance.STATUS_BUSY);
       if (this.isInitInstance) {
         if (this.instance.asynchronousTask) {
-          throw new Error($t("TXT_CODE_5b0e93b5"));
+          throw new Error("无法开始安装，因为有其他的异步任务正在进行，请在终端页先终止其他任务！");
         }
         this.instance.asynchronousTask = this;
       }
 
       if (this.targetLink) {
         await this.download();
-        this.instance.println("INFO", $t("TXT_CODE_e4a926bf"));
+        this.instance.println("INFO", "正在解压文件...");
         if (this.extName === ".zip") {
           const isOk = await fileManager.unzip(this.TMP_ZIP_NAME, ".", "UTF-8");
           if (!isOk) {
-            this.error(new Error($t("TXT_CODE_quick_install.unzipError")));
+            this.error(new Error("解压文件失败"));
             return;
           }
         }
       }
 
-      this.instance.println("INFO", $t("TXT_CODE_9df98e2"));
+      this.instance.println("INFO", "正在构建配置...");
       let config: Partial<IGlobalInstanceConfig>;
       if (this.buildParams?.startCommand || !fs.existsSync(this.ZIP_CONFIG_JSON)) {
         config = this.buildParams || {};
@@ -243,7 +241,7 @@ export class QuickInstallTask extends AsyncTask {
       }
 
       logger.info(
-        t("TXT_CODE_e5ba712d"),
+        "正在以预设包的方式构建服务器：",
         this.instance.config.nickname,
         this.instance.instanceUuid
       );
@@ -252,27 +250,27 @@ export class QuickInstallTask extends AsyncTask {
       // Preset metadata and archive configs are administrator-trusted inputs, not tenant patches.
       this.instance.parameters(config, true);
 
-      this.instance.println("INFO", $t("TXT_CODE_4eccdde8"));
+      this.instance.println("INFO", "配置构建成功！");
 
       if (this.instance?.config?.updateCommand) {
         try {
-          this.instance.println("INFO", $t("TXT_CODE_e577c77c"));
+          this.instance.println("INFO", "正在更新实例...");
           this.updateTask = new InstanceUpdateAction(this.instance);
           await this.updateTask.start();
           await this.updateTask.wait();
-          this.instance.println("INFO", $t("TXT_CODE_9b4985d3"));
-          this.instance.println("INFO", $t("TXT_CODE_1562f6cf"));
+          this.instance.println("INFO", "实例更新成功！");
+          this.instance.println("INFO", "所有安装操作均已执行完成，请尝试启动实例...");
         } catch (error: any) {
           this.instance.println(
             "ERROR",
             `\n========================================
-${$t("TXT_CODE_47d56d0d")}
+${"实例更新失败！原因："}
 ${error?.message}
 ========================================\n`
           );
         }
       } else {
-        this.instance.println("INFO", $t("TXT_CODE_1562f6cf"));
+        this.instance.println("INFO", "所有安装操作均已执行完成，请尝试启动实例...");
       }
 
       this.stop();

@@ -1,5 +1,4 @@
 import fs from "fs-extra";
-import { $t } from "../../i18n";
 import disk_limit_service from "../../service/disk_limit_service";
 import Instance from "../instance/instance";
 import InstanceCommand from "./base/command";
@@ -19,7 +18,7 @@ export default abstract class AbsStartCommand extends InstanceCommand {
 
   async exec(instance: Instance) {
     if (instance.status() !== Instance.STATUS_STOP)
-      return instance.failure(new StartupError($t("TXT_CODE_start.instanceNotDown")));
+      return instance.failure(new StartupError("实例未处于关闭状态，无法再进行启动"));
 
     // Create the instance directory if it doesn't exist
     if (!fs.existsSync(instance.absoluteCwdPath())) {
@@ -37,19 +36,19 @@ export default abstract class AbsStartCommand extends InstanceCommand {
         const endTime = instance.config.endTime;
         if (endTime) {
           if (endTime <= instance.startTimestamp) {
-            throw new Error($t("TXT_CODE_start.instanceMaturity"));
+            throw new Error("实例使用到期时间已到，无法再启动实例");
           }
         }
       }
 
-      instance.println("INFO", $t("TXT_CODE_start.startInstance"));
+      instance.println("INFO", "正在启动...");
 
       // prevent the dead-loop from starting
       await this.sleep();
 
       // check the disk space
       if (instance.config.docker?.maxSpace && instance.config.docker.maxSpace > 0) {
-        instance.println("INFO", $t("TXT_CODE_2d7b8a91"));
+        instance.println("INFO", "正在计算已使用的储存空间，请耐心等待...");
         const result = await disk_limit_service.checkDiskNow(
           {
             instance,
@@ -60,21 +59,12 @@ export default abstract class AbsStartCommand extends InstanceCommand {
         );
         if (result?.isFull) {
           throw new StartupError(
-            $t(
-              "TXT_CODE_e5938389",
-              {
-                storageLimit: result?.storageLimit,
-                storageUsage: result?.storageUsage
-              }
-            )
+            `无法启动！储存空间不足，您的储存额度为 ${result?.storageLimit}GB，当前已使用 ${result?.storageUsage}GB`
           );
         } else {
           instance.println(
             "INFO",
-            $t("TXT_CODE_85e29331", {
-              storageUsage: result?.storageUsage,
-              storageLimit: result?.storageLimit
-            })
+            `储存空间充足，当前已使用 ${result?.storageUsage}GB/${result?.storageLimit}GB`
           );
         }
       }

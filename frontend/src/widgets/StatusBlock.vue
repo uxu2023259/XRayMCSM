@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { useOverviewInfo } from "@/hooks/useOverviewInfo";
-import { t } from "@/lang/i18n";
 import { getProgressStrokeColor } from "@/tools/progressColor";
 import type { LayoutCard } from "@/types";
 import { computed } from "vue";
@@ -59,25 +58,25 @@ const computedStatusList = computed<StatusItem[]>(() => {
   return [
     {
       type: "node",
-      title: t("TXT_CODE_4b7eba50"),
+      title: "在线节点 / 总节点",
       available: s?.remoteCount?.available ?? 0,
       total: s?.remoteCount?.total ?? 0
     },
     {
       type: "instance",
-      title: t("TXT_CODE_8201d2c6"),
+      title: "正在运行数 / 全部实例总数",
       running: s.runningInstance,
       total: s.totalInstance
     },
     {
       type: "users",
-      title: t("TXT_CODE_871fb0d6"),
+      title: "登录失败次数 : 登录成功次数",
       loginFailed: s.record.loginFailed,
       logined: s.record.logined
     },
     {
       type: "system",
-      title: t("TXT_CODE_f4244bbf"),
+      title: "面板主机 CPU，RAM 使用率",
       cpuPercent: s.cpu,
       memUsedPercent,
       memUsedGB,
@@ -94,7 +93,7 @@ const systemBars = computed(() => {
   return [
     { label: "CPU", percent: s.cpuPercent },
     {
-      label: t("TXT_CODE_593ee330"),
+      label: "内存",
       percent: s.memUsedPercent,
       detail: `${s.memUsedGB} GB / ${s.memTotalGB} GB`
     }

@@ -2,7 +2,6 @@
 import { useDeleteInstanceDialog } from "@/components/fc/index";
 import { useAppRouters } from "@/hooks/useAppRouters";
 import { verifyEULA } from "@/hooks/useInstance";
-import { t } from "@/lang/i18n";
 import { openInstance, restartInstance, stopInstance } from "@/services/apis/instance";
 import { formatMemoryUsage } from "@/tools/memory";
 import { parseTimestamp } from "@/tools/time";
@@ -47,15 +46,15 @@ const actions = {
     const flag = await verifyEULA(instanceId ?? "", daemonId ?? "");
     if (!flag) return;
     await executeOpen(operationConfig);
-    message.success(t("TXT_CODE_e13abbb1"));
+    message.success("实例已运行");
   },
   stop: async () => {
     await executeStop(operationConfig);
-    message.success(t("TXT_CODE_efb6d377"));
+    message.success("实例已停止运行");
   },
   restart: async () => {
     await executeRestart(operationConfig);
-    message.success(t("TXT_CODE_efb6d377"));
+    message.success("实例已停止运行");
   }
 };
 
@@ -74,7 +73,7 @@ const execInstanceAction = async (actName: "start" | "stop" | "restart") => {
 const tryDeleteInstance = async () => {
   const deleteInstanceResult = await useDeleteInstanceDialog(instanceId || "", daemonId || "");
   if (!deleteInstanceResult) return;
-  message.success(t("TXT_CODE_f486dbb4"));
+  message.success("实例删除成功");
   refreshList();
 };
 
@@ -103,7 +102,7 @@ const toInstanceTerminal = async () => {
       <span v-else :style="{ fontWeight: 'bold' }">
         {{ record.name }}
         <span class="node-state-text" :class="{ unavailable: !node.available }">
-          ({{ node.available ? t("TXT_CODE_823bfe63") : t("TXT_CODE_66ce073e") }})
+          ({{ node.available ? "在线" : "离线" }})
         </span>
       </span>
     </template>
@@ -119,8 +118,8 @@ const toInstanceTerminal = async () => {
         "
       >
         {{
-          t(String(INSTANCE_STATUS[props.targetInstanceInfo?.status ?? -1])) ||
-          t("TXT_CODE_c8333afa")
+          INSTANCE_STATUS[props.targetInstanceInfo?.status ?? -1] ||
+          "未知状态"
         }}
       </a-tag>
     </template>
@@ -159,7 +158,7 @@ const toInstanceTerminal = async () => {
           :loading="openLoading"
           @click.stop="execInstanceAction('start')"
         >
-          {{ t("TXT_CODE_57245e94") }}
+          {{ "开启" }}
         </a-button>
         <a-button
           v-if="record.inst.moreInfo?.isRunning"
@@ -167,7 +166,7 @@ const toInstanceTerminal = async () => {
           :loading="stopLoading"
           @click.stop="execInstanceAction('stop')"
         >
-          {{ t("TXT_CODE_b1dedda3") }}
+          {{ "关闭" }}
         </a-button>
         <a-button
           size="small"
@@ -175,13 +174,13 @@ const toInstanceTerminal = async () => {
           :loading="restartLoading"
           @click.stop="execInstanceAction('restart')"
         >
-          {{ t("TXT_CODE_47dcfa5") }}
+          {{ "重启" }}
         </a-button>
         <a-button size="small" @click.stop="toInstanceTerminal()">
-          {{ t("TXT_CODE_524e3036") }}
+          {{ "终端" }}
         </a-button>
         <a-button size="small" danger @click.stop="tryDeleteInstance()">
-          {{ t("TXT_CODE_a0e19f38") }}
+          {{ "删除实例" }}
         </a-button>
       </a-space>
     </template>

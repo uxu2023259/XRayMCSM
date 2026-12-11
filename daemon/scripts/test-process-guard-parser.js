@@ -87,7 +87,6 @@ function testProcessOutputListenerIsolation() {
           default: { info: () => undefined, warn: () => undefined, error: (message) => listenerErrors.push(message) }
         };
       }
-      if (moduleName === "i18next") return { t: () => "" };
       if (moduleName.includes("mcsmanager-common")) return { configureEntityParams: () => undefined };
       if (moduleName.includes("i18n")) return { $t: () => "" };
       return { __esModule: true, default: class {} };

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import CardPanel from "@/components/CardPanel.vue";
 import type { LayoutCard } from "@/types/index";
 import { Empty } from "ant-design-vue";
@@ -18,12 +17,12 @@ const imgList = getMetaValue<{ url: string }[]>("images", []);
     <a-carousel v-if="imgList.length !== 0" class="h-100" arrows autoplay :adaptive-height="false">
       <template #prevArrow>
         <div class="custom-slick-arrow" style="left: 10px; z-index: 1">
-          {{ t("TXT_CODE_c14b2ea3") }}
+          {{ "返回" }}
         </div>
       </template>
       <template #nextArrow>
         <div class="custom-slick-arrow" style="right: 10px">
-          {{ t("TXT_CODE_5e9022f8") }}
+          {{ "下一步" }}
         </div>
       </template>
       <div v-for="item in imgList" :key="item.url" class="h-100">
@@ -34,7 +33,7 @@ const imgList = getMetaValue<{ url: string }[]>("images", []);
       <template #body>
         <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE">
           <template #description>
-            <span>{{ t("TXT_CODE_635d051") }}</span>
+            <span>{{ "暂无图片" }}</span>
           </template>
         </a-empty>
       </template>

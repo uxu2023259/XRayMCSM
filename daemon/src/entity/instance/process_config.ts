@@ -3,7 +3,6 @@ import path from "path";
 import properties from "properties";
 import toml from "smol-toml";
 import yaml from "yaml";
-import { $t } from "../../i18n";
 
 const CONFIG_FILE_ENCODE = "utf-8";
 const LONG_MAGIC_PREFIX = "<__long__>";
@@ -94,7 +93,7 @@ export class ProcessConfig {
       text = object.toString();
     }
     if (!text && this.iProcessConfig.type !== "txt")
-      throw new Error($t("TXT_CODE_process_config.writEmpty"));
+      throw new Error("写入内容为空，可能是配置文件类型不支持");
     fs.writeFileSync(this.iProcessConfig.path, text, { encoding: CONFIG_FILE_ENCODE });
   }
 

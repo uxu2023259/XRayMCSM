@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { type FormInstance } from "ant-design-vue";
@@ -35,26 +34,26 @@ const columns = computed<AntColumnsType[]>(() => [
   {
     align: "center" as const,
     dataIndex: "PathOnHost",
-    title: t("TXT_CODE_e4a82ac7"),
-    placeholder: t("TXT_CODE_1d8ece48")
+    title: "宿主机路径",
+    placeholder: "示例：/dev/ttyUSB0"
   },
   {
     align: "center" as const,
     dataIndex: "PathInContainer",
-    title: t("TXT_CODE_ef6115b7"),
-    placeholder: t("TXT_CODE_1d8ece49")
+    title: "容器内路径",
+    placeholder: "示例：/dev/ttyUSB0（可空）"
   },
   {
     align: "center" as const,
     dataIndex: "CgroupPermissions",
-    title: t("TXT_CODE_511aea70"),
-    placeholder: t("TXT_CODE_7595d100")
+    title: "权限",
+    placeholder: "示例：rwm（可空）"
   },
   {
     align: "center" as const,
     key: "operation",
     dataIndex: "operation",
-    title: t("TXT_CODE_fe731dfc")
+    title: "操作"
   }
 ]);
 
@@ -108,9 +107,9 @@ onMounted(() => {
     centered
     width="1300px"
     :mask-closable="false"
-    :title="props.title || t('TXT_CODE_b3a60c78')"
-    :ok-text="t('TXT_CODE_d507abff')"
-    :cancel-text="t('TXT_CODE_a0451c97')"
+    :title="props.title || '设备'"
+    :ok-text="'确定'"
+    :cancel-text="'取消'"
     @ok="submit"
     @cancel="cancel"
   >
@@ -122,7 +121,7 @@ onMounted(() => {
 
       <div class="flex justify-end mb-20">
         <a-button @click="operation('add')">
-          {{ t("TXT_CODE_dfc17a0c") }}
+          {{ "新增配置" }}
         </a-button>
       </div>
 
@@ -187,11 +186,11 @@ onMounted(() => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                  :aria-label="t('TXT_CODE_ecbd7449')"
-                  :title="t('TXT_CODE_ecbd7449')"
+                  :aria-label="'删除'"
+                  :title="'删除'"
                     danger
                     @click="operation('del', index)"
-                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
+                  >{{ "删除" }}</a-button>
                 </div>
               </div>
             </template>

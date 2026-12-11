@@ -12,7 +12,6 @@ vi.mock("../../common/compress", () => ({
 vi.mock("../../entity/config", () => ({
   globalConfiguration: { config: { maxZipFileSize: 5 } }
 }));
-vi.mock("../../i18n", () => ({ $t: (key: string) => key, i18next: { language: "en" } }));
 vi.mock("../log", () => ({ default: { warn: vi.fn() } }));
 
 let temporaryRoot = "";

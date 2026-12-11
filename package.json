@@ -9,15 +9,11 @@
     "install-dependents": "cd daemon && npm install && cd ../panel && npm install && cd ../frontend && npm install",
     "dev": "npm run all",
     "all": "concurrently -n Daemon,Frontend,Panel -c cyan,magenta,green -p name \"npm run dev --prefix daemon\" \"npm run dev --prefix frontend\" \"npm run dev --prefix panel\"",
-    "i18n": "i18next-scanner --config i18-scanner.config.js",
-    "sort-lang-keys": "node scripts/sort-lang-key.mjs",
-    "preview-build": "cd common && npm install && npm run build",
-    "scan-useless-key": "node scripts/useless-key-scanner.mjs ./languages zh_CN.json . \".js,.ts,.vue,.tsx,.jsx\" \"node_modules/\""
+    "preview-build": "cd common && npm install && npm run build"
   },
   "dependencies": {
     "async-mutex": "^0.5.0",
-    "crc": "^4.3.2",
-    "i18next-scanner": "^4.4.0"
+    "crc": "^4.3.2"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -1,6 +1,5 @@
 import { router, type RouterMetaInfo } from "@/config/router";
 import { useAppRouters } from "@/hooks/useAppRouters";
-import { t } from "@/lang/i18n";
 import { logoutUser } from "@/services/apis/index";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import { useAppToolsStore } from "@/stores/useAppToolsStore";
@@ -93,7 +92,7 @@ export function useHeaderMenus() {
   const appMenus = computed<HeaderAction[]>(() => {
     return [
       {
-        title: t("TXT_CODE_8c3164c9"),
+        title: "个人资料",
         click: () => {
           appTools.showUserInfoDialog = true;
         },
@@ -101,13 +100,13 @@ export function useHeaderMenus() {
         onlyPC: false
       },
       {
-        title: t("TXT_CODE_2c69ab15"),
+        title: "退出",
         click: async () => {
           Modal.confirm({
-            title: t("TXT_CODE_9654b91c"),
+            title: "确定要退出当前用户吗？",
             async onOk() {
               await execute();
-              message.success(t("TXT_CODE_11673d8c"));
+              message.success("成功退出登录!");
               setTimeout(() => (window.location.href = "/"), 400);
             }
           });

@@ -8,7 +8,6 @@ import { Throttle } from "stream-throttle";
 import { v4 } from "uuid";
 import { getCommonHeaders } from "../common/network";
 import { globalConfiguration } from "../entity/config";
-import { $t } from "../i18n";
 import FileManager from "./system_file";
 
 export const DOWNLOAD_STATUS = {
@@ -47,7 +46,7 @@ class DownloadManager {
     fallbackUrl?: string
   ): Promise<void> {
     if (this.tasks.some((task) => task.path === targetPath && task.status === DOWNLOAD_STATUS.DOWNLOADING))
-      return Promise.reject(new Error($t("TXT_CODE_2bda9d65")));
+      return Promise.reject(new Error("已经有一个下载请求在这个位置下载文件了！"));
 
     const task: DownloadTask = {
       id: v4(),
@@ -72,10 +71,10 @@ class DownloadManager {
   ) {
     const urls = [url, ...(fallbackUrl && fallbackUrl !== url ? [fallbackUrl] : [])];
     try {
-      if (!fileManager.checkPath(targetPath)) throw new Error($t("TXT_CODE_system_file.illegalAccess"));
+      if (!fileManager.checkPath(targetPath)) throw new Error("非法访问路径");
       await fs.ensureDir(path.dirname(targetPath));
       if (await this.pathExistsByLstat(targetPath))
-        throw new Error($t("TXT_CODE_system_file.destinationExists"));
+        throw new Error("目标文件或目录已存在");
 
       for (let index = 0; index < urls.length; index++) {
         const stagingPath = fileManager.createStagingPath(targetPath, "download");
@@ -90,7 +89,7 @@ class DownloadManager {
           await this.writeResponse(response.data, task, stagingPath);
 
           if (task.total > 0 && task.current !== task.total) {
-            throw new Error($t("TXT_CODE_system_file.downloadLengthMismatch"));
+            throw new Error("下载文件大小与预期不符");
           }
 
           const file = await open(stagingPath, "r+");
@@ -118,7 +117,7 @@ class DownloadManager {
     } catch (error: any) {
       if (task.controller.signal.aborted) {
         task.status = DOWNLOAD_STATUS.ERROR;
-        task.error = $t("TXT_CODE_file_router.downloadCancelled");
+        task.error = "下载已取消";
         return;
       }
       task.status = DOWNLOAD_STATUS.ERROR;

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useAppRouters } from "@/hooks/useAppRouters";
-import { t } from "@/lang/i18n";
 import { imageList } from "@/services/apis/envImage";
 import { arrayFilter } from "@/tools/array";
 import type { DefaultOptionType } from "ant-design-vue/es/select";
@@ -33,12 +32,12 @@ const loadImages = async () => {
   loading.value = true;
   dockerImages.value = arrayFilter([
     {
-      label: props.isAllowText ?? t("TXT_CODE_79d4205"),
+      label: props.isAllowText ?? "空",
       value: "",
       condition: () => props.isAllowEmpty
     },
     {
-      label: t("TXT_CODE_435f4975"),
+      label: "使用 Docker Hub 中的镜像",
       value: IMAGE_DEFINE.EDIT
     }
   ]);
@@ -90,7 +89,7 @@ const selectImage = (row: DefaultOptionType) => {
       :value="modelValue"
       size="large"
       style="width: 100%"
-      :placeholder="t('TXT_CODE_3bb646e4')"
+      :placeholder="'请选择'"
       :loading="loading"
       @focus="loadImages"
       @update:value="(v: any) => emit('update:modelValue', v)"
@@ -105,7 +104,7 @@ const selectImage = (row: DefaultOptionType) => {
   <template v-else>
     <a-input
       :value="modelValue"
-      :placeholder="t('TXT_CODE_d7638d7b')"
+      :placeholder="'必填，列如：eclipse-temurin:24'"
       @update:value="(v: string) => emit('update:modelValue', v)"
     />
   </template>

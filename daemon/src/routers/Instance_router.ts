@@ -15,7 +15,6 @@
 import fs from "fs-extra";
 import path from "path";
 import Instance from "../entity/instance/instance";
-import { $t } from "../i18n";
 import logger from "../service/log";
 import * as protocol from "../service/protocol";
 import { routerApp } from "../service/router_app";
@@ -165,7 +164,7 @@ routerApp.on("instance/detail", async (ctx, data) => {
   try {
     const instanceUuid = data.instanceUuid;
     const instance = InstanceSubsystem.getInstance(instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     let processInfo = null;
     let space = 0;
     try {
@@ -222,18 +221,12 @@ routerApp.on("instance/forward", (ctx, data) => {
     // InstanceSubsystem.getInstance(targetInstanceUuid);
     if (isforward) {
       logger.info(
-        $t("TXT_CODE_Instance_router.requestIO", {
-          id: ctx.socket.id,
-          targetInstanceUuid: targetInstanceUuid
-        })
+        `会话 ${ctx.socket.id} 请求转发实例 ${targetInstanceUuid} IO 流`
       );
       InstanceSubsystem.forward(targetInstanceUuid, ctx.socket);
     } else {
       logger.info(
-        $t("TXT_CODE_Instance_router.cancelIO", {
-          id: ctx.socket.id,
-          targetInstanceUuid: targetInstanceUuid
-        })
+        `会话 ${ctx.socket.id} 请求取消转发实例 ${targetInstanceUuid} IO 流`
       );
       InstanceSubsystem.stopForward(targetInstanceUuid, ctx.socket);
     }
@@ -254,14 +247,14 @@ routerApp.on("instance/open", async (ctx, data) => {
       nickname: instance?.config.nickname
     });
     try {
-      if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+      if (!instance) throw new Error("目标实例不存在！");
       await instance.execPreset("start");
       instance.autoRestartCount = 0;
       if (!disableResponse) protocol.msg(ctx, "instance/open", { instanceUuid, instances });
     } catch (err: any) {
       if (!disableResponse) {
         logger.error(
-          $t("TXT_CODE_Instance_router.openInstanceErr", { instanceUuid: instanceUuid }),
+          `实例${instanceUuid}启动时错误: `,
           err
         );
         protocol.error(ctx, "instance/open", {
@@ -285,7 +278,7 @@ routerApp.on("instance/stop", async (ctx, data) => {
       nickname: instance?.config.nickname
     });
     try {
-      if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+      if (!instance) throw new Error("目标实例不存在！");
       await instance.execPreset("stop");
       //Note: Removing this reply will cause the front-end response to be slow, because the front-end will wait for the panel-side message to be forwarded
       if (!disableResponse) protocol.msg(ctx, "instance/stop", { instanceUuid, instances });
@@ -311,7 +304,7 @@ routerApp.on("instance/restart", async (ctx, data) => {
       nickname: instance?.config.nickname
     });
     try {
-      if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+      if (!instance) throw new Error("目标实例不存在！");
       await instance.execPreset("restart");
       if (!disableResponse) protocol.msg(ctx, "instance/restart", { instanceUuid, instances });
     } catch (err: any) {
@@ -357,7 +350,7 @@ routerApp.on("instance/command", async (ctx, data) => {
   const command = data.command || "";
   const instance = InstanceSubsystem.getInstance(instanceUuid);
   try {
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     await instance.execPreset("command", command);
     if (!disableResponse) protocol.msg(ctx, "instance/command", { instanceUuid });
   } catch (err: any) {
@@ -373,8 +366,8 @@ routerApp.on("instance/delete", (ctx, data) => {
   try {
     const instances = instanceUuids.map((instanceUuid: string) => {
       const instance = InstanceSubsystem.getInstance(instanceUuid);
-      if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
-      if (instance.status() !== Instance.STATUS_STOP) throw new Error($t("TXT_CODE_fb547313"));
+      if (!instance) throw new Error("目标实例不存在！");
+      if (instance.status() !== Instance.STATUS_STOP) throw new Error("请确保实例处于停止状态再删除！");
       return {
         instanceUuid: instance.instanceUuid,
         nickname: instance.config.nickname
@@ -407,11 +400,7 @@ routerApp.on("instance/asynchronous", (ctx, data) => {
   }
 
   logger.info(
-    $t("TXT_CODE_Instance_router.performTasks", {
-      id: ctx.socket.id,
-      uuid: instanceUuid,
-      taskName: taskName
-    })
+    `会话 ${ctx.socket.id} 要求实例 ${instanceUuid} 执行异步 ${taskName} 异步任务`
   );
 
   // Instance software update via Command
@@ -421,12 +410,7 @@ routerApp.on("instance/asynchronous", (ctx, data) => {
       .then(() => {})
       .catch((err) => {
         logger.error(
-          $t("TXT_CODE_Instance_router.performTasksErr", {
-            uuid: instance.instanceUuid,
-            taskName: taskName,
-            nickname: instance.config.nickname,
-            err: err
-          })
+          `实例 ${instance.instanceUuid} ${taskName} 异步任务执行异常: ${err}`
         );
       });
     return protocol.response(ctx, true);
@@ -461,7 +445,7 @@ routerApp.on("instance/stop_asynchronous", (ctx, data) => {
     return protocol.error(
       ctx,
       "instance/stop_asynchronous",
-      $t("TXT_CODE_Instance_router.taskEmpty")
+      "无异步任务正在运行"
     );
   }
 
@@ -494,7 +478,7 @@ routerApp.on("instance/process_config/list", (ctx, data) => {
   const result: any[] = [];
   try {
     const instance = InstanceSubsystem.getInstance(instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     const fileManager = new FileManager(instance.absoluteCwdPath());
     for (const filePath of files) {
       if (fileManager.check(filePath)) {
@@ -518,9 +502,9 @@ routerApp.on("instance/process_config/file", (ctx, data) => {
   const fileType = data.type;
   try {
     const instance = InstanceSubsystem.getInstance(instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     const fileManager = new FileManager(instance.absoluteCwdPath());
-    if (!fileManager.check(fileName)) throw new Error($t("TXT_CODE_Instance_router.accessFileErr"));
+    if (!fileManager.check(fileName)) throw new Error("文件不存在或路径错误，文件访问被拒绝");
     const filePath = path.normalize(path.join(instance.absoluteCwdPath(), fileName));
     const processConfig = new ProcessConfig({
       fileName: fileName,
@@ -552,7 +536,7 @@ routerApp.on("instance/outputlog", async (ctx, data) => {
       const text = await fs.readFile(filePath, { encoding: "utf-8" });
       return protocol.response(ctx, text);
     }
-    protocol.responseError(ctx, new Error($t("TXT_CODE_Instance_router.terminalLogNotExist")), {
+    protocol.responseError(ctx, new Error("终端日志文件不存在"), {
       disablePrint: true
     });
   } catch (err: any) {

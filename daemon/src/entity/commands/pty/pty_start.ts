@@ -7,7 +7,6 @@ import path from "path";
 import { Writable } from "stream";
 import { v4 } from "uuid";
 import { PTY_PATH } from "../../../const";
-import { $t } from "../../../i18n";
 import logger from "../../../service/log";
 import { getRunAsUserParams } from "../../../tools/system_user";
 import Instance from "../../instance/instance";
@@ -244,17 +243,17 @@ export default class PtyStartCommand extends AbsStartCommand {
       instance.config.oe = "utf-8";
     }
     if (!instance.config.startCommand || !instance.hasCwdPath())
-      throw new StartupError($t("TXT_CODE_pty_start.cmdErr"));
+      throw new StartupError("启动命令，输入输出编码或工作目录为空值");
     if (!fs.existsSync(instance.absoluteCwdPath())) fs.mkdirpSync(instance.absoluteCwdPath());
     if (!path.isAbsolute(path.normalize(instance.absoluteCwdPath())))
-      throw new StartupError($t("TXT_CODE_pty_start.mustAbsolutePath"));
+      throw new StartupError("仿真终端启动工作目录必须使用绝对路径，请前往实例设置界面重新设置工作路径为绝对路径");
 
     // PTY mode correctness check
-    logger.info($t("TXT_CODE_pty_start.startPty", { source: "" }));
+    logger.info(`会话 ${""}: 请求开启实例，模式为仿真终端`);
     let checkPtyEnv = true;
 
     if (!fs.existsSync(PTY_PATH)) {
-      instance.println("ERROR", $t("TXT_CODE_pty_start.startErr"));
+      instance.println("ERROR", "仿真终端模式失败，可能是依赖程序不存在，已自动降级到普通终端模式...");
       checkPtyEnv = false;
     }
 
@@ -277,7 +276,7 @@ export default class PtyStartCommand extends AbsStartCommand {
     }
 
     if (commandList.length === 0)
-      return instance.failure(new StartupError($t("TXT_CODE_pty_start.cmdEmpty")));
+      return instance.failure(new StartupError("无法启动实例，启动命令为空"));
 
     const pipeId = v4();
     const pipeLinuxDir = "/tmp/mcsmanager-instance-pipe";
@@ -304,17 +303,17 @@ export default class PtyStartCommand extends AbsStartCommand {
     ];
 
     logger.info("----------------");
-    logger.info($t("TXT_CODE_pty_start.sourceRequest", { source: "" }));
-    logger.info($t("TXT_CODE_pty_start.instanceUuid", { instanceUuid: instance.instanceUuid }));
-    logger.info($t("TXT_CODE_pty_start.startCmd", { cmd: commandList.join(" ") }));
-    logger.info($t("TXT_CODE_pty_start.ptyPath", { path: PTY_PATH }));
-    logger.info($t("TXT_CODE_pty_start.ptyParams", { param: ptyParameter.join(" ") }));
-    logger.info($t("TXT_CODE_pty_start.ptyCwd", { cwd: instance.absoluteCwdPath() }));
-    logger.info($t("TXT_CODE_general_start.runAs", { user: runAsConfig.runAsName }));
+    logger.info(`会话 ${""}: 请求开启实例.`);
+    logger.info(`实例标识符: [${instance.instanceUuid}]`);
+    logger.info(`启动命令: ${commandList.join(" ")}`);
+    logger.info(`PTY 路径: ${PTY_PATH}`);
+    logger.info(`PTY 参数: ${ptyParameter.join(" ")}`);
+    logger.info(`工作目录: ${instance.absoluteCwdPath()}`);
+    logger.info(`尝试使用系统用户启动子进程，用户名：${runAsConfig.runAsName}`);
     logger.info("----------------");
 
     if (runAsConfig.isEnableRunAs) {
-      instance.println("INFO", $t("TXT_CODE_ba09da46", { name: runAsConfig.runAsName }));
+      instance.println("INFO", `正在尝试使用 Linux 用户 ${runAsConfig.runAsName} 启动子进程...`);
     }
 
     instance.println("INFO", "> " + commandList.join(" "));
@@ -336,13 +335,16 @@ export default class PtyStartCommand extends AbsStartCommand {
     if (!subProcess || !subProcess.pid) {
       instance.println(
         "ERROR",
-        $t("TXT_CODE_pty_start.pidErr", {
-          startCommand: commandList.join(" "),
-          path: PTY_PATH,
-          params: JSON.stringify(ptyParameter)
-        })
+        `检测到进程启动失败，其可能的原因是：
+1. 实例启动命令编写错误，请前往实例设置界面检查启动命令与参数。
+2. 系统主机环境不正确或缺少环境，比如缺少 Java 环境等。
+
+启动命令：
+${commandList.join(" ")}
+
+请将此信息报告给管理员，技术人员或自行排查故障。`
       );
-      throw new StartupError($t("TXT_CODE_pty_start.instanceStartErr"));
+      throw new StartupError("实例启动失败，请检查启动命令，主机环境和配置文件等");
     }
 
     // create process adapter
@@ -357,24 +359,24 @@ export default class PtyStartCommand extends AbsStartCommand {
     if (subProcess.exitCode !== null || processAdapter.pid == null || processAdapter.pid === 0) {
       instance.println(
         "ERROR",
-        $t("TXT_CODE_pty_start.pidErr", {
-          startCommand: commandList.join(" "),
-          path: PTY_PATH,
-          params: JSON.stringify(ptyParameter)
-        })
+        `检测到进程启动失败，其可能的原因是：
+1. 实例启动命令编写错误，请前往实例设置界面检查启动命令与参数。
+2. 系统主机环境不正确或缺少环境，比如缺少 Java 环境等。
+
+启动命令：
+${commandList.join(" ")}
+
+请将此信息报告给管理员，技术人员或自行排查故障。`
       );
-      throw new StartupError($t("TXT_CODE_pty_start.instanceStartErr"));
+      throw new StartupError("实例启动失败，请检查启动命令，主机环境和配置文件等");
     }
 
     // generate open event
     instance.started(processAdapter);
 
     logger.info(
-      $t("TXT_CODE_pty_start.startSuccess", {
-        instanceUuid: instance.instanceUuid,
-        pid: ptySubProcessCfg.pid
-      })
+      `实例 ${instance.instanceUuid} 成功启动 PID: ${ptySubProcessCfg.pid}`
     );
-    instance.println("INFO", $t("TXT_CODE_b50ffba8"));
+    instance.println("INFO", "实例已启动...");
   }
 }

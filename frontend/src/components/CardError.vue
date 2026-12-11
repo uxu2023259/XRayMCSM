@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { t } from "@/lang/i18n";
 
 defineProps<{
   title: string;
@@ -15,12 +14,12 @@ defineProps<{
         <div class="">
           <div>
             <a-typography-paragraph>
-              {{ t("TXT_CODE_4e627613") }}
+              {{ "此卡片运行错误，请刷新网页重试" }}
             </a-typography-paragraph>
 
             <a-typography-paragraph>
               <div>
-                {{ t("TXT_CODE_9c95b60f") }}
+                {{ "错误信息：" }}
               </div>
               <pre>{{ error.message ? error.message : error }}</pre>
             </a-typography-paragraph>

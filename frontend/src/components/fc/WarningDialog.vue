@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import type { MountComponent } from "@/types";
-import { t } from "@/lang/i18n";
 
 interface Props extends MountComponent {
   title: string;
@@ -25,7 +24,7 @@ const openDialog = () => {
 
 const cancel = () => {
   open.value = false;
-  reject(new Error(t("TXT_CODE_1b7a8832")));
+  reject(new Error("已取消操作！"));
   if (props.destroyComponent) props.destroyComponent();
 };
 
@@ -73,9 +72,9 @@ defineExpose({
           </div>
           <div class="flex justify-center">
             <a-button class="mr-12" danger :disabled="!checkbox" @click="confirm">
-              {{ t("TXT_CODE_d507abff") }}
+              {{ "确定" }}
             </a-button>
-            <a-button @click="cancel">{{ t("TXT_CODE_a0451c97") }}</a-button>
+            <a-button @click="cancel">{{ "取消" }}</a-button>
           </div>
         </div>
       </div>

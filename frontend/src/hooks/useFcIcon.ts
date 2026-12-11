@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import { h } from "vue";
 
 export function getLoadingIcon(fontSize = 24) {
@@ -9,6 +8,6 @@ export function getLoadingIcon(fontSize = 24) {
     style: {
       fontSize: `${fontSize}px`
     }
-  }, t("TXT_CODE_b197be11"));
+  }, "数据加载中...");
   return label;
 }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { $t as t } from "@/lang/i18n";
 import CardPanel from "@/components/CardPanel.vue";
 import type { LayoutCard } from "@/types/index";
 import { Empty } from "ant-design-vue";
@@ -59,7 +58,7 @@ onMounted(() => {
       <template #body>
         <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE">
           <template #description>
-            <span>{{ t("TXT_CODE_6239c6b6") }}</span>
+            <span>{{ "暂无网页" }}</span>
           </template>
         </a-empty>
       </template>

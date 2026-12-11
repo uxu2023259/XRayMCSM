@@ -1,6 +1,5 @@
 /* eslint-disable no-unused-vars */
 import { TYPE_UNIVERSAL } from "@/hooks/useInstance";
-import { t } from "@/lang/i18n";
 import type { QuickStartPackages } from ".";
 
 export enum AppTheme {
@@ -34,11 +33,11 @@ export enum INSTANCE_STATUS_CODE {
 }
 
 export const INSTANCE_STATUS: Record<INSTANCE_STATUS_CODE, string> = {
-  [INSTANCE_STATUS_CODE.BUSY]: t("TXT_CODE_342a04a9"),
-  [INSTANCE_STATUS_CODE.STOPPED]: t("TXT_CODE_15f2e564"),
-  [INSTANCE_STATUS_CODE.STOPPING]: t("TXT_CODE_a409b8a9"),
-  [INSTANCE_STATUS_CODE.STARTING]: t("TXT_CODE_175b570d"),
-  [INSTANCE_STATUS_CODE.RUNNING]: t("TXT_CODE_bdb620b9")
+  [INSTANCE_STATUS_CODE.BUSY]: "维护中",
+  [INSTANCE_STATUS_CODE.STOPPED]: "未运行",
+  [INSTANCE_STATUS_CODE.STOPPING]: "停止中",
+  [INSTANCE_STATUS_CODE.STARTING]: "启动中",
+  [INSTANCE_STATUS_CODE.RUNNING]: "运行中"
 };
 
 export const INSTANCE_CRASH_TIMEOUT = 2000;
@@ -106,18 +105,18 @@ export const ScheduleTypeEnum = {
 };
 
 export const ScheduleActionType = {
-  [ScheduleActionTypeEnum.Delay]: t("TXT_CODE_735baf9f"),
-  [ScheduleActionTypeEnum.Command]: t("TXT_CODE_b7cab91d"),
-  [ScheduleActionTypeEnum.Stop]: t("TXT_CODE_148d6467"),
-  [ScheduleActionTypeEnum.Start]: t("TXT_CODE_8c7318b3"),
-  [ScheduleActionTypeEnum.Restart]: t("TXT_CODE_77cc12da"),
-  [ScheduleActionTypeEnum.Kill]: t("TXT_CODE_1c36c8f2")
+  [ScheduleActionTypeEnum.Delay]: "延迟",
+  [ScheduleActionTypeEnum.Command]: "发送命令",
+  [ScheduleActionTypeEnum.Stop]: "停止实例",
+  [ScheduleActionTypeEnum.Start]: "开启实例",
+  [ScheduleActionTypeEnum.Restart]: "重启实例",
+  [ScheduleActionTypeEnum.Kill]: "终止实例"
 };
 
 export const ScheduleType = {
-  [ScheduleTypeEnum.Interval]: t("TXT_CODE_ba497a8b"),
-  [ScheduleTypeEnum.Cycle]: t("TXT_CODE_f17af923"),
-  [ScheduleTypeEnum.Specify]: t("TXT_CODE_c4f90da6")
+  [ScheduleTypeEnum.Interval]: "间隔时间性任务",
+  [ScheduleTypeEnum.Cycle]: "周期时间性任务",
+  [ScheduleTypeEnum.Specify]: "指定时间性任务"
 };
 
 export enum ScheduleCreateType {

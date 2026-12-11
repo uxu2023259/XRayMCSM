@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, nextTick } from "vue";
 import type { MountComponent } from "@/types";
-import { t } from "@/lang/i18n";
 
 import AppConfigProvider from "../AppConfigProvider.vue";
 import { useInstanceTags, useInstanceTagTips } from "@/hooks/useInstanceTag";
@@ -54,7 +53,7 @@ const cancel = async () => {
 const submit = async () => {
   try {
     await saveTags();
-    message.success(t("TXT_CODE_a7907771"));
+    message.success("保存成功");
     await cancel();
   } catch (error) {
     reportErrorMsg(error);
@@ -75,7 +74,7 @@ defineExpose({ openDialog });
   <AppConfigProvider>
     <a-modal
       v-model:open="open"
-      :title="t('TXT_CODE_a2544278')"
+      :title="'实例标签'"
       centered
       :confirm-loading="saveLoading"
       @ok="submit"
@@ -85,18 +84,18 @@ defineExpose({ openDialog });
         <div class="flex direction-column">
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_f84ae54f") }}
+              {{ "实例拥有标签之后，XRayMC 在显示这些实例时，将自动按照标签名字对实例进行分类供用户筛选，标签名字支持任何语言。" }}
             </a-typography-text>
           </a-typography-paragraph>
           <div>
             <a-typography-paragraph>
               <a-typography-text>
-                {{ t("TXT_CODE_2c1337d") }}
+                {{ "此实例的标签列表" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_e26d53d5") }}
+                {{ "请勿创建过多新标签，这可能会导致界面上元素混乱和面板性能下降。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <div class="tag-container">
@@ -108,7 +107,7 @@ defineExpose({ openDialog });
                 closable
                 @close="() => removeTag(tag)"
               >
-                <template #closeIcon>{{ t("TXT_CODE_65fcbd09") }}</template>
+                <template #closeIcon>{{ "移除" }}</template>
                 {{ tag }}
               </a-tag>
               <a-input
@@ -123,7 +122,7 @@ defineExpose({ openDialog });
                 @keyup.enter="handleInputConfirm"
               />
               <a-tag v-else class="m-4 my-tag" style="border-style: dashed" @click="showInput">
-                {{ t("TXT_CODE_3dd66d98") }}
+                {{ "新标签" }}
               </a-tag>
             </div>
           </div>
@@ -131,12 +130,12 @@ defineExpose({ openDialog });
           <div v-if="instanceTagsTips?.length > 0" class="mt-20">
             <a-typography-paragraph>
               <a-typography-text>
-                {{ t("TXT_CODE_67d1ea21") }}
+                {{ "部分可选标签" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_3ecee271") }}
+                {{ "这些可选择的标签由当前页实例列表计算而来，并不包含所有已存在的标签，此处最多展示 30 个" }}
               </a-typography-text>
             </a-typography-paragraph>
             <div class="tag-container">

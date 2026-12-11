@@ -1,5 +1,4 @@
 import { v4 } from "uuid";
-import { $t as t } from "../i18n";
 
 function getRandomId() {
   return v4();
@@ -26,7 +25,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
       page: "__settings__",
       items: [],
       theme: {
-        pageTitle: t("TXT_CODE_47ae8ee6"),
+        pageTitle: "XRayMC服务器管理面板",
         logoImage: "",
         backgroundImage: "",
         sidebarPosition: "right"
@@ -38,81 +37,81 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
         {
           id: getRandomId(),
           type: "StatusBlock",
-          title: t("TXT_CODE_e627e546"),
+          title: "节点在线数",
           meta: {
             type: "node"
           },
           width: 3,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           type: "StatusBlock",
-          title: t("TXT_CODE_88e9361a"),
+          title: "实例运行状态",
           meta: {
             type: "instance"
           },
           width: 3,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           type: "StatusBlock",
-          title: t("TXT_CODE_db64faf6"),
+          title: "面板登录次数",
           meta: {
             type: "users"
           },
           width: 3,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           type: "StatusBlock",
-          title: t("TXT_CODE_66056676"),
+          title: "系统资源信息",
           meta: {
             type: "system"
           },
           width: 3,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           meta: {},
           type: "DataOverview",
-          title: t("TXT_CODE_721157a3"),
+          title: "数据总览",
           width: 12,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.MEDIUM
         },
         {
           id: getRandomId(),
           meta: {},
           type: "NodeOverview",
-          title: t("TXT_CODE_bfb50126"),
+          title: "节点状态总览",
           width: 12,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           meta: {},
           type: "RequestChart",
-          title: t("TXT_CODE_a4037a98"),
+          title: "接口请求量趋势",
           width: 6,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         },
         {
           id: getRandomId(),
           meta: {},
           type: "InstanceChart",
-          title: t("TXT_CODE_d6d9c42c"),
+          title: "应用实例运行趋势",
           width: 6,
-          description: t("TXT_CODE_55ade942"),
+          description: "用于管理员查看服务器数据",
           height: LayoutCardHeight.SMALL
         }
       ]
@@ -124,7 +123,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "InstanceList",
-          title: t("TXT_CODE_e21473bc"),
+          title: "应用实例",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -148,7 +147,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
             viewType: "inner"
           },
           type: "Terminal",
-          title: t("TXT_CODE_4ccdd3a0"),
+          title: "控制台",
           width: 12,
           height: LayoutCardHeight.BIG,
           disableDelete: true
@@ -157,7 +156,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "InstanceBaseInfo",
-          title: t("TXT_CODE_eadb4f60"),
+          title: "基本信息",
           width: 4,
           height: LayoutCardHeight.SMALL
         },
@@ -165,7 +164,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "InstanceManagerBtns",
-          title: t("TXT_CODE_efd37c48"),
+          title: "功能组",
           width: 8,
           height: LayoutCardHeight.SMALL,
           disableDelete: true
@@ -179,7 +178,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "InstanceFileManager",
-          title: t("TXT_CODE_ae533703"),
+          title: "文件管理",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -201,7 +200,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "Schedule",
-          title: t("TXT_CODE_b7d026f8"),
+          title: "计划任务",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -223,7 +222,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "UserList",
-          title: t("TXT_CODE_97d17cce"),
+          title: "用户管理",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -245,7 +244,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "UserAccessSettings",
-          title: t("TXT_CODE_eb579d63"),
+          title: "用户资源管理",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -267,7 +266,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "Settings",
-          title: t("TXT_CODE_3fe97dcc"),
+          title: "系统设置",
           width: 9,
           height: LayoutCardHeight.LARGE,
           disableDelete: true
@@ -281,7 +280,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "AuditLog",
-          title: t("TXT_CODE_ea1600d2"),
+          title: "审计日志",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -303,7 +302,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "NodeList",
-          title: t("TXT_CODE_20509fa0"),
+          title: "远程节点列表",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -325,7 +324,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "ImageManager",
-          title: t("TXT_CODE_e6c30866"),
+          title: "镜像管理",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -347,7 +346,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "NewImage",
-          title: t("TXT_CODE_3d09f0ac"),
+          title: "创建镜像",
           width: 12,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -369,7 +368,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "LoginCard",
-          title: t("TXT_CODE_ccb60658"),
+          title: "身份验证",
           width: 4,
           height: LayoutCardHeight.AUTO,
           disableDelete: true
@@ -383,7 +382,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
           id: getRandomId(),
           meta: {},
           type: "Page404",
-          title: t("TXT_CODE_6aa286df"),
+          title: "页面未找到",
           width: 6,
           height: LayoutCardHeight.MINI,
           disableDelete: true

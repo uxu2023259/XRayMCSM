@@ -1,6 +1,5 @@
 import { IGNORE } from "../const";
 import RouterContext from "../entity/ctx";
-import { $t } from "../i18n";
 import {
   LOGIN_FROM_STREAM,
   missionPassport,
@@ -38,9 +37,9 @@ routerApp.on("stream/auth", (ctx, data) => {
   try {
     const password = data.password;
     const mission = missionPassport.getMission(password, "stream_channel");
-    if (!mission) throw new Error($t("TXT_CODE_stream_router.taskNotExist"));
+    if (!mission) throw new Error("任务不存在");
     const instance = InstanceSubsystem.getInstance(mission.parameter.instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_stream_router.instanceNotExist"));
+    if (!instance) throw new Error("实例不存在");
     // Auth success!
     streamLoginSuccessful(ctx, instance.instanceUuid);
     // Start forwarding output stream data to this Socket
@@ -62,7 +61,7 @@ routerApp.on("stream/detail", async (ctx) => {
   try {
     const instanceUuid = ctx.session?.stream?.instanceUuid;
     const instance = InstanceSubsystem.getInstance(instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     protocol.response(ctx, {
       instanceUuid: instance.instanceUuid,
       started: instance.startCount,

@@ -6,7 +6,6 @@ const storage = vi.hoisted(() => ({
 }));
 
 vi.mock("../common/system_storage", () => ({ default: storage }));
-vi.mock("../i18n", () => ({ i18next: { changeLanguage: vi.fn() } }));
 vi.mock("uuid", () => ({ v4: () => "panel-test-id" }));
 
 import { initSystemConfig } from "../setting";

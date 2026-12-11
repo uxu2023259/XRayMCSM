@@ -1,7 +1,6 @@
 import Koa from "koa";
 import { GlobalVariable } from "mcsmanager-common";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import {
   getApiKey,
   getUuidByApiKey,
@@ -54,32 +53,32 @@ function requestSpeedLimit(ctx: Koa.ParameterizedContext, apiUserUuid?: string) 
 // Failed callback
 export function verificationFailed(ctx: Koa.ParameterizedContext) {
   ctx.status = 403;
-  ctx.body = `${$t("TXT_CODE_permission.forbidden")}`;
+  ctx.body = `${"权限不足"}`;
 }
 
 function tokenError(ctx: Koa.ParameterizedContext) {
   ctx.status = 403;
-  ctx.body = `${$t("TXT_CODE_permission.forbiddenTokenError")}`;
+  ctx.body = `${"令牌(Token)验证失败，拒绝访问"}`;
 }
 
 function ajaxError(ctx: Koa.ParameterizedContext) {
   ctx.status = 403;
-  ctx.body = `${$t("TXT_CODE_permission.xmlhttprequestError")}`;
+  ctx.body = `${"无法找到请求头 x-requested-with: xmlhttprequest"}`;
 }
 
 function apiError(ctx: Koa.ParameterizedContext) {
   ctx.status = 403;
-  ctx.body = `${$t("TXT_CODE_permission.apiError")}`;
+  ctx.body = `${"密钥不正确"}`;
 }
 
 function disabledApiKey(ctx: Koa.ParameterizedContext) {
   ctx.status = 403;
-  ctx.body = $t("TXT_CODE_db253979");
+  ctx.body = "未开启API密钥创建功能";
 }
 
 function tooFast(ctx: Koa.ParameterizedContext) {
   ctx.status = 429;
-  ctx.body = `${$t("TXT_CODE_permission.tooFast")}`;
+  ctx.body = `${"请求速度过快，请稍后再进行操作"}`;
 }
 
 interface IPermissionCfg {

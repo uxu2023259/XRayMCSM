@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 
-import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
 import { computed, onMounted } from "vue";
 
@@ -31,22 +30,22 @@ const computedStatusList = computed(() => {
   return [
     {
       type: "instance_all",
-      title: t("TXT_CODE_53745cc0"),
+      title: "面板管理员所分配给您的所有实例总数",
       value: state.value.instances.length
     },
     {
       type: "instance_running",
-      title: t("TXT_CODE_7638590c"),
+      title: "实例正在运行中的数量",
       value: state.value.instances.filter((e) => e.status == 3).length
     },
     {
       type: "instance_stop",
-      title: t("TXT_CODE_9bc7f49e"),
+      title: "实例未处于运行中的数量",
       value: state.value.instances.filter((e) => e.status == 0).length
     },
     {
       type: "instance_error",
-      title: t("TXT_CODE_ecf17071"),
+      title: "暂时不可使用的实例数",
       value: state.value.instances.filter((e) => e.status == -1 || e.status == 1 || e.status == 2)
         .length
     }

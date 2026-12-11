@@ -2,7 +2,6 @@
 import { useDialog } from "@/hooks/useDialog";
 import type { ComputedNodeInfo } from "@/hooks/useOverviewInfo";
 import { useRemoteNode } from "@/hooks/useRemoteNode";
-import { t } from "@/lang/i18n";
 import { reportErrorMsg } from "@/tools/validator";
 import type { MountComponent } from "@/types";
 import { computed, onMounted, ref } from "vue";
@@ -45,7 +44,7 @@ const sortedNodes = computed(() => {
 
 const selectNode = (node: ComputedNodeInfo) => {
   if (!node.available) {
-    reportErrorMsg(t("TXT_CODE_4ec4f7bb"));
+    reportErrorMsg("请选择一个可用的节点！");
     return;
   }
   submit(node);
@@ -64,7 +63,7 @@ defineExpose({
 <template>
   <a-modal
     v-model:open="isVisible"
-    :title="t('TXT_CODE_7e267ba')"
+    :title="'选择节点'"
     :width="840"
     :footer="null"
     :destroy-on-close="true"
@@ -72,7 +71,7 @@ defineExpose({
   >
     <div class="node-select-container">
       <a-typography-paragraph>
-        {{ t("TXT_CODE_ad24269a") }}
+        {{ "请选择一个可用的节点。" }}
       </a-typography-paragraph>
       <div class="node-grid">
         <div v-if="availableNodes.length === 0">
@@ -80,12 +79,12 @@ defineExpose({
             <div>
               <div class="mb-2">
                 <p style="opacity: 0.8">
-                  {{ t("TXT_CODE_f4110b65") }}
+                  {{ "无法找到可用的远程节点，请前往节点页面连接你的节点，如果您不知道如何做，请尝试重新安装面板。" }}
                 </p>
               </div>
               <div>
                 <a-button type="primary" @click="selectNode(availableNodes[0])">
-                  {{ t("TXT_CODE_4fe5dce5") }}
+                  {{ "前往节点页" }}
                 </a-button>
               </div>
             </div>
@@ -105,19 +104,19 @@ defineExpose({
             <div class="node-header">
               <span class="node-name">{{ item.remarks || `${item.ip}:${item.port}` }}</span>
               <div class="node-tags">
-                <a-tag v-if="item.available" color="green">{{ t("TXT_CODE_b078a763") }}</a-tag>
-                <a-tag v-else color="red">{{ t("TXT_CODE_6cbb84a9") }}</a-tag>
+                <a-tag v-if="item.available" color="green">{{ "可用" }}</a-tag>
+                <a-tag v-else color="red">{{ "不可用" }}</a-tag>
                 <a-tag
                   v-if="props.targetPlatforms && props.targetPlatforms.length > 0 && !isNodeSupported(item)"
                   color="orange"
                 >
-                  {{ t("TXT_CODE_node_platform_unsupported") }}
+                  {{ "平台不支持" }}
                 </a-tag>
               </div>
             </div>
             <div class="node-details">
               <span>ID: {{ item.uuid }}</span>
-              <span>{{ t("TXT_CODE_3d0885c0") }}: {{ item?.platformText }}</span>
+              <span>{{ "平台" }}: {{ item?.platformText }}</span>
               <span
                 :class="{
                   'node-warning-text': props.targetPlatforms && props.targetPlatforms.length > 0 && !isNodeSupported(item)
@@ -127,7 +126,7 @@ defineExpose({
                 </template>
                 Docker platforms: {{ item?.dockerPlatforms?.join(",") || "--" }}
               </span>
-              <span>{{ t("TXT_CODE_c7d0002e") }}: {{ item.ip }}:{{ item.port }}</span>
+              <span>{{ "IP 地址" }}: {{ item.ip }}:{{ item.port }}</span>
             </div>
           </div>
         </div>

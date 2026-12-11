@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useHeaderMenus } from "@/hooks/useHeaderMenus";
 import { useScreen } from "@/hooks/useScreen";
-import { t } from "@/lang/i18n";
 import { useAppConfigStore } from "@/stores/useAppConfigStore";
 import { useLayoutContainerStore } from "@/stores/useLayoutContainerStore";
 import { useRoute } from "vue-router";
@@ -31,15 +30,15 @@ const closePhoneMenu = () => {
 <template>
   <div class="app-header-shell">
     <header class="app-header-wrapper">
-      <a href="." class="brand-text" :aria-label="t('TXT_CODE_f5b9d58f')">
+      <a href="." class="brand-text" :aria-label="'管理面板'">
         <strong>XRayMC</strong>
-        <span>{{ t('TXT_CODE_f5b9d58f') }}</span>
+        <span>{{ "管理面板" }}</span>
       </a>
 
       <nav
         v-if="!isPhone && !useSidebarLayout"
         class="top-navigation"
-        :aria-label="t('TXT_CODE_UI_NAV_MENU')"
+        :aria-label="'菜单'"
       >
         <button
           v-for="item in menus"
@@ -61,7 +60,7 @@ const closePhoneMenu = () => {
         :aria-expanded="containerState.showPhoneMenu"
         @click="containerState.showPhoneMenu = true"
       >
-        {{ t("TXT_CODE_UI_NAV_MENU") }}
+        {{ "菜单" }}
       </button>
 
       <div class="header-actions">
@@ -96,12 +95,12 @@ const closePhoneMenu = () => {
     <a-drawer
       v-if="menus.length > 0"
       :width="250"
-      :title="t('TXT_CODE_UI_NAV_MENU')"
+      :title="'菜单'"
       placement="left"
       :open="isPhone && containerState.showPhoneMenu"
       @close="closePhoneMenu"
     >
-      <nav class="phone-menu" :aria-label="t('TXT_CODE_UI_NAV_MENU')">
+      <nav class="phone-menu" :aria-label="'菜单'">
         <button
           v-for="item in menus"
           :key="item.path"

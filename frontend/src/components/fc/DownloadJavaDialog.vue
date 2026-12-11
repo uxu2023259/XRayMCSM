@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import JavaIcon from "@/assets/components/java.png";
-import { t } from "@/lang/i18n";
 import type { DownloadJavaConfigItem } from "@/types/javaManager";
 import { Flex } from "ant-design-vue";
 import { computed, ref } from "vue";
@@ -48,7 +47,7 @@ const submit = async () => {
     v-model:open="open"
     width="820px"
     centered
-    :title="t('TXT_CODE_84588601')"
+    :title="'下载Java环境'"
     :closable="false"
     :destroy-on-close="true"
     @cancel="cancel"
@@ -84,9 +83,9 @@ const submit = async () => {
     </flex>
 
     <template #footer>
-      <a-button @click="cancel">{{ t("TXT_CODE_a0451c97") }}</a-button>
+      <a-button @click="cancel">{{ "取消" }}</a-button>
       <a-button type="primary" :disabled="selectedIndex === null" @click="submit">
-        {{ t("TXT_CODE_d507abff") }}
+        {{ "确定" }}
       </a-button>
     </template>
   </a-modal>

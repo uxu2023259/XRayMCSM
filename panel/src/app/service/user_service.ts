@@ -1,5 +1,4 @@
 import bcrypt from "bcryptjs";
-import { t } from "i18next";
 import { LocalFileSource, QueryWrapper } from "mcsmanager-common";
 import md5 from "md5";
 import { authenticator } from "otplib";
@@ -7,7 +6,6 @@ import { v4 } from "uuid";
 import Storage from "../common/storage/sys_storage";
 import { IUser } from "../entity/entity_interface";
 import { IUserApp, User, UserPassWordType } from "../entity/user";
-import { $t } from "../i18n";
 import { logger } from "./log";
 
 export const MASKED_SECRET_DATA = "__MCSM_SECRET_DATA__";
@@ -22,7 +20,7 @@ class UserSubsystem {
       const user = (await Storage.getStorage().load("User", User, uuid)) as User;
       this.objects.set(uuid, user);
     }
-    logger.info($t("TXT_CODE_systemUser.userCount", { n: this.objects.size }));
+    logger.info(`本地用户数：${this.objects.size}`);
   }
 
   async create(config: IUser): Promise<User> {
@@ -30,7 +28,7 @@ class UserSubsystem {
     // admin create, exchange/SSO). Rejects control characters (log/audit
     // injection), blank names and absurd lengths; unicode stays allowed.
     if (!this.validateUserName(config.userName))
-      throw new Error($t("TXT_CODE_router.user.invalidUserName"));
+      throw new Error("非法的用户名格式");
     const newUuid = v4().replace(/-/gim, "");
     // Initialize necessary user data
     const instance = new User();
@@ -54,7 +52,7 @@ class UserSubsystem {
     // guard existed) stay editable - the admin edit form round-trips whole rows.
     if (config.userName) {
       if (config.userName !== instance.userName && !this.validateUserName(config.userName))
-        throw new Error($t("TXT_CODE_router.user.invalidUserName"));
+        throw new Error("非法的用户名格式");
       instance.userName = config.userName;
     }
     if (config.isInit != null) instance.isInit = Boolean(config.isInit);
@@ -120,12 +118,12 @@ class UserSubsystem {
           user.secret &&
           !this.check2FA(code2FA || "", user, totpDriftToleranceSteps)
         )
-          throw new TwoFactorError(t("TXT_CODE_3d68e43b"));
+          throw new TwoFactorError("双重验证代码错误");
         if (user.passWordType === UserPassWordType.bcrypt) {
           if (!bcrypt.compareSync(inputPassword, user.passWord))
-            throw new Error($t("TXT_CODE_fefbb457"));
+            throw new Error("账号或密码错误");
         } else {
-          if (!(md5(inputPassword) === user.passWord)) throw new Error($t("TXT_CODE_fefbb457"));
+          if (!(md5(inputPassword) === user.passWord)) throw new Error("账号或密码错误");
         }
       }
     }

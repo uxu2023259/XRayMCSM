@@ -1,4 +1,3 @@
-import { getCurrentLang, setLanguage } from "@/lang/i18n";
 import { AppTheme } from "@/types/const";
 import { createGlobalState } from "@vueuse/core";
 import { theme as antTheme } from "ant-design-vue";
@@ -58,15 +57,11 @@ export const useAppConfigStore = createGlobalState(() => {
     void initAppTheme();
   };
 
-  const changeLanguage = (_language: string) => setLanguage("zh_cn");
-  const getCurrentLanguage = () => getCurrentLang();
 
   return {
     hasBgImage,
     sidebarPosition,
     useSidebarLayout,
-    changeLanguage,
-    getCurrentLanguage,
     isDarkTheme,
     initAppTheme,
     setTheme,

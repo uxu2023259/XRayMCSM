@@ -5,7 +5,6 @@ import InstanceSubsystem from "../service/system_instance";
 
 import { systemInfo, toBoolean, toNumber } from "mcsmanager-common";
 import { globalConfiguration } from "../entity/config";
-import { $t } from "../i18n";
 import { DockerManager } from "../service/docker_service";
 import logger from "../service/log";
 import VisualDataSubsystem from "../service/system_visual_data";

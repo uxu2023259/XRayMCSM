@@ -1,4 +1,3 @@
-import { $t } from "../i18n";
 import * as fs from "fs-extra";
 import { GlobalVariable } from "mcsmanager-common";
 import logger from "./log";
@@ -15,7 +14,7 @@ export function initVersionManager() {
       }
     }
   } catch (error: any) {
-    logger.error($t("TXT_CODE_version.versionDetectErr"), error);
+    logger.error("版本检查失败", error);
   }
 }
 

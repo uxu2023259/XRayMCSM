@@ -3,7 +3,6 @@ import path from "path";
 import Storage from "../common/storage/sys_storage";
 import { IRemoteService, RemoteServiceConfig } from "../entity/entity_interface";
 import RemoteService from "../entity/remote_service";
-import { $t } from "../i18n";
 import { UniversalRemoteSubsystem } from "./base/urs";
 import { logger } from "./log";
 
@@ -30,7 +29,7 @@ class RemoteServiceSubsystem extends UniversalRemoteSubsystem<RemoteService> {
       await this.initConnectLocalhost("");
     }
 
-    logger.info($t("TXT_CODE_systemRemoteService.nodeCount", { n: this.services.size }));
+    logger.info(`远程节点数：${this.services.size}`);
 
     // Register for periodic connection status checks
     setInterval(() => this.connectionStatusCheckTask(), 1000 * 60);
@@ -44,7 +43,7 @@ class RemoteServiceSubsystem extends UniversalRemoteSubsystem<RemoteService> {
   // });
   async registerRemoteService(config: IRemoteService) {
     const instance = await this.newInstance(config);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     await Storage.getStorage().store("RemoteServiceConfig", instance.uuid, instance.config);
     instance.connect();
     return instance;
@@ -93,9 +92,9 @@ class RemoteServiceSubsystem extends UniversalRemoteSubsystem<RemoteService> {
     const localKeyFilePath = path.normalize(
       path.join(process.cwd(), "../daemon/data/Config/global.json")
     );
-    logger.info($t("TXT_CODE_systemRemoteService.loadDaemonTitle", { localKeyFilePath }));
+    logger.info(`正在尝试读取本地守护进程 ${localKeyFilePath}`);
     if (fs.existsSync(localKeyFilePath)) {
-      logger.info($t("TXT_CODE_systemRemoteService.autoCheckDaemon"));
+      logger.info("检测到本地守护进程，正在自动获取密钥和端口...");
       const localDaemonConfig = JSON.parse(
         fs.readFileSync(localKeyFilePath, { encoding: "utf-8" })
       );
@@ -106,7 +105,7 @@ class RemoteServiceSubsystem extends UniversalRemoteSubsystem<RemoteService> {
       const port = 24444;
       return await this.registerRemoteService({ apiKey: key, port, ip });
     }
-    logger.warn($t("TXT_CODE_systemRemoteService.error"));
+    logger.warn("无法自动获取本地守护进程配置文件，请前往面板手动连接守护进程，前往 XRayMC 了解更多。");
 
     // After 5 seconds, determine whether the daemon has been connected until a daemon is connected
     setTimeout(() => {

@@ -1,10 +1,8 @@
-import { t } from "i18next";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { globalConfiguration, globalEnv } from "../entity/config";
 import Instance, { GLOBAL_INSTANCE_UUID_KEY } from "../entity/instance/instance";
-import { $t } from "../i18n";
 import downloadManager, { DOWNLOAD_STATUS } from "../service/download_manager";
 import { getFileManager, getWindowsDisks } from "../service/file_router_service";
 import logger from "../service/log";
@@ -63,14 +61,10 @@ function logBatchFileOperation(
   const failedResults = results.filter((result) => !result.success);
   if (failedResults.length > 0) {
     logger.warn(
-      $t("TXT_CODE_file_router.batchFailure", {
-        operationName,
-        count: failedResults.length,
-        detail: failedResults
+      `${operationName}失败，共 ${failedResults.length} 项失败：${failedResults
           .slice(0, 5)
-          .map((result) => `${result.target}: ${result.error || $t("TXT_CODE_6a365d01")}`)
-          .join("; ")
-      }),
+          .map((result) => `${result.target}: ${result.error || "操作失败"}`)
+          .join("; ")}`,
       instanceUuid
     );
   }
@@ -84,7 +78,7 @@ routerApp.use((event, ctx, data, next) => {
     if (!instance) {
       return protocol.error(ctx, event, {
         instanceUuid: instanceUuid,
-        err: $t("TXT_CODE_file_router.instanceNotExist", { instanceUuid: instanceUuid })
+        err: `实例 ${instanceUuid} 不存在`
       });
     }
 
@@ -94,7 +88,7 @@ routerApp.use((event, ctx, data, next) => {
     ) {
       return protocol.error(ctx, event, {
         instanceUuid: instanceUuid,
-        err: $t("TXT_CODE_bbedcf29")
+        err: "实例当前的状态不准许修改任何文件，请稍后再试！"
       });
     }
   }
@@ -177,7 +171,7 @@ routerApp.on("file/chmod_batch", async (ctx, data) => {
 routerApp.on("file/status", async (ctx, data) => {
   try {
     const instance = InstanceSubsystem.getInstance(data.instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
 
     const fileManager = getFileManager(data.instanceUuid);
 
@@ -243,20 +237,20 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
     const fileName = data.fileName;
 
     if (!(await checkSafeUrl(url))) {
-      protocol.responseError(ctx, t("TXT_CODE_3fe1b194"), {
+      protocol.responseError(ctx, "此 URL 不安全，请填写含有域名，并且暴露在公网的 URL！", {
         disablePrint: true
       });
       return;
     }
 
     const fileManager = getFileManager(data.instanceUuid);
-    if (!fileManager.checkPath(fileName)) throw new Error($t("TXT_CODE_system_file.illegalAccess"));
+    if (!fileManager.checkPath(fileName)) throw new Error("非法访问路径");
     const targetPath = fileManager.toAbsolutePath(fileName);
 
     // Start download in background
     const fallbackUrl = data.fallbackUrl;
     if (fallbackUrl && !(await checkSafeUrl(fallbackUrl))) {
-      protocol.responseError(ctx, t("TXT_CODE_3fe1b194"), { disablePrint: true });
+      protocol.responseError(ctx, "此 URL 不安全，请填写含有域名，并且暴露在公网的 URL！", { disablePrint: true });
       return;
     }
 
@@ -265,7 +259,7 @@ routerApp.on("file/download_from_url", async (ctx, data) => {
       maxDownloadFromUrlFileCount > 0 &&
       downloadManager.downloadingCount >= maxDownloadFromUrlFileCount
     ) {
-      protocol.responseError(ctx, t("TXT_CODE_821a742e", { count: maxDownloadFromUrlFileCount }), {
+      protocol.responseError(ctx, `只能同时有 ${maxDownloadFromUrlFileCount} 个下载任务!`, {
         disablePrint: true
       });
       return;
@@ -291,7 +285,7 @@ routerApp.on("file/download_from_url_stop", async (ctx, data) => {
     } else if (data.instanceUuid) {
       const fileManager = getFileManager(data.instanceUuid);
       if (!fileManager.checkPath(data.fileName))
-        throw new Error($t("TXT_CODE_system_file.illegalAccess"));
+        throw new Error("非法访问路径");
       const targetPath = fileManager.toAbsolutePath(data.fileName);
 
       const result = await downloadManager.stop(targetPath, data.instanceUuid);
@@ -309,7 +303,7 @@ routerApp.on("file/copy", async (ctx, data) => {
   try {
     const targets = data.targets;
     if (!Array.isArray(targets) || targets.length > 100)
-      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
+      throw new Error("文件操作过多，请稍后再试");
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
@@ -324,7 +318,7 @@ routerApp.on("file/copy", async (ctx, data) => {
           destinationTransfers.uploadTasks.length ||
           destinationTransfers.downloadTasks.length
         ) {
-          throw new Error($t("TXT_CODE_file_router.activeTransferConflict"));
+          throw new Error("该文件正在传输，请完成或取消后再试");
         }
         await fileManager.copy(source, dest);
         results.push({
@@ -339,7 +333,7 @@ routerApp.on("file/copy", async (ctx, data) => {
         });
       }
     }
-    logBatchFileOperation($t("TXT_CODE_13ae6a93"), data.instanceUuid, results);
+    logBatchFileOperation("复制", data.instanceUuid, results);
     protocol.response(ctx, createBatchFileOperationResponse(results));
   } catch (error: any) {
     protocol.responseError(ctx, error);
@@ -351,7 +345,7 @@ routerApp.on("file/move", async (ctx, data) => {
   try {
     const targets = data.targets;
     if (!Array.isArray(targets) || targets.length > 100)
-      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
+      throw new Error("文件操作过多，请稍后再试");
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
@@ -366,7 +360,7 @@ routerApp.on("file/move", async (ctx, data) => {
           destinationTransfers.uploadTasks.length ||
           destinationTransfers.downloadTasks.length
         ) {
-          throw new Error($t("TXT_CODE_file_router.activeTransferConflict"));
+          throw new Error("该文件正在传输，请完成或取消后再试");
         }
         await fileManager.move(source, dest);
         results.push({
@@ -381,7 +375,7 @@ routerApp.on("file/move", async (ctx, data) => {
         });
       }
     }
-    logBatchFileOperation($t("TXT_CODE_file_router.move"), data.instanceUuid, results);
+    logBatchFileOperation("移动", data.instanceUuid, results);
     protocol.response(ctx, createBatchFileOperationResponse(results));
   } catch (error: any) {
     protocol.responseError(ctx, error);
@@ -393,7 +387,7 @@ routerApp.on("file/delete", async (ctx, data) => {
   try {
     const targets = data.targets;
     if (!Array.isArray(targets) || targets.length > 100)
-      throw new Error($t("TXT_CODE_file_router.tooManyFileOperations"));
+      throw new Error("文件操作过多，请稍后再试");
     const fileManager = getFileManager(data.instanceUuid);
     const results: BatchFileOperationResult[] = [];
     for (const target of targets) {
@@ -419,7 +413,7 @@ routerApp.on("file/delete", async (ctx, data) => {
         });
       }
     }
-    logBatchFileOperation($t("TXT_CODE_6f2c1806"), data.instanceUuid, results);
+    logBatchFileOperation("删除", data.instanceUuid, results);
     protocol.response(ctx, createBatchFileOperationResponse(results));
   } catch (error: any) {
     protocol.responseError(ctx, error);
@@ -500,13 +494,10 @@ routerApp.on("file/compress", async (ctx, data) => {
     const code = data.code;
     const fileManager = getFileManager(data.instanceUuid);
     const instance = InstanceSubsystem.getInstance(data.instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_3bfb9e04"));
+    if (!instance) throw new Error("目标实例不存在！");
     if (instance.info.fileLock >= maxFileTask) {
       throw new Error(
-        $t("TXT_CODE_file_router.unzipLimit", {
-          maxFileTask: maxFileTask,
-          fileLock: instance.info.fileLock
-        })
+        `超出最大同时解压缩任务量，最大准许${maxFileTask}个，目前有${instance.info.fileLock}个任务正在进行，请耐心等待`
       );
     }
 

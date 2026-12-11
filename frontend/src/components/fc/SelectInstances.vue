@@ -4,7 +4,6 @@ import BetweenMenus from "../BetweenMenus.vue";
 import type { MountComponent, NodeStatus } from "@/types";
 import type { UserInstance } from "@/types/user";
 import { INSTANCE_STATUS } from "@/types/const";
-import { t } from "@/lang/i18n";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { reportErrorMsg } from "@/tools/validator";
 import { remoteInstances, remoteNodeList } from "@/services/apis";
@@ -62,7 +61,7 @@ const initNodes = async () => {
   await getNodes();
   nodes?.value?.sort((a, b) => (a.available === b.available ? 0 : a.available ? -1 : 1));
   if (!nodes.value?.length) {
-    return reportErrorMsg(t("TXT_CODE_e3d96a26"));
+    return reportErrorMsg("面板未能链接到任何一个远程节点，请先前往节点界面添加远程节点");
   }
   if (localStorage.getItem("pageSelectedRemote")) {
     currentRemoteNode.value = JSON.parse(localStorage.pageSelectedRemote);
@@ -86,7 +85,7 @@ const initInstancesData = async () => {
       }
     });
   } catch (err) {
-    return reportErrorMsg(t("TXT_CODE_e109c091"));
+    return reportErrorMsg("访问远程节点异常");
   }
 };
 
@@ -139,7 +138,7 @@ const handleChangeNode = async (item: NodeStatus) => {
     <a-modal v-model:open="open" centered :mask-closable="false" :title="props.title">
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_50697989") }}
+          {{ "利用远程主机地址与模糊查询来为此用户增加应用实例" }}
         </a-typography-text>
       </a-typography-paragraph>
       <a-row :gutter="[10, 10]" style="height: 100%">
@@ -159,7 +158,7 @@ const handleChangeNode = async (item: NodeStatus) => {
                     </a-menu-item>
                     <a-menu-divider />
                     <a-menu-item key="toNodesPage">
-                      {{ t("TXT_CODE_28e53fed") }}
+                      {{ "管理远程节点" }}
                     </a-menu-item>
                   </a-menu>
                 </template>
@@ -183,7 +182,7 @@ const handleChangeNode = async (item: NodeStatus) => {
                     @change="handleQueryInstance"
                   >
                     <a-select-option value="">
-                      {{ t("TXT_CODE_c48f6f64") }}
+                      {{ "所有" }}
                     </a-select-option>
                     <a-select-option v-for="(p, i) in INSTANCE_STATUS" :key="i" :value="i">
                       {{ p }}
@@ -191,7 +190,7 @@ const handleChangeNode = async (item: NodeStatus) => {
                   </a-select>
                   <a-input
                     v-model:value.trim="operationForm.instanceName"
-                    :placeholder="t('TXT_CODE_ce132192')"
+                    :placeholder="'根据应用名字搜索'"
                     style="width: calc(100% - 90px)"
                     @press-enter="handleQueryInstance"
                     @change="handleQueryInstance"
@@ -205,7 +204,7 @@ const handleChangeNode = async (item: NodeStatus) => {
         <a-col :span="24">
           <div v-if="instances" class="flex-between align-center">
             <a-typography-text>
-              {{ t("TXT_CODE_379fa48a") }} {{ selectedItems.length }} {{ t("TXT_CODE_5cd3b4bd") }}
+              {{ "已选择" }} {{ selectedItems.length }} {{ "项" }}
             </a-typography-text>
             <a-pagination
               v-model:current="operationForm.currentPage"
@@ -231,9 +230,9 @@ const handleChangeNode = async (item: NodeStatus) => {
               <template #bodyCell="{ column, record }: AntTableCell">
                 <template v-if="column.key === 'safe'">
                   <span v-if="record?.config?.processType === 'docker'" style="color: var(--color-green-6)">
-                    {{ t("TXT_CODE_a3f13157") }}
+                    {{ "容器保护" }}
                   </span>
-                  <span v-else class="color-danger">{{ t("TXT_CODE_201bc643") }}</span>
+                  <span v-else class="color-danger">{{ "无保护" }}</span>
                 </template>
                 <template v-if="column.key === 'operation'">
                   <a-button
@@ -242,10 +241,10 @@ const handleChangeNode = async (item: NodeStatus) => {
                     size="middle"
                     @click="removeItem(record)"
                   >
-                    {{ t("TXT_CODE_65fcbd09") }}
+                    {{ "移除" }}
                   </a-button>
                   <a-button v-else size="middle" @click="selectItem(record)">
-                    {{ t("TXT_CODE_7b2c5414") }}
+                    {{ "选择" }}
                   </a-button>
                 </template>
               </template>
@@ -257,18 +256,18 @@ const handleChangeNode = async (item: NodeStatus) => {
         <div class="flex">
           <a-popconfirm
             v-if="selectedItems.length > 0"
-            :title="t('TXT_CODE_647ea2ec')"
+            :title="'你确定要清空所有已选择的实例吗？'"
             @confirm="clearAll"
           >
             <a-button>
-              {{ t("TXT_CODE_d258ec31") }}
+              {{ "清空所有选中" }}
             </a-button>
           </a-popconfirm>
 
           <div style="margin-left: auto">
-            <a-button @click="cancel">{{ t("TXT_CODE_a0451c97") }}</a-button>
+            <a-button @click="cancel">{{ "取消" }}</a-button>
             <a-button type="primary" @click="submit">
-              {{ t("TXT_CODE_abfe9512") }}
+              {{ "保存" }}
             </a-button>
           </div>
         </div>

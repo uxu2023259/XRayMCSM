@@ -1,4 +1,3 @@
-import { $t } from "../../../i18n";
 
 export function commandStringToArray(cmd: string) {
   const QUOTES_KEY = "{quotes}";
@@ -40,7 +39,7 @@ export function commandStringToArray(cmd: string) {
       const ch = cmd[index];
       if (ch === '"') return index;
     }
-    throw new Error($t("TXT_CODE_command.quotes"));
+    throw new Error("错误的命令双引号，无法找到成对双引号，如需使用单个双引号请使用 {quotes} 符号");
   }
 
   _analyze();

@@ -2,7 +2,6 @@
 
 import SystemConfig from "./entity/setting";
 import StorageSystem from "./common/system_storage";
-import { i18next } from "./i18n";
 import { v4 } from "uuid";
 let systemConfig: SystemConfig | null = null;
 
@@ -28,7 +27,7 @@ export function initSystemConfig() {
     systemConfig.language = "zh_cn";
     saveSystemConfig(systemConfig);
   }
-  i18next.changeLanguage("zh_cn");
+
   if (!systemConfig.panelId) {
     systemConfig.panelId = v4();
     saveSystemConfig(systemConfig);

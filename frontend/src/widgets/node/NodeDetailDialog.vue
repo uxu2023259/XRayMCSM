@@ -2,7 +2,6 @@
 import NodeRemoteMappingEdit from "@/components/NodeRemoteMappingEdit.vue";
 import type { ComputedNodeInfo } from "@/hooks/useOverviewInfo";
 import { useRemoteNode } from "@/hooks/useRemoteNode";
-import { t } from "@/lang/i18n";
 import { getValidatorErrorMsg, isLocalNetworkIP, reportErrorMsg } from "@/tools/validator";
 import { message, type FormInstance } from "ant-design-vue";
 import _ from "lodash";
@@ -38,7 +37,7 @@ const DEFAULT_CONFIG = {
 
 const SPEED_RATE_OPTIONS = [
   {
-    label: t("TXT_CODE_e3a77a77"),
+    label: "无限制",
     value: 0
   },
   {
@@ -114,7 +113,7 @@ const openDialog = (data?: ComputedNodeInfo, uuid?: string) => {
 const dialog = reactive({
   status: false,
   loading: false,
-  title: computed(() => (editMode.value ? t("TXT_CODE_39c5229e") : t("TXT_CODE_15a381d5"))),
+  title: computed(() => (editMode.value ? "编辑节点信息" : "新增节点")),
   uuid: "",
   data: _.cloneDeep(DEFAULT_CONFIG),
 
@@ -134,7 +133,7 @@ const dialog = reactive({
     try {
       await deleteNode(dialog.uuid);
       dialog.close();
-      message.success(t("TXT_CODE_a00e84d7"));
+      message.success("已删除");
     } catch (error: any) {
       message.error(error.message ?? error);
     }
@@ -153,7 +152,7 @@ const dialog = reactive({
       } else {
         await addNode(dialog.data);
       }
-      message.success(t("TXT_CODE_e74d658c"));
+      message.success("已保存");
       dialog.close();
       if (editMode.value) {
         setTimeout(() => {
@@ -162,10 +161,10 @@ const dialog = reactive({
       }
     } catch (error: any) {
       if (error?.errorFields instanceof Array) {
-        message.warning(getValidatorErrorMsg(error, t("TXT_CODE_5245bd11")));
+        message.warning(getValidatorErrorMsg(error, "请完善表单内容"));
         return;
       }
-      reportErrorMsg(error.message ?? t("TXT_CODE_5245bd11"));
+      reportErrorMsg(error.message ?? "请完善表单内容");
     }
   },
   hidden: () => {
@@ -181,55 +180,55 @@ defineExpose({ openDialog });
   <a-modal v-model:open="dialog.status" :title="dialog.title" width="800px">
     <a-tabs v-model:activeKey="activeTabKey">
       <!-- 基本信息标签页 -->
-      <a-tab-pane key="basic" :tab="t('TXT_CODE_cc7b54b9')">
+      <a-tab-pane key="basic" :tab="'基础设置'">
         <a-form ref="formRef" :model="dialog.data" layout="vertical">
-          <a-form-item :label="t('TXT_CODE_a884de59')" name="remarks" required>
-            <a-input v-model:value="dialog.data.remarks" :placeholder="t('TXT_CODE_4b1d5199')" />
+          <a-form-item :label="'备注信息'" name="remarks" required>
+            <a-input v-model:value="dialog.data.remarks" :placeholder="'支持任何语言，用于填写相关备注信息'" />
           </a-form-item>
 
-          <a-form-item :label="t('TXT_CODE_93f9b02a')" name="ip" required>
+          <a-form-item :label="'远程节点 IP 地址'" name="ip" required>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_be7a689a") }}
+                {{ "必须使用能从面板服务器访问的地址。如果使用的既不是外网地址也不是 localhost 地址且使用了反向代理暴露给外部访问，则需要配置节点直连映射以使相关功能正常运作。" }}
                 <br />
-                {{ t("TXT_CODE_c82a51b0") }}
+                {{ "可以是域名或者 IP 地址，例如 XRayMC，43.123.211.12" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input v-model:value="dialog.data.ip" />
             <a-typography-text v-if="ipNeedsMapping(dialog.data.ip)" type="secondary">
-              {{ t("TXT_CODE_93c3cb78") }}
+              {{ "为使此地址正常工作，可能需要配置节点直连映射。" }}
             </a-typography-text>
           </a-form-item>
 
-          <a-form-item :label="t('TXT_CODE_4a6bf8c6')" name="port" required>
+          <a-form-item :label="'远程节点端口'" name="port" required>
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_df455795") }}
+                {{ "默认情况下的端口号是 24444。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input v-model:value="dialog.data.port" />
           </a-form-item>
 
-          <a-form-item :label="t('TXT_CODE_300c2ff4')" name="apiKey" :required="!editMode">
+          <a-form-item :label="'远程节点密钥'" name="apiKey" :required="!editMode">
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_5ef2cf20") }}
+                {{ "通过远程节点生成的密钥来认证身份，以确保多台机器集成工作的安全性。" }}
 
                 <a href="https://docs.mcsmanager.com/advanced/distributed.html" target="_blank">
-                  {{ t("TXT_CODE_be1351ce") }}
+                  {{ "如何获取密钥？" }}
                 </a>
               </a-typography-text>
             </a-typography-paragraph>
             <a-input
               v-model:value="dialog.data.apiKey"
-              :placeholder="editMode ? t('TXT_CODE_dc570cf2') : t('TXT_CODE_fe25087f')"
+              :placeholder="editMode ? '留空表示不进行修改' : '请输入密钥'"
             />
           </a-form-item>
 
-          <a-form-item :label="t('TXT_CODE_693f31d6')" name="prefix">
+          <a-form-item :label="'路径前缀'" name="prefix">
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_3e93e31e") }}
+                {{ "共用端口时使用，通常情况下此处无需配置" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input v-model:value="dialog.data.prefix" />
@@ -238,14 +237,14 @@ defineExpose({ openDialog });
       </a-tab-pane>
 
       <!-- 高级配置标签页 -->
-      <a-tab-pane v-if="daemonInfo?.available" key="advanced" :tab="t('TXT_CODE_31a1d824')">
+      <a-tab-pane v-if="daemonInfo?.available" key="advanced" :tab="'高级设置'">
         <a-form :model="dialog.data" layout="vertical">
           <a-row :gutter="16">
             <a-col :span="12">
-              <a-form-item :label="t('TXT_CODE_fde31068')" name="uploadSpeedRate">
+              <a-form-item :label="'用户上传文件速率'" name="uploadSpeedRate">
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_d8d19932") }}
+                    {{ "限制每个 HTTP 请求，上传文件最大速度" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-select v-model:value="dialog.data.uploadSpeedRate" style="width: 100%">
@@ -260,10 +259,10 @@ defineExpose({ openDialog });
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item :label="t('TXT_CODE_785a0fcf')" name="downloadSpeedRate">
+              <a-form-item :label="'用户下载文件速率'" name="downloadSpeedRate">
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_b9fc604c") }}
+                    {{ "限制每个 HTTP 请求，下载文件最大速度" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-select v-model:value="dialog.data.downloadSpeedRate" style="width: 100%">
@@ -278,24 +277,24 @@ defineExpose({ openDialog });
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item :label="t('TXT_CODE_a15fca22')" name="maxDownloadFromUrlFileCount">
+              <a-form-item :label="'从URL下载文件最大任务数'" name="maxDownloadFromUrlFileCount">
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_ecaf78a2") }}
+                    {{ "设置为 0 为无限制" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-input v-model:value="dialog.data.maxDownloadFromUrlFileCount" />
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item :label="t('TXT_CODE_daemon_outputBufferSize')" name="outputBufferSize">
+              <a-form-item :label="'日志缓冲区大小'" name="outputBufferSize">
                 <a-typography-paragraph>
-                  <a-tooltip :title="t('TXT_CODE_daemon_outputBufferSizeInfo')" trigger="click">
+                  <a-tooltip :title="'增大缓冲区可更好的保证终端输出的内容完整性，但内存和性能的压力将会更大，甚至内存泄漏。'" trigger="click">
                     <a-typography-text
                       type="secondary"
                       style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer"
                     >
-                      {{ t("TXT_CODE_daemon_outputBufferSizeInfo") }}
+                      {{ "增大缓冲区可更好的保证终端输出的内容完整性，但内存和性能的压力将会更大，甚至内存泄漏。" }}
                     </a-typography-text>
                   </a-tooltip>
                 </a-typography-paragraph>
@@ -303,62 +302,62 @@ defineExpose({ openDialog });
               </a-form-item>
             </a-col>
             <a-col :span="12">
-              <a-form-item :label="t('TXT_CODE_daemon_enableSoftShutdown')" name="enableSoftShutdown">
+              <a-form-item :label="'启用软关闭'" name="enableSoftShutdown">
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_daemon_enableSoftShutdownInfo") }}
+                    {{ "关闭后，守护进程退出时将始终强制关闭所有实例。" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-switch
                   v-model:checked="dialog.data.enableSoftShutdown"
-                  :checked-children="t('TXT_CODE_addfcb6b')"
-                  :un-checked-children="t('TXT_CODE_1e9c479e')"
+                  :checked-children="'是'"
+                  :un-checked-children="'否'"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('TXT_CODE_daemon_softShutdownSkipDocker')"
+                :label="'软关闭时跳过 Docker'"
                 name="softShutdownSkipDocker"
               >
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_daemon_softShutdownSkipDockerInfo") }}
+                    {{ "开启后，软关闭阶段会忽略 Docker 实例。" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-switch
                   v-model:checked="dialog.data.softShutdownSkipDocker"
-                  :checked-children="t('TXT_CODE_addfcb6b')"
-                  :un-checked-children="t('TXT_CODE_1e9c479e')"
+                  :checked-children="'是'"
+                  :un-checked-children="'否'"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="t('TXT_CODE_daemon_softShutdownWaitSeconds')"
+                :label="'软关闭等待秒数'"
                 name="softShutdownWaitSeconds"
               >
                 <a-typography-paragraph>
                   <a-typography-text type="secondary">
-                    {{ t("TXT_CODE_daemon_softShutdownWaitSecondsInfo") }}
+                    {{ "超过该时间后将强制关闭剩余目标实例（1-600 秒）。" }}
                   </a-typography-text>
                 </a-typography-paragraph>
                 <a-input v-model:value="dialog.data.softShutdownWaitSeconds" />
               </a-form-item>
             </a-col>
           </a-row>
-          <a-form-item :label="t('TXT_CODE_cd1f9ef7')" name="daemonPort">
+          <a-form-item :label="'节点监听端口'" name="daemonPort">
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_75ef0619") }}
+                {{ "重启节点生效，需要同时修改连接配置" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input v-model:value="dialog.data.daemonPort" />
           </a-form-item>
-          <a-form-item :label="t('TXT_CODE_bbe23ee7')" name="remoteMappings">
+          <a-form-item :label="'节点直连地址映射'" name="remoteMappings">
             <a-typography-paragraph>
               <a-typography-text type="secondary">
-                {{ t("TXT_CODE_497568db") }}
+                {{ "设置用户从不同地址访问面板时直连节点使用的地址，在节点使用反向代理暴露时很有用。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-card>
@@ -367,7 +366,7 @@ defineExpose({ openDialog });
                 v-model:value="dialog.data.remoteMappings"
               />
               <a-typography-text v-else type="secondary">
-                {{ t("TXT_CODE_48c291c1") }}
+                {{ "地址映射不可用。这可能是面板后端未更新导致的。" }}
               </a-typography-text>
             </a-card>
           </a-form-item>
@@ -378,17 +377,17 @@ defineExpose({ openDialog });
     <template #footer>
       <div class="justify-space-between">
         <a-popconfirm
-          :title="t('TXT_CODE_fb267b0b')"
+          :title="'确定要永久删除该节点吗？'"
           ok-text="Yes"
           cancel-text="No"
           @confirm="dialog.delete()"
         >
-          <a-button v-if="editMode" key="delete" danger>{{ t("TXT_CODE_8b937b23") }}</a-button>
+          <a-button v-if="editMode" key="delete" danger>{{ "删除节点" }}</a-button>
         </a-popconfirm>
         <div class="right">
-          <a-button key="back" @click="dialog.hidden()">{{ t("TXT_CODE_a0451c97") }}</a-button>
+          <a-button key="back" @click="dialog.hidden()">{{ "取消" }}</a-button>
           <a-button key="submit" type="primary" :loading="dialog.loading" @click="dialog.submit()">
-            {{ t("TXT_CODE_d507abff") }}
+            {{ "确定" }}
           </a-button>
         </div>
       </div>

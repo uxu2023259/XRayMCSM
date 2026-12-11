@@ -15,8 +15,7 @@
     "composite": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@languages": ["../languages/*"]
+      "@/*": ["./src/*"]
     },
     "moduleResolution": "node",
     "types": ["node"]

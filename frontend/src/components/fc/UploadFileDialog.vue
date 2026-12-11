@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import type { UploadProps } from "ant-design-vue";
-import { t } from "@/lang/i18n";
 import { message } from "ant-design-vue";
 import { uploadFile } from "@/services/apis/layout";
 import type { MountComponent } from "../../types/index";
@@ -46,7 +45,7 @@ const beforeUpload: UploadProps["beforeUpload"] = async (file) => {
     });
 
     if (res.value) {
-      message.success(t("TXT_CODE_773f36a0"));
+      message.success("上传成功");
       submit(`/upload_files/${res.value}`);
     } else {
       submit("");
@@ -70,7 +69,7 @@ onMounted(() => {
 <template>
   <a-modal
     v-model:open="open"
-    :title="t('TXT_CODE_e00c858c')"
+    :title="'上传文件'"
     :closable="false"
     :destroy-on-close="true"
     width="400px"
@@ -86,12 +85,12 @@ onMounted(() => {
         <a-button type="primary" :loading="percentComplete > 0">
           {{
             percentComplete > 0
-              ? t("TXT_CODE_b625dbf0") + percentComplete + "%"
-              : t("TXT_CODE_335ba209")
+              ? "正在上传：" + percentComplete + "%"
+              : "选择文件"
           }}
         </a-button>
       </a-upload>
-      <a-button class="ml-16" @click="cancel">{{ t("TXT_CODE_a0451c97") }}</a-button>
+      <a-button class="ml-16" @click="cancel">{{ "取消" }}</a-button>
     </div>
     <template #footer> </template>
   </a-modal>

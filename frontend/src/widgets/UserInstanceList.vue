@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { onMounted } from "vue";
 import type { LayoutCard } from "@/types";
 import { userInfoApi } from "@/services/apis/index";
@@ -17,12 +16,12 @@ const { execute, state } = userInfoApi();
 
 const columns = [
   {
-    title: t("TXT_CODE_f70badb9"),
+    title: "实例名称",
     dataIndex: "nickname",
     key: "nickname"
   },
   {
-    title: t("TXT_CODE_5476e012"),
+    title: "运行状态",
     dataIndex: "status",
     key: "status",
     customRender: (e: { text: INSTANCE_STATUS_CODE }) => {
@@ -30,7 +29,7 @@ const columns = [
     }
   },
   {
-    title: t("TXT_CODE_5ab2062d"),
+    title: "最后启动",
     dataIndex: "lastDatetime",
     key: "lastDatetime",
     customRender: (e: { text: number }) => {
@@ -38,15 +37,15 @@ const columns = [
     }
   },
   {
-    title: t("TXT_CODE_fa920c0"),
+    title: "到期时间",
     dataIndex: "endTime",
     key: "endTime",
     customRender: (e: { text: number }) => {
-      return parseTimestamp(e.text) || t("TXT_CODE_abc080d");
+      return parseTimestamp(e.text) || "无期限";
     }
   },
   {
-    title: t("TXT_CODE_fe731dfc"),
+    title: "操作",
     key: "operate"
   }
 ];
@@ -90,7 +89,7 @@ onMounted(() => {
               :disabled="record.status === INSTANCE_STATUS_CODE.BUSY"
               @click="operate(record.daemonId, record.instanceUuid)"
             >
-              {{ t("TXT_CODE_aa43b248") }}
+              {{ "进入控制台" }}
             </a-button>
           </template>
         </template>

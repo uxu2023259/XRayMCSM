@@ -2,7 +2,6 @@
 import { ref } from "vue";
 import type { MountComponent } from "@/types";
 import ActionButton from "@/components/ActionButton.vue";
-import { t } from "@/lang/i18n";
 import { QUICKSTART_ACTION_TYPE } from "@/hooks/widgets/quickStartFlow";
 import FadeUpAnimation from "@/components/FadeUpAnimation.vue";
 import { useStartCmdBuilder } from "@/hooks/useGenerateStartCmd";
@@ -33,22 +32,22 @@ const formRef = ref();
 const tabFormComponent: Record<string, { component: Component; title: string; form: any }> = {
   [TYPE_MINECRAFT_JAVA]: {
     component: MinecraftJavaForm,
-    title: t("TXT_CODE_95583336"),
+    title: "Java 版 Minecraft 服务器",
     form: minecraftJava
   },
   [TYPE_MINECRAFT_BEDROCK]: {
     component: AnyAppFormComponent,
-    title: t("TXT_CODE_28116f29"),
+    title: "Bedrock 版 Minecraft 服务器",
     form: anyAppForm
   },
   [TYPE_STEAM_SERVER_UNIVERSAL]: {
     component: AnyAppFormComponent,
-    title: t("TXT_CODE_dd8d27ce"),
+    title: "Steam 游戏服务器",
     form: anyAppForm
   },
   [TYPE_UNIVERSAL]: {
     component: AnyAppFormComponent,
-    title: t("TXT_CODE_10693964"),
+    title: "任何程序",
     form: anyAppForm
   }
 };
@@ -62,7 +61,7 @@ const submit = async () => {
   try {
     await formRef.value.validate();
   } catch (error: any) {
-    return reportErrorMsg(t("TXT_CODE_d6c5a7f8"));
+    return reportErrorMsg("请完善表单中的必填项！");
   }
   const command = buildCmd();
 
@@ -78,21 +77,21 @@ const handleNext = () => {
 
 const actions = [
   {
-    title: t("TXT_CODE_f2deb1d0"),
+    title: "Minecraft 游戏服务器",
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.Minecraft);
       handleNext();
     }
   },
   {
-    title: t("TXT_CODE_dd8d27ce"),
+    title: "Steam 游戏服务器",
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.SteamGameServer);
       handleNext();
     }
   },
   {
-    title: t("TXT_CODE_4600deb7"),
+    title: "任何控制台程序",
     click: () => {
       setGameType(QUICKSTART_ACTION_TYPE.AnyApp);
       handleNext();
@@ -107,9 +106,9 @@ const actions = [
     centered
     width="800px"
     :mask-closable="false"
-    :title="t('TXT_CODE_2728d0d4')"
-    :ok-text="t('TXT_CODE_d507abff')"
-    :cancel-text="t('TXT_CODE_a0451c97')"
+    :title="'命令助手'"
+    :ok-text="'确定'"
+    :cancel-text="'取消'"
     :ok-button-props="{ disabled: step !== STEP.SELECT_SOFTWARE }"
     @ok="submit"
     @cancel="cancel"
@@ -118,7 +117,7 @@ const actions = [
       <div v-if="step === STEP.SELECT_TYPE">
         <a-row :gutter="[0, 12]">
           <a-typography-text>
-            {{ t("TXT_CODE_18df7f10") }}
+            {{ "请选择你的服务器程序类别" }}
           </a-typography-text>
           <action-button
             v-for="(action, index) in actions"
@@ -140,13 +139,13 @@ const actions = [
       </div>
       <div v-else-if="gameType === QUICKSTART_ACTION_TYPE.SteamGameServer">
         <a-tabs v-model:activeKey="appType">
-          <a-tab-pane :key="TYPE_STEAM_SERVER_UNIVERSAL" :tab="t('TXT_CODE_dd8d27ce')">
+          <a-tab-pane :key="TYPE_STEAM_SERVER_UNIVERSAL" :tab="'Steam 游戏服务器'">
           </a-tab-pane>
         </a-tabs>
       </div>
       <div v-else-if="gameType != null">
         <a-tabs v-model:activeKey="appType">
-          <a-tab-pane :key="TYPE_UNIVERSAL" :tab="t('TXT_CODE_feab659d')"></a-tab-pane>
+          <a-tab-pane :key="TYPE_UNIVERSAL" :tab="'全部类型'"></a-tab-pane>
         </a-tabs>
       </div>
       <component

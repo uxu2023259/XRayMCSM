@@ -6,7 +6,6 @@ import TerminalTopTags from "@/components/TerminalTopTags.vue";
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { INSTANCE_TYPE_TRANSLATION, verifyEULA } from "@/hooks/useInstance";
 import { useScreen } from "@/hooks/useScreen";
-import { t } from "@/lang/i18n";
 import {
   killInstance,
   openInstance,
@@ -74,12 +73,12 @@ const toOpenInstance = async () => {
     checkRunningTimer = setTimeout(() => {
       if (terminalHook.isStopped.value) {
         Modal.error({
-          title: t("TXT_CODE_ac405b50"),
+          title: "错误",
           content: h("div", [
-            h("p", t("TXT_CODE_3409258a")),
-            h("p", `${t("TXT_CODE_973414e1")}：${instanceInfo.value?.config.startCommand || ""}`),
+            h("p", "进程启动失败，请检查实例日志获取更多信息。"),
+            h("p", `${"当前启动命令"}：${instanceInfo.value?.config.startCommand || ""}`),
             isDockerMode.value &&
-              h("p", `${t("TXT_CODE_44b585c7")}：${instanceInfo.value?.config.docker.image || ""}`)
+              h("p", `${"当前使用的镜像"}：${instanceInfo.value?.config.docker.image || ""}`)
           ])
         });
       }
@@ -93,7 +92,7 @@ const instanceStatusText = computed(() => INSTANCE_STATUS[instanceInfo.value?.st
 const quickOperations = computed(() =>
   arrayFilter([
     {
-      title: t("TXT_CODE_57245e94"),
+      title: "开启",
       noConfirm: false,
       type: "default",
       class: "button-color-success",
@@ -102,7 +101,7 @@ const quickOperations = computed(() =>
       condition: () => isStopped.value
     },
     {
-      title: t("TXT_CODE_b1dedda3"),
+      title: "关闭",
       type: "default",
       click: async () => {
         try {
@@ -126,7 +125,7 @@ const quickOperations = computed(() =>
 const instanceOperations = computed(() =>
   arrayFilter([
     {
-      title: t("TXT_CODE_47dcfa5"),
+      title: "重启",
       type: "default",
       noConfirm: false,
       click: async () => {
@@ -144,7 +143,7 @@ const instanceOperations = computed(() =>
       condition: () => isRunning.value
     },
     {
-      title: t("TXT_CODE_7b67813a"),
+      title: "终止",
       type: "danger",
       class: "color-warning",
       click: async () => {
@@ -166,7 +165,7 @@ const instanceOperations = computed(() =>
 
 const getInstanceName = computed(() => {
   if (instanceInfo.value?.config.nickname === GLOBAL_INSTANCE_NAME) {
-    return t("TXT_CODE_5bdaf23d");
+    return "节点终端";
   } else {
     return instanceInfo.value?.config.nickname;
   }
@@ -206,7 +205,7 @@ onUnmounted(() => {
                 v-if="instanceInfo?.watcher && instanceInfo?.watcher > 1 && !isPhone"
                 class="ml-16"
               >
-                <span class="ml-6" :title="t('TXT_CODE_4a37ec9c')">
+                <span class="ml-6" :title="'已连接到此终端的网页数量，这可能会影响到你的终端宽度和高度'">
                   {{ instanceInfo?.watcher }}
                 </span>
               </span>
@@ -229,7 +228,7 @@ onUnmounted(() => {
               <a-popconfirm
                 v-else
                 :key="item.title"
-                :title="t('TXT_CODE_276756b2')"
+                :title="'你确定要执行此操作吗？'"
                 @confirm="item.click"
               >
                 <a-button
@@ -256,7 +255,7 @@ onUnmounted(() => {
               </a-menu>
             </template>
             <a-button type="primary">
-              {{ t("TXT_CODE_fe731dfc") }}
+              {{ "操作" }}
             </a-button>
           </a-dropdown>
         </template>
@@ -310,7 +309,7 @@ onUnmounted(() => {
           </a-menu>
         </template>
         <span size="default" type="primary">
-          <IconBtn :title="t('TXT_CODE_fe731dfc')"></IconBtn>
+          <IconBtn :title="'操作'"></IconBtn>
         </span>
       </a-dropdown>
     </template>

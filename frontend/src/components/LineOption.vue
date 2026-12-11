@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { computed, onMounted, ref } from "vue";
 
 const LONG_MAGIC_PREFIX = "<__long__>";
@@ -88,13 +87,13 @@ onMounted(() => {
                 v-if="type == CONTROL.SELECT"
                 v-model:value="computedValue"
                 style="width: 100%"
-                :placeholder="t('TXT_CODE_fe3f34e6')"
+                :placeholder="'未选择'"
               >
-                <a-select-option :value="true">{{ t("TXT_CODE_addfcb6b") }}</a-select-option>
-                <a-select-option :value="false">{{ t("TXT_CODE_1e9c479e") }}</a-select-option>
+                <a-select-option :value="true">{{ "是" }}</a-select-option>
+                <a-select-option :value="false">{{ "否" }}</a-select-option>
               </a-select>
               <a-button v-if="type == CONTROL.SELECT" class="ml-8" @click="forceType">
-                {{ t("TXT_CODE_ad207008") }}
+                {{ "编辑" }}
               </a-button>
             </div>
           </a-col>

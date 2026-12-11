@@ -1,7 +1,6 @@
 import fs from "fs-extra";
 import * as log4js from "log4js";
 import { systemInfo } from "mcsmanager-common";
-import { $t } from "../i18n";
 
 const LOG_FILE_PATH = "logs/current.log";
 const LOG_SYS_INFO_FILE_PATH = "logs/sysinfo.log";
@@ -74,7 +73,7 @@ function systemInfoReport() {
     )}MB` + ` CPU: ${toInt(info.cpuUsage * 100)}%`;
   const selfInfo = `Heap: ${toInt(self.heapUsed / MB_SIZE)}MB/${toInt(self.heapTotal / MB_SIZE)}MB`;
   const selfInfo2 = `RSS: ${toInt(self.rss / MB_SIZE)}MB`;
-  const logTip = $t("TXT_CODE_app.sysinfo");
+  const logTip = "资源报告";
   loggerSysInfo.info([`[${logTip}]`, sysInfo, selfInfo, selfInfo2].join(" "));
 }
 

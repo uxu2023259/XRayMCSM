@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { useVModel } from "@vueuse/core";
 import { Form } from "ant-design-vue";
 import _ from "lodash";
@@ -62,11 +61,11 @@ watch(remoteMappings, () => {
         <a-list-item>
           <a-row class="w-full" :gutter="8">
             <a-col class="center-container" :span="9">
-              {{ t("TXT_CODE_2ee6fd18") }}
+              {{ "从此处访问面板时" }}
             </a-col>
             <a-col :span="2" />
             <a-col class="center-container" :span="9">
-              {{ t("TXT_CODE_6f27624c") }}
+              {{ "从此处访问节点" }}
             </a-col>
             <a-col :span="4" />
           </a-row>
@@ -76,7 +75,7 @@ watch(remoteMappings, () => {
         <a-list-item>
           <div class="center-container w-full">
             <a-button @click="remoteMappings.push(_.cloneDeep(DEFAULT_MAPPING))">
-              {{ t("TXT_CODE_8d8fbbf4") }}
+              {{ "添加一条映射" }}
             </a-button>
           </div>
         </a-list-item>
@@ -86,7 +85,7 @@ watch(remoteMappings, () => {
           <a-row class="w-full" :gutter="8">
             <a-col :span="9">
               <a-space direction="vertical">
-                {{ t("TXT_CODE_54312194") }}
+                {{ "地址与端口" }}
                 <a-row :gutter="8">
                   <a-col :span="15">
                     <a-textarea v-model:value="mapping.from.ip" auto-size />
@@ -100,7 +99,7 @@ watch(remoteMappings, () => {
                     />
                   </a-col>
                 </a-row>
-                {{ t("TXT_CODE_941d83b8") }}
+                {{ "路径前缀" }}
                 <a-row :gutter="8">
                   <a-col :span="24">
                     <a-textarea v-model:value="mapping.from.prefix" auto-size />
@@ -111,7 +110,7 @@ watch(remoteMappings, () => {
             <a-col class="center-container" :span="2"> -&gt; </a-col>
             <a-col :span="9">
               <a-space direction="vertical">
-                {{ t("TXT_CODE_54312194") }}
+                {{ "地址与端口" }}
                 <a-row :gutter="8">
                   <a-col :span="15">
                     <a-textarea v-model:value="mapping.to.ip" auto-size />
@@ -125,7 +124,7 @@ watch(remoteMappings, () => {
                     />
                   </a-col>
                 </a-row>
-                {{ t("TXT_CODE_941d83b8") }}
+                {{ "路径前缀" }}
                 <a-row :gutter="8">
                   <a-col :span="24">
                     <a-textarea v-model:value="mapping.to.prefix" auto-size />
@@ -135,7 +134,7 @@ watch(remoteMappings, () => {
             </a-col>
             <a-col class="center-container" :span="4">
               <a-button danger @click="remoteMappings.splice(index, 1)">
-                {{ t("TXT_CODE_6f2c1806") }}
+                {{ "删除" }}
               </a-button>
             </a-col>
           </a-row>
@@ -145,9 +144,9 @@ watch(remoteMappings, () => {
   </template>
   <template v-else>
     <a-space>
-      {{ t("TXT_CODE_8036ea5e") }}
+      {{ "未设置任何映射。" }}
       <a-button @click="remoteMappings.push(_.cloneDeep(DEFAULT_MAPPING))">
-        {{ t("TXT_CODE_8d8fbbf4") }}
+        {{ "添加一条映射" }}
       </a-button>
     </a-space>
   </template>

@@ -3,7 +3,6 @@ import axios from "axios";
 import Koa from "koa";
 import SystemConfig from "../entity/setting";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { logger } from "../service/log";
@@ -26,7 +25,7 @@ router.post(
     // Normalize absent or empty values so the NEED_2FA branch works for clients
     // that omit the code field.
     const code = ctx.request.body.code ? String(ctx.request.body.code) : "";
-    if (!checkBanIp(ctx)) throw new Error($t("TXT_CODE_router.login.ban"));
+    if (!checkBanIp(ctx)) throw new Error("身份验证次数过多，您的 IP 地址已被锁定 10 分钟");
     if (check(ctx)) return (ctx.body = "Logined");
     try {
       ctx.body = login(ctx, userName, passWord, code);
@@ -116,8 +115,8 @@ router.all(
     const passWord = String(ctx.request.body.password);
     if (userSystem.objects.size === 0) {
       if (!userSystem.validatePassword(passWord))
-        throw new Error($t("TXT_CODE_router.user.passwordCheck"));
-      logger.info($t("TXT_CODE_router.login.init", { userName }));
+        throw new Error("密码不规范，必须为拥有大小写字母，数字，长度在9到36之间");
+      logger.info(`[安装面板] 正在初始化面板管理员账号: ${userName}`);
       await userSystem.create({
         userName,
         passWord,
@@ -131,7 +130,7 @@ router.all(
       login(ctx, userName, passWord);
       return (ctx.body = true);
     }
-    throw new Error($t("TXT_CODE_router.user.installed"));
+    throw new Error("管理员账号已经创建，不可重复创建");
   }
 );
 

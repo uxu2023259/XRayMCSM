@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import { getOperationLog } from "@/services/apis/operationLog";
 import type { OperationLoggerItem, OperationLoggerType } from "@/types/operationLog";
 import { computed, ref } from "vue";
@@ -32,7 +31,7 @@ const getOperatorLabel = (item: OperationLoggerItem) => {
 const getChangedKeys = (item: { config_after?: Record<string, any> }) => {
   const keys = Object.keys(item.config_after ?? {});
   if (keys.length === 0) return "";
-  return `${t("TXT_CODE_fafe0a1")}: ${keys.join(", ")}`;
+  return `${"修改项目"}: ${keys.join(", ")}`;
 };
 
 export const useOperationLog = () => {
@@ -40,9 +39,9 @@ export const useOperationLog = () => {
 
   const renderMap: OperationRenderer = {
     instance_start: {
-      title: t("TXT_CODE_967f4e93"),
+      title: "启动实例",
       render: (item) => ({
-        text: t("TXT_CODE_e4605c4"),
+        text: "用户 <<operator_name>> 启动了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -50,9 +49,9 @@ export const useOperationLog = () => {
       })
     },
     instance_stop: {
-      title: t("TXT_CODE_27febf35"),
+      title: "关闭实例",
       render: (item) => ({
-        text: t("TXT_CODE_48c286cc"),
+        text: "用户 <<operator_name>> 关闭了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -60,9 +59,9 @@ export const useOperationLog = () => {
       })
     },
     instance_restart: {
-      title: t("TXT_CODE_77cc12da"),
+      title: "重启实例",
       render: (item) => ({
-        text: t("TXT_CODE_fa7002ef"),
+        text: "用户 <<operator_name>> 重启了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -70,9 +69,9 @@ export const useOperationLog = () => {
       })
     },
     instance_update: {
-      title: t("TXT_CODE_5b26ab30"),
+      title: "更新实例",
       render: (item) => ({
-        text: t("TXT_CODE_e1454ba7"),
+        text: "用户 <<operator_name>> 更新了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -80,9 +79,9 @@ export const useOperationLog = () => {
       })
     },
     instance_kill: {
-      title: t("TXT_CODE_6a707901"),
+      title: "强制终止实例",
       render: (item) => ({
-        text: t("TXT_CODE_ee54440"),
+        text: "用户 <<operator_name>> 强制终止了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -90,9 +89,9 @@ export const useOperationLog = () => {
       })
     },
     instance_config_change: {
-      title: t("TXT_CODE_e0398e0a"),
+      title: "修改实例配置",
       render: (item) => ({
-        text: t("TXT_CODE_30fcc19a"),
+        text: "用户 <<operator_name>> 修改了 <<instance_name>> 实例配置",
         managementText: getChangedKeys(item),
         data: {
           operator_name: getOperatorLabel(item),
@@ -101,9 +100,9 @@ export const useOperationLog = () => {
       })
     },
     instance_create: {
-      title: t("TXT_CODE_5a74975b"),
+      title: "创建实例",
       render: (item) => ({
-        text: t("TXT_CODE_9ab6fd"),
+        text: "用户 <<operator_name>> 创建了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -111,9 +110,9 @@ export const useOperationLog = () => {
       })
     },
     instance_delete: {
-      title: t("TXT_CODE_a0e19f38"),
+      title: "删除实例",
       render: (item) => ({
-        text: t("TXT_CODE_61b6facb"),
+        text: "用户 <<operator_name>> 删除了 <<instance_name>> 实例",
         data: {
           operator_name: getOperatorLabel(item),
           instance_name: item.instance_name || item.instance_id
@@ -121,9 +120,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_download_from_url: {
-      title: t("TXT_CODE_95848ebc"),
+      title: "链接下载文件",
       render: (item) => ({
-        text: t("TXT_CODE_fef2078b"),
+        text: "用户 <<operator_name>> 向 <<instance_name>> 实例通过链接下载文件 <<file_name>>",
         managementText: "<<file_name>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -133,9 +132,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_download_from_url_stop: {
-      title: t("TXT_CODE_AUDIT_STOP_DOWNLOAD"),
+      title: "停止下载",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_STOP_DOWNLOAD"),
+        text: "停止下载",
         managementText: item.file || item.taskId || "",
         data: {
           operator_name: getOperatorLabel(item),
@@ -144,9 +143,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_touch: {
-      title: t("TXT_CODE_AUDIT_CREATE_FILE"),
+      title: "新建文件",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_CREATE_FILE"),
+        text: "新建文件",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -156,9 +155,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_mkdir: {
-      title: t("TXT_CODE_AUDIT_CREATE_FOLDER"),
+      title: "新建文件夹",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_CREATE_FOLDER"),
+        text: "新建文件夹",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -168,9 +167,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_chmod: {
-      title: t("TXT_CODE_AUDIT_FILE_PERMISSION"),
+      title: "修改文件权限",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_FILE_PERMISSION"),
+        text: "修改文件权限",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -180,9 +179,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_chmod_batch: {
-      title: t("TXT_CODE_AUDIT_FILE_PERMISSION_BATCH"),
+      title: "批量修改文件权限",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_FILE_PERMISSION_BATCH"),
+        text: "批量修改文件权限",
         managementText: "<<files>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -192,9 +191,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_copy: {
-      title: t("TXT_CODE_AUDIT_FILE_COPY"),
+      title: "复制文件",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_FILE_COPY"),
+        text: "复制文件",
         managementText: "<<file_before>> → <<file_after>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -205,9 +204,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_unzip: {
-      title: t("TXT_CODE_AUDIT_FILE_UNZIP"),
+      title: "解压文件",
       render: (item) => ({
-        text: t("TXT_CODE_AUDIT_FILE_UNZIP"),
+        text: "解压文件",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -217,9 +216,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_upload: {
-      title: t("TXT_CODE_e00c858c"),
+      title: "上传文件",
       render: (item) => ({
-        text: t("TXT_CODE_58e4a9bd"),
+        text: "用户 <<operator_name>> 向 <<instance_name>> 实例上传了文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -229,9 +228,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_update: {
-      title: t("TXT_CODE_b0dc1f17"),
+      title: "编辑文件",
       render: (item) => ({
-        text: t("TXT_CODE_c5687e56"),
+        text: "用户 <<operator_name>> 更新了 <<instance_name>> 实例的文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -241,9 +240,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_download: {
-      title: t("TXT_CODE_2359e036"),
+      title: "下载文件",
       render: (item) => ({
-        text: t("TXT_CODE_6f43f95f"),
+        text: "用户 <<operator_name>> 下载了 <<instance_name>> 实例的文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -253,9 +252,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_delete: {
-      title: t("TXT_CODE_bf2abe90"),
+      title: "删除文件",
       render: (item) => ({
-        text: t("TXT_CODE_de567e84"),
+        text: "用户 <<operator_name>> 删除了 <<instance_name>> 实例的文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -265,11 +264,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_rename: {
-      title: t("TXT_CODE_ccaabd02"),
+      title: "重命名文件",
       render: (item) => ({
-        text: t(
-          "TXT_CODE_5487e155"
-        ),
+        text: "用户 <<operator_name>> 将 <<instance_name>> 实例的文件 <<file_before>> 重命名为 <<file_after>>",
         managementText: "<<file_before>> → <<file_after>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -280,11 +277,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_move: {
-      title: t("TXT_CODE_4a9b8ea9"),
+      title: "移动文件",
       render: (item) => ({
-        text: t(
-          "TXT_CODE_76773e23"
-        ),
+        text: "用户 <<operator_name>> 将 <<instance_name>> 实例的文件 <<file_before>> 移动至 <<file_after>>",
         managementText: "<<file_before>> → <<file_after>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -295,9 +290,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_compress: {
-      title: t("TXT_CODE_f8a15a94"),
+      title: "压缩文件",
       render: (item) => ({
-        text: t("TXT_CODE_ca58a1ec"),
+        text: "用户 <<operator_name>> 在 <<instance_name>> 实例中压缩生成文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -307,9 +302,9 @@ export const useOperationLog = () => {
       })
     },
     instance_file_decompress: {
-      title: t("TXT_CODE_7669fd3f"),
+      title: "解压文件",
       render: (item) => ({
-        text: t("TXT_CODE_1389014c"),
+        text: "用户 <<operator_name>> 在 <<instance_name>> 实例中解压了文件 <<file>>",
         managementText: "<<file>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -319,9 +314,9 @@ export const useOperationLog = () => {
       })
     },
     instance_task_create: {
-      title: t("TXT_CODE_7f36293b"),
+      title: "创建计划任务",
       render: (item) => ({
-        text: t("TXT_CODE_5ddb00f2"),
+        text: "用户 <<operator_name>> 为 <<instance_name>> 实例创建了任务 <<task_name>>",
         managementText: "<<task_name>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -331,9 +326,9 @@ export const useOperationLog = () => {
       })
     },
     instance_task_delete: {
-      title: t("TXT_CODE_f3ebf89e"),
+      title: "删除计划任务",
       render: (item) => ({
-        text: t("TXT_CODE_41f86ac"),
+        text: "用户 <<operator_name>> 删除了 <<instance_name>> 实例的任务 <<task_name>>",
         managementText: "<<task_name>>",
         data: {
           operator_name: getOperatorLabel(item),
@@ -343,9 +338,9 @@ export const useOperationLog = () => {
       })
     },
     daemon_create: {
-      title: t("TXT_CODE_15a381d5"),
+      title: "新增节点",
       render: (item) => ({
-        text: t("TXT_CODE_f7969e5a"),
+        text: "用户 <<operator_name>> 创建了守护进程 <<daemon_id>>",
         data: {
           operator_name: getOperatorLabel(item),
           daemon_id: item.daemon_name || item.daemon_id
@@ -353,9 +348,9 @@ export const useOperationLog = () => {
       })
     },
     daemon_remove: {
-      title: t("TXT_CODE_8b937b23"),
+      title: "删除节点",
       render: (item) => ({
-        text: t("TXT_CODE_384d278f"),
+        text: "用户 <<operator_name>> 删除了守护进程 <<daemon_id>>",
         data: {
           operator_name: getOperatorLabel(item),
           daemon_id: item.daemon_name || item.daemon_id
@@ -363,9 +358,9 @@ export const useOperationLog = () => {
       })
     },
     daemon_config_change: {
-      title: t("TXT_CODE_a152dc5b"),
+      title: "修改节点配置",
       render: (item) => ({
-        text: t("TXT_CODE_b6ac7af4"),
+        text: "用户 <<operator_name>> 修改了守护进程 <<daemon_id>> 配置",
         managementText: getChangedKeys(item),
         data: {
           operator_name: getOperatorLabel(item),
@@ -374,10 +369,10 @@ export const useOperationLog = () => {
       })
     },
     user_create: {
-      title: t("TXT_CODE_e83ffa03"),
+      title: "新增用户",
       render: (item) => ({
-        text: t("TXT_CODE_faa1962b"),
-        managementText: `${t("TXT_CODE_887a895")}: <<target_user_name>>`,
+        text: "用户 <<operator_name>> 创建了用户 <<target_user_name>>",
+        managementText: `${"目标用户"}: <<target_user_name>>`,
         data: {
           operator_name: getOperatorLabel(item),
           target_user_name: item.target_user_name
@@ -385,10 +380,10 @@ export const useOperationLog = () => {
       })
     },
     user_delete: {
-      title: t("TXT_CODE_760f00f5"),
+      title: "删除用户",
       render: (item) => ({
-        text: t("TXT_CODE_cd76bc9"),
-        managementText: `${t("TXT_CODE_887a895")}: <<target_user_name>>`,
+        text: "用户 <<operator_name>> 删除了用户 <<target_user_name>>",
+        managementText: `${"目标用户"}: <<target_user_name>>`,
         data: {
           operator_name: getOperatorLabel(item),
           target_user_name: item.target_user_name
@@ -396,19 +391,19 @@ export const useOperationLog = () => {
       })
     },
     user_config_change: {
-      title: t("TXT_CODE_a1bd4c28"),
+      title: "修改用户配置",
       render: (item) => {
         const managementText: string[] = [];
         if (item.target_user_name) {
-          managementText.push(`${t("TXT_CODE_887a895")}: <<target_user_name>>`);
+          managementText.push(`${"目标用户"}: <<target_user_name>>`);
         }
-        if (item.password_reset) managementText.push(t("TXT_CODE_9c9025b1"));
+        if (item.password_reset) managementText.push("重置了密码");
         const changed = getChangedKeys(item);
         if (changed) managementText.push(changed);
         return {
           text: item.target_user_name
-            ? t("TXT_CODE_3268ae52")
-            : t("TXT_CODE_5564bc4c"),
+            ? "用户 <<operator_name>> 修改了用户 <<target_user_name>> 的配置"
+            : "用户 <<operator_name>> 修改了用户配置",
           managementText: managementText.join("  "),
           data: {
             operator_name: getOperatorLabel(item),
@@ -418,12 +413,12 @@ export const useOperationLog = () => {
       }
     },
     user_apikey_change: {
-      title: t("TXT_CODE_c6bd6421"),
+      title: "开关 API 密钥",
       render: (item) => ({
         text: item.enabled
-          ? t("TXT_CODE_d0ea7f96")
-          : t("TXT_CODE_1e9cadb1"),
-        managementText: item.enabled ? t("TXT_CODE_71c45450") : t("TXT_CODE_52806070"),
+          ? "用户 <<operator_name>> 开启了用户 <<target_user_name>> 的 API 密钥"
+          : "用户 <<operator_name>> 关闭了用户 <<target_user_name>> 的 API 密钥",
+        managementText: item.enabled ? "将 API 设置为启用" : "将 API 设置为禁用",
         data: {
           operator_name: getOperatorLabel(item),
           target_user_name: item.target_user_name
@@ -431,20 +426,20 @@ export const useOperationLog = () => {
       })
     },
     user_login: {
-      title: t("TXT_CODE_dbbaf16e"),
+      title: "用户登录",
       render: (item) => ({
-        text: t("TXT_CODE_31a48870") + ` (${item.operator_ip})`,
+        text: "用户 <<operator_name>> 尝试登录，结果：<<login_result>>" + ` (${item.operator_ip})`,
         managementText: "<<login_result>>",
         data: {
           operator_name: getOperatorLabel(item),
-          login_result: item.login_result ? t("TXT_CODE_43fcaf94") : t("TXT_CODE_56c686f8")
+          login_result: item.login_result ? "成功" : "失败"
         }
       })
     },
     system_config_change: {
-      title: t("TXT_CODE_bd3b414e"),
+      title: "修改系统设置",
       render: (item) => ({
-        text: t("TXT_CODE_d6312bd5"),
+        text: "用户 <<operator_name>> 修改了系统配置",
         managementText: getChangedKeys(item),
         data: { operator_name: getOperatorLabel(item) }
       })
@@ -467,14 +462,14 @@ export const useOperationLog = () => {
     const data = await execute({ params: limit ? { limit } : undefined, forceRequest: true });
     logs.value = [...(data.value || [])].reverse();
     for (const item of logs.value) {
-      operationTypeNameMap[item.type] ??= t("TXT_CODE_AUDIT_UNKNOWN_TYPE");
+      operationTypeNameMap[item.type] ??= "未知操作";
     }
   };
 
   const generateTextByItem = (item: OperationLoggerItem, textType: TextRenderType = "text") => {
     if (item.operation_detail) return item.operation_detail;
     const handler = renderMap[item.type];
-    if (!handler) return t("TXT_CODE_43df9305");
+    if (!handler) return "未知操作";
 
     const renderer = handler.render(item as any);
     const data = renderer.data;

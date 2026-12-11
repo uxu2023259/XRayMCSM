@@ -5,7 +5,6 @@ import path from "path";
 import StorageSubsystem from "../common/system_storage";
 import { JavaInfo } from "../entity/commands/java/java_manager";
 import { globalConfiguration } from "../entity/config";
-import { $t } from "../i18n";
 import InstanceSubsystem from "./system_instance";
 
 class JavaManager {
@@ -136,11 +135,11 @@ class JavaManager {
 
   async getJavaRuntimeCommand(id: string) {
     const java = this.getJava(id);
-    if (!java) throw new Error($t("TXT_CODE_77ce8542"));
-    if (java.info.downloading) throw new Error($t("TXT_CODE_45d02bb7"));
+    if (!java) throw new Error("找不到目标Java!");
+    if (java.info.downloading) throw new Error("Java并没有下载完成!");
 
     let javaPath = java.info.path ?? java.path;
-    if (!javaPath) throw new Error($t("TXT_CODE_82c8bca3"));
+    if (!javaPath) throw new Error("找不到目标Java的路径!");
 
     // For macOS, if Java is within a .jdk bundle, use the Contents/Home/bin/java path
     if (os.platform() === "darwin") {
@@ -175,13 +174,12 @@ class JavaManager {
 
   async removeJava(id: string) {
     const java = this.getJava(id);
-    if (!java) throw new Error($t("TXT_CODE_77ce8542"));
+    if (!java) throw new Error("找不到目标Java!");
 
-    // if (java.info.downloading) throw new Error($t("TXT_CODE_887fee99"));
-    if (java.usingInstances.length) throw new Error($t("TXT_CODE_ea8ea5d1"));
+    if (java.usingInstances.length) throw new Error("请先关闭使用这个Java的所有实例!");
 
     let javaPath = java.path;
-    if (!javaPath) throw new Error($t("TXT_CODE_82c8bca3"));
+    if (!javaPath) throw new Error("找不到目标Java的路径!");
 
     await fs.remove(javaPath);
     this.javaList.delete(id);

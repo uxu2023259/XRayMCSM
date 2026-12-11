@@ -7,13 +7,12 @@ import duration from "dayjs/plugin/duration";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 
 import { ConfigProvider } from "ant-design-vue";
-import { t } from "@/lang/i18n";
 
 dayjs.extend(duration);
 
 const { themeConfig } = useAppConfigStore();
 const locale = ref(zhCN);
-const closeActionLabel = t("TXT_CODE_UI_NAV_CLOSE");
+const closeActionLabel = "关闭";
 let closeButtonObserver: MutationObserver | undefined;
 
 const localizeCloseButtons = () => {
@@ -42,31 +41,31 @@ document.documentElement.style.setProperty(
 );
 document.documentElement.style.setProperty(
   "--retro-open-action",
-  JSON.stringify(t("TXT_CODE_UI_OPEN"))
+  JSON.stringify("打开")
 );
 document.documentElement.style.setProperty(
   "--retro-increase-action",
-  JSON.stringify(t("TXT_CODE_UI_INCREASE"))
+  JSON.stringify("增加")
 );
 document.documentElement.style.setProperty(
   "--retro-decrease-action",
-  JSON.stringify(t("TXT_CODE_UI_DECREASE"))
+  JSON.stringify("减少")
 );
 const imageActionLabels = {
-  close: "TXT_CODE_UI_NAV_CLOSE",
-  zoomIn: "TXT_CODE_UI_ZOOM_IN",
-  zoomOut: "TXT_CODE_UI_ZOOM_OUT",
-  rotateLeft: "TXT_CODE_UI_ROTATE_LEFT",
-  rotateRight: "TXT_CODE_UI_ROTATE_RIGHT",
-  flipHorizontal: "TXT_CODE_UI_FLIP_HORIZONTAL",
-  flipVertical: "TXT_CODE_UI_FLIP_VERTICAL",
-  previous: "TXT_CODE_UI_PREVIOUS",
-  next: "TXT_CODE_UI_NEXT"
+  close: "关闭",
+  zoomIn: "放大",
+  zoomOut: "缩小",
+  rotateLeft: "向左旋转",
+  rotateRight: "向右旋转",
+  flipHorizontal: "水平翻转",
+  flipVertical: "垂直翻转",
+  previous: "上一个",
+  next: "下一个"
 } as const;
-for (const [action, key] of Object.entries(imageActionLabels)) {
+for (const [action, label] of Object.entries(imageActionLabels)) {
   document.documentElement.style.setProperty(
     `--retro-image-${action}`,
-    JSON.stringify(t(key))
+    JSON.stringify(label)
   );
 }
 </script>

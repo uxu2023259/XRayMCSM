@@ -1,7 +1,6 @@
 import Router from "@koa/router";
 import axios from "axios";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { updateInstanceWithAudit } from "../service/instance_config_audit";
@@ -27,7 +26,7 @@ router.get(
       const daemonId = String(ctx.query.daemonId);
       const instanceUuid = String(ctx.query.uuid);
       if (!isHaveInstanceByUuid(getUserUuid(ctx), daemonId, instanceUuid))
-        throw new Error($t("TXT_CODE_permission.forbidden"));
+        throw new Error("权限不足");
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
       const result = await new RemoteRequest(remoteService).request("instance/detail", {
         instanceUuid
@@ -77,10 +76,10 @@ router.post(
       // const uploadDir = String(ctx.query.upload_dir);
       const config = ctx.request.body;
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
       const result = await new RemoteRequest(remoteService).request("instance/new", config);
       const newInstanceUuid = result.instanceUuid;
-      if (!newInstanceUuid) throw new Error($t("TXT_CODE_router.instance.createError"));
+      if (!newInstanceUuid) throw new Error("创建实例失败");
       operationLogger.log("instance_create", {
         daemon_id: daemonId,
         instance_id: newInstanceUuid,

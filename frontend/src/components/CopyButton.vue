@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import type { ButtonType } from "ant-design-vue/es/button";
 import type { SizeType } from "ant-design-vue/es/config-provider";
 import { toCopy } from "@/tools/copy";
@@ -13,9 +12,9 @@ const props = defineProps<{
 
 <template>
   <a-tooltip>
-    <template #title>{{ t("TXT_CODE_13ae6a93") }}</template>
+    <template #title>{{ "复制" }}</template>
     <a-button :type="<ButtonType>type" :size="<SizeType>size" @click="toCopy(props.value)">
-      {{ t("TXT_CODE_13ae6a93") }}
+      {{ "复制" }}
     </a-button>
   </a-tooltip>
 </template>

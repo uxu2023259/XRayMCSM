@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { t } from "@/lang/i18n";
 import { dockerPortsArray } from "@/tools/common";
 const props = defineProps<{
   dockerInfo?: IGlobalInstanceDockerConfig;
@@ -17,29 +16,29 @@ defineExpose({
 </script>
 
 <template>
-  <a-modal v-model:open="open" centered :title="t('TXT_CODE_a7f6b0e0')" @ok="open = false">
+  <a-modal v-model:open="open" centered :title="'容器资源限制信息'" @ok="open = false">
     <a-descriptions :column="{ md: 2, sm: 2, xs: 1 }">
-      <a-descriptions-item :label="t('TXT_CODE_dd238854')">
+      <a-descriptions-item :label="'最大内存'">
         {{ props.dockerInfo?.memory }}MB
       </a-descriptions-item>
-      <a-descriptions-item :label="t('TXT_CODE_efcef926')">
+      <a-descriptions-item :label="'网络模式'">
         {{ props.dockerInfo?.networkMode }}
       </a-descriptions-item>
-      <a-descriptions-item :label="t('TXT_CODE_77000411')">
+      <a-descriptions-item :label="'镜像名'">
         {{ props.dockerInfo?.image }}
       </a-descriptions-item>
-      <a-descriptions-item :label="t('TXT_CODE_c3a3b6b1')">
+      <a-descriptions-item :label="'容器名'">
         {{ props.dockerInfo?.containerName }}
       </a-descriptions-item>
-      <a-descriptions-item v-if="props.dockerInfo?.ports" :label="t('TXT_CODE_d32301c1')">
+      <a-descriptions-item v-if="props.dockerInfo?.ports" :label="'可用端口'">
         <div>
           <div
             v-for="(item, index) in dockerPortsArray(props?.dockerInfo.ports ?? [])"
             :key="index"
             style="margin-bottom: 2px"
           >
-            <span>{{ t("TXT_CODE_8dfc41ef") }}: {{ item.host }}</span>
-            <span style="margin-left: 6px">{{ t("TXT_CODE_8f8103b7") }}: {{ item.container }}</span>
+            <span>{{ "主机" }}: {{ item.host }}</span>
+            <span style="margin-left: 6px">{{ "容器" }}: {{ item.container }}</span>
             <span style="margin-left: 8px">
               <a-tag color="green">{{ item.protocol.toUpperCase() }}</a-tag>
             </span>

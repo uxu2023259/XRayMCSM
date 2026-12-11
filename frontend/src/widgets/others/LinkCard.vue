@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import ActionButton from "@/components/ActionButton.vue";
-import { $t as t } from "@/lang/i18n";
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 
 import type { LayoutCard } from "@/types/index";
@@ -18,7 +17,7 @@ const { getMetaValue } = useLayoutCardTools(props.card);
 
 const cardData: LinkCardType[] = getMetaValue("linkCardData", [
   {
-    title: t("TXT_CODE_458c34db"),
+    title: "示例链接",
     link: "https://example.com/"
   }
 ]);

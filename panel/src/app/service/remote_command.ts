@@ -1,7 +1,6 @@
 import { v4 } from "uuid";
 import { IPacket, IRequestPacket } from "../entity/entity_interface";
 import RemoteService from "../entity/remote_service";
-import { $t } from "../i18n";
 
 // The daemon force-kill command shields instances younger than 6s (startup
 // guard) before signalling, and the process-tree kill itself can take a few
@@ -26,7 +25,7 @@ export class RemoteRequestTimeoutError extends RemoteError {
 // and support synchronous response data (such as HTTP).
 export default class RemoteRequest {
   constructor(public readonly rService?: RemoteService) {
-    if (!this.rService || !this.rService.socket) throw new Error($t("TXT_CODE_ca8072bd"));
+    if (!this.rService || !this.rService.socket) throw new Error("初始化失败，远程节点不存在！");
   }
 
   // request to remote daemon
@@ -36,11 +35,11 @@ export default class RemoteRequest {
     timeout = 6000,
     force = false
   ): Promise<T> {
-    if (!this.rService || !this.rService.socket) throw new Error($t("TXT_CODE_3d94ea16"));
+    if (!this.rService || !this.rService.socket) throw new Error("节点 Socket 异常，请尝试在节点管理中重新连接！");
     if (!this.rService.available && !force)
-      throw new Error($t("TXT_CODE_b7d38e78") + ` IP: ${this.rService.config.ip}`);
+      throw new Error("远程节点不可用！请联系管理员前往节点列表检查远程节点状态！" + ` IP: ${this.rService.config.ip}`);
     if (!this.rService.socket.connected && !force)
-      throw new Error($t("TXT_CODE_7c650d80") + ` IP: ${this.rService.config.ip}`);
+      throw new Error("节点连接失败，请联系管理员检查远程节点状态！" + ` IP: ${this.rService.config.ip}`);
 
     return new Promise((resolve, reject) => {
       let countdownTask: NodeJS.Timeout;
@@ -65,7 +64,7 @@ export default class RemoteRequest {
           this.rService?.socket?.removeListener(event, fn);
           reject(
             new RemoteRequestTimeoutError(
-              [$t("TXT_CODE_bd99b64e"), this.rService?.config.ip].join(" ")
+              ["请求超时！请联系管理员检查节点网络状态，节点IP：", this.rService?.config.ip].join(" ")
             )
           );
         }, timeout);

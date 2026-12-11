@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { t } from "@/lang/i18n";
 import { Modal } from "ant-design-vue";
 
 import { batchDelete } from "@/services/apis/instance";
@@ -49,9 +48,9 @@ const onCancel = () => {
 const onDelete = async () => {
   if (!deleteFiles.value) return await submit();
   Modal.confirm({
-    title: t("TXT_CODE_584d786d"),
-    content: t("TXT_CODE_90508729"),
-    okText: t("TXT_CODE_10088738"),
+    title: "删除实例及相关文件",
+    content: "该操作会直接删除实例所在的整个目录，且文件无法恢复，是否继续？",
+    okText: "确认删除",
     onOk: async () => {
       await submit();
       Modal.destroyAll();
@@ -62,20 +61,20 @@ const onDelete = async () => {
 </script>
 
 <template>
-  <a-modal :visible="isOpen" :title="t('TXT_CODE_a0e19f38')" @cancel="onCancel">
+  <a-modal :visible="isOpen" :title="'删除实例'" @cancel="onCancel">
     <a-typography-paragraph>
       <a-typography-text>
-        {{ t("TXT_CODE_1981470a") }}
+        {{ "若选择同时删除实例相关文件，则会直接删除实例所在的整个目录。" }}
       </a-typography-text>
     </a-typography-paragraph>
 
     <a-checkbox v-model:checked="deleteFiles">
-      {{ t("TXT_CODE_7542201a") }}
+      {{ "同时删除实例相关文件" }}
     </a-checkbox>
 
     <template #footer>
       <a-button key="back" @click="onCancel">
-        {{ t("TXT_CODE_a0451c97") }}
+        {{ "取消" }}
       </a-button>
       <a-button
         key="submit"
@@ -84,7 +83,7 @@ const onDelete = async () => {
         type="primary"
         @click="onDelete"
       >
-        {{ deleteFiles ? t("TXT_CODE_584d786d") : t("TXT_CODE_a0e19f38") }}
+        {{ deleteFiles ? "删除实例及相关文件" : "删除实例" }}
       </a-button>
     </template>
   </a-modal>

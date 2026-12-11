@@ -38,8 +38,6 @@ vi.mock("../../../entity/instance/instance", () => ({
 vi.mock("../../../entity/instance/Instance_config", () => ({ default: class {} }));
 vi.mock("../../system_instance", () => ({ default: { createInstance: vi.fn() } }));
 vi.mock("../../instance_update_action", () => ({ InstanceUpdateAction: class {} }));
-vi.mock("../../../i18n", () => ({ $t: (key: string) => key }));
-vi.mock("i18next", () => ({ t: (key: string) => key }));
 
 beforeEach(() => {
   mocks.info.mockReset();
@@ -190,7 +188,7 @@ describe("quick install download error sanitization", () => {
 
     await expectSanitizedDownloadFailure(
       error,
-      `TXT_CODE_9ea5696b${details ? ` (${details})` : ""}`
+      `下载失败!${details ? ` (${details})` : ""}`
     );
     expect(mocks.download).toHaveBeenCalledTimes(1);
     expect(createWriteStream).not.toHaveBeenCalled();
@@ -217,7 +215,7 @@ describe("quick install download error sanitization", () => {
       mocks.download.mockRejectedValue(error);
 
       try {
-        await expectSanitizedDownloadFailure(error, `TXT_CODE_9ea5696b (HTTP ${status}, ${code})`);
+        await expectSanitizedDownloadFailure(error, `下载失败! (HTTP ${status}, ${code})`);
         expect(body.destroyed).toBe(true);
         expect(read).not.toHaveBeenCalled();
         expect(createWriteStream).not.toHaveBeenCalled();
@@ -272,7 +270,7 @@ describe("quick install download error sanitization", () => {
 
       await expectSanitizedDownloadFailure(
         undefined,
-        "TXT_CODE_9ea5696b (HTTP 403, ERR_BAD_REQUEST)",
+        "下载失败! (HTTP 403, ERR_BAD_REQUEST)",
         url
       );
       expect(responseBody).toBeInstanceOf(Readable);
@@ -304,7 +302,7 @@ describe("quick install download error sanitization", () => {
       return { data: source, headers: {} };
     });
 
-    await expectSanitizedDownloadFailure(error, "TXT_CODE_9ea5696b");
+    await expectSanitizedDownloadFailure(error, "下载失败!");
     expect(mocks.download).toHaveBeenCalledTimes(1);
     expect(source.destroyed).toBe(true);
     expect(destination.destroyed).toBe(true);
@@ -320,7 +318,7 @@ describe("quick install download error sanitization", () => {
       throw error;
     });
 
-    await expectSanitizedDownloadFailure(error, "TXT_CODE_9ea5696b");
+    await expectSanitizedDownloadFailure(error, "下载失败!");
     expect(mocks.download).toHaveBeenCalledTimes(1);
     expect(source.destroyed).toBe(true);
   });
@@ -339,7 +337,7 @@ describe("quick install download error sanitization", () => {
     vi.spyOn(fs, "createWriteStream").mockReturnValue(destination as unknown as fs.WriteStream);
     mocks.download.mockResolvedValue({ data: source, headers: {} });
 
-    await expectSanitizedDownloadFailure(error, "TXT_CODE_9ea5696b");
+    await expectSanitizedDownloadFailure(error, "下载失败!");
     expect(mocks.download).toHaveBeenCalledTimes(1);
     expect(source.destroyed).toBe(true);
     expect(destination.destroyed).toBe(true);
@@ -347,7 +345,7 @@ describe("quick install download error sanitization", () => {
 
   it("sanitizes URL parsing errors before a request is sent", async () => {
     const invalidUrl = "https://user:url-password@[invalid]/server.jar?token=download-secret";
-    await expectSanitizedDownloadFailure(undefined, "TXT_CODE_9ea5696b", invalidUrl);
+    await expectSanitizedDownloadFailure(undefined, "下载失败!", invalidUrl);
     expect(mocks.download).not.toHaveBeenCalled();
   });
 });
@@ -383,7 +381,7 @@ describe("quick install config logging", () => {
       expect(await fs.readFile(path.join(directory, "server.jar"), "utf8")).toBe(
         "downloaded content"
       );
-      expect(instance.println).toHaveBeenCalledWith("INFO", "TXT_CODE_b135e9bd 100%");
+      expect(instance.println).toHaveBeenCalledWith("INFO", "下载中... 100%");
       const output = JSON.stringify([
         ...instance.print.mock.calls,
         ...instance.println.mock.calls,
@@ -432,7 +430,7 @@ describe("quick install config logging", () => {
       expect(instance.parameters).toHaveBeenCalledWith(config, true);
       expect(instance.resetConfigWithoutDocker).toHaveBeenCalledTimes(1);
       expect(mocks.readFile).toHaveBeenCalledTimes(usePreset ? 1 : 0);
-      expect(mocks.info).toHaveBeenCalledWith("TXT_CODE_e5ba712d", "test server", "test-instance");
+      expect(mocks.info).toHaveBeenCalledWith("正在以预设包的方式构建服务器：", "test server", "test-instance");
       const logs = JSON.stringify([...mocks.info.mock.calls, ...mocks.error.mock.calls]);
       for (const secret of ["rcon-secret", "environment-secret", "command-secret"])
         expect(logs).not.toContain(secret);

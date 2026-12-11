@@ -1,5 +1,4 @@
 import { GLOBAL_INSTANCE_NAME } from "@/config/const";
-import { t } from "@/lang/i18n";
 import { getConfigFile, getInstanceInfo, updateConfigFile } from "@/services/apis/instance";
 import type { InstanceDetail, MapData } from "@/types";
 import { INSTANCE_STATUS, INSTANCE_STATUS_CODE } from "@/types/const";
@@ -33,31 +32,31 @@ export const TYPE_STEAM_SERVER_UNIVERSAL = "steam/universal";
 export const TYPE_TERRARIA = "steam/terraria";
 
 export const INSTANCE_TYPE_TRANSLATION: MapData<string> = {
-  [TYPE_UNIVERSAL]: t("TXT_CODE_a92a4aa1"),
-  [TYPE_STEAM_SERVER_UNIVERSAL]: t("TXT_CODE_3d7fbe30"),
-  [TYPE_MINECRAFT_JAVA]: t("TXT_CODE_97f779b3"),
-  [TYPE_MINECRAFT_BEDROCK]: t("TXT_CODE_7f1aef9f"),
-  [TYPE_MINECRAFT_NUKKIT]: t("TXT_CODE_8f3e5807"),
-  [TYPE_MINECRAFT_SPIGOT]: t("TXT_CODE_6c08319b"),
-  [TYPE_MINECRAFT_PAPER]: t("TXT_CODE_ec0cda88"),
-  [TYPE_MINECRAFT_FOLIA]: t("TXT_CODE_de449b5f"),
-  [TYPE_MINECRAFT_LEAVES]: t("TXT_CODE_8a5305a6"),
-  [TYPE_MINECRAFT_PUFFERFISH]: t("TXT_CODE_c6d3bd8"),
-  [TYPE_MINECRAFT_BUNGEECORD]: t("TXT_CODE_ba86f4a"),
-  [TYPE_MINECRAFT_VELOCITY]: t("TXT_CODE_a3abb092"),
-  [TYPE_MINECRAFT_PURPUR]: t("TXT_CODE_e543f6c0"),
-  [TYPE_MINECRAFT_BDS]: t("TXT_CODE_67b5f678"),
-  [TYPE_MINECRAFT_SPONGE]: t("TXT_CODE_e4dbff32"),
-  [TYPE_MINECRAFT_FORGE]: t("TXT_CODE_5112fcb2"),
-  [TYPE_MINECRAFT_NEOFORGE]: t("TXT_CODE_98b4ac74"),
-  [TYPE_MINECRAFT_MOHIST]: t("TXT_CODE_82e624d1"),
-  [TYPE_MINECRAFT_FABRIC]: t("TXT_CODE_7af6d85a"),
-  [TYPE_MINECRAFT_BUKKIT]: t("TXT_CODE_992bf9bc"),
-  [TYPE_MINECRAFT_GEYSER]: t("TXT_CODE_4f57868"),
-  [TYPE_MINECRAFT_MCDR]: t("TXT_CODE_fa6f95a1"),
-  [TYPE_HYTALE]: t("TXT_CODE_2025658e"),
-  [TYPE_WEB_SHELL]: t("TXT_CODE_31c5a4d0"),
-  [TYPE_TERRARIA]: t("TXT_CODE_f25df30a")
+  [TYPE_UNIVERSAL]: "通用控制台程序",
+  [TYPE_STEAM_SERVER_UNIVERSAL]: "Steam 游戏服务器",
+  [TYPE_MINECRAFT_JAVA]: "MC Java 版服务端",
+  [TYPE_MINECRAFT_BEDROCK]: "MC Bedrock 版服务端",
+  [TYPE_MINECRAFT_NUKKIT]: "Nukkit Server",
+  [TYPE_MINECRAFT_SPIGOT]: "SpigotMC Server",
+  [TYPE_MINECRAFT_PAPER]: "PaperMC Server",
+  [TYPE_MINECRAFT_FOLIA]: "Folia Server",
+  [TYPE_MINECRAFT_LEAVES]: "LeavesMC Server",
+  [TYPE_MINECRAFT_PUFFERFISH]: "Pufferfish Server",
+  [TYPE_MINECRAFT_BUNGEECORD]: "BungeeCord Proxy",
+  [TYPE_MINECRAFT_VELOCITY]: "Velocity Proxy",
+  [TYPE_MINECRAFT_PURPUR]: "PurpurMC Server",
+  [TYPE_MINECRAFT_BDS]: "Bedrock Edition Server",
+  [TYPE_MINECRAFT_SPONGE]: "Sponge Server",
+  [TYPE_MINECRAFT_FORGE]: "Forge Server",
+  [TYPE_MINECRAFT_NEOFORGE]: "NeoForge Server",
+  [TYPE_MINECRAFT_MOHIST]: "MohistMC Server",
+  [TYPE_MINECRAFT_FABRIC]: "FabricMC Server",
+  [TYPE_MINECRAFT_BUKKIT]: "Bukkit Server",
+  [TYPE_MINECRAFT_GEYSER]: "GeyserMC Server",
+  [TYPE_MINECRAFT_MCDR]: "MCDReforged Server",
+  [TYPE_HYTALE]: "Hytale Server",
+  [TYPE_WEB_SHELL]: "Web Shell",
+  [TYPE_TERRARIA]: "泰拉瑞亚"
 };
 
 interface Params {
@@ -112,11 +111,11 @@ export function useInstanceInfo(params: Params) {
 
   const instanceTypeText = computed(() => {
     return (
-      INSTANCE_TYPE_TRANSLATION[String(finalState?.value?.config.type)] || t("TXT_CODE_da7a0328")
+      INSTANCE_TYPE_TRANSLATION[String(finalState?.value?.config.type)] || "未知类型"
     );
   });
   const statusText = computed(
-    () => String(INSTANCE_STATUS[finalState.value?.status ?? -1]) || t("TXT_CODE_c8333afa")
+    () => String(INSTANCE_STATUS[finalState.value?.status ?? -1]) || "未知状态"
   );
 
   const refreshInstanceInfo = async () => {
@@ -187,11 +186,11 @@ export function getInstanceConfigByType(type: string) {
 
 export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
-    fileName: t("TXT_CODE_9b36d5a2"),
+    fileName: "[通用] server.properties",
     path: "server.properties",
     redirect: "common/server.properties",
     type: "properties",
-    info: t("TXT_CODE_12e3afa9"),
+    info: "Minecraft 服务端极其重要的配置文件，几乎绝大部分常用配置（端口，人数，视距等）均在此文件中进行编辑",
     category: [
       TYPE_MINECRAFT_SPIGOT,
       TYPE_MINECRAFT_PAPER,
@@ -208,9 +207,9 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     ]
   },
   {
-    fileName: t("TXT_CODE_90f684dc"),
+    fileName: "[通用] eula.txt",
     type: "properties",
-    info: t("TXT_CODE_ab4cc2dc"),
+    info: "软件最终用户协议，此协议必须设置同意，否则无法启用服务端软件",
     path: "eula.txt",
     redirect: "common/eula.txt",
     category: [
@@ -233,7 +232,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "spigot.yml",
     redirect: "bukkit/spigot.yml",
     type: "yml",
-    info: t("TXT_CODE_509d7d9a"),
+    info: "Spigot 配置文件，能够进一步的控制服务器的行为和具体参数，一些更为高级的限制都在此配置文件中",
     category: [
       TYPE_MINECRAFT_SPIGOT,
       TYPE_MINECRAFT_PAPER,
@@ -250,7 +249,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "bukkit.yml",
     redirect: "bukkit/bukkit.yml",
     type: "yml",
-    info: t("TXT_CODE_d03c3e0e"),
+    info: "Bukkit 原始配置文件",
     category: [
       TYPE_MINECRAFT_SPIGOT,
       TYPE_MINECRAFT_PAPER,
@@ -265,7 +264,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Bungeecord] config.yml",
     type: "yml",
-    info: t("TXT_CODE_e9dcbfe4"),
+    info: "Bungeecord 群组服务端的重要配置文件，可以进行分布式管理，节点控制等，但此配置文件较为复杂，此处仅供简单的配置和操作",
     path: "config.yml",
     redirect: "bungeecord/config.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_BUNGEECORD]
@@ -273,7 +272,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Velocity] velocity.toml",
     type: "toml",
-    info: t("TXT_CODE_751f9bc1"),
+    info: "Velocity 群组服务端的重要配置文件，可以进行分布式管理，节点控制等，但此配置文件较为复杂，此处仅供简单的配置和操作",
     path: "velocity.toml",
     redirect: "velocity/velocity.toml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_VELOCITY]
@@ -283,7 +282,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "server.properties",
     redirect: "bds/server.properties",
     type: "properties",
-    info: t("TXT_CODE_3a3f9a57"),
+    info: "Minecraft Bedrock 服务端极其重要的配置文件，几乎绝大部分常用配置（端口，人数，视距等）均在此文件中进行编辑",
     category: [TYPE_MINECRAFT_BDS, TYPE_MINECRAFT_BEDROCK]
   },
   {
@@ -291,13 +290,13 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "mohist.yml",
     redirect: "mohist-config/mohist.yml",
     type: "yml",
-    info: t("TXT_CODE_6eead111"),
+    info: "mohist.yml 服务端配置文件",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_MOHIST]
   },
   {
     fileName: "[Paper] paper.yml",
     type: "yml",
-    info: t("TXT_CODE_f3fc17f3"),
+    info: "PaperSpigot 服务端软件配置文件，能够进一步的配置高级参数以及更具体化的游戏设置，对整体性能有极大的决定效果，他拓展了 Spigot 配置文件上的不足之处。",
     path: "paper.yml",
     redirect: "paper/paper.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_PAPER]
@@ -305,7 +304,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Paper] paper-global.yml",
     type: "yml",
-    info: t("TXT_CODE_2931127f"),
+    info: "PaperSpigot 服务端软件全局配置文件，能够进一步的配置高级参数以及更具体化的游戏设置，对整体性能有极大的决定效果",
     path: "config/paper-global.yml",
     redirect: "paper/paper-global.yml",
     category: [
@@ -320,7 +319,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Paper] paper-world-defaults.yml",
     type: "yml",
-    info: t("TXT_CODE_4880ef77"),
+    info: "PaperSpigot 服务端软件世界配置文件，能够进一步在每个世界的基础上进行配置",
     path: "config/paper-world-defaults.yml",
     redirect: "paper/paper-world-defaults.yml",
     category: [
@@ -335,7 +334,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Purpur] pupur.yml",
     type: "yml",
-    info: t("TXT_CODE_98e50717"),
+    info: "Purpur配置文件，允许对高级参数及更具体的游戏设置进行进一步调整，极大地影响整体性能，并在Paper配置文件的功能基础上进行扩展。",
     path: "purpur.yml",
     redirect: "purpur/purpur.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_PAPER, TYPE_MINECRAFT_PURPUR]
@@ -343,7 +342,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Pufferfish] pufferfish.yml",
     type: "yml",
-    info: t("TXT_CODE_9213f8e3"),
+    info: "Pufferfish 配置文件，允许对Paper服务器进行细化配置。",
     path: "pufferfish.yml",
     redirect: "pufferfish/pufferfish.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_PUFFERFISH]
@@ -351,7 +350,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Geyser] config.yml",
     type: "yml",
-    info: t("TXT_CODE_1d39feca"),
+    info: "Geyser 独立版服务端软件配置文件，拥有基本的服务器参数设定（如端口，最大玩家数等）并且也可以设定服务端细节参数（区块缓存，线程数等）",
     path: "config.yml",
     redirect: "geyser/config.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_GEYSER]
@@ -359,7 +358,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[MCDR] config.yml",
     type: "yml",
-    info: t("TXT_CODE_25699fea"),
+    info: "MCDReforged 服务端控制工具配置文件",
     path: "config.yml",
     redirect: "mcdr/config.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_MCDR]
@@ -367,7 +366,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[MCDR] permission.yml",
     type: "yml",
-    info: t("TXT_CODE_5207688f"),
+    info: "MCDReforged 服务端控制工具权限配置文件",
     path: "permission.yml",
     redirect: "mcdr/permission.yml",
     category: [TYPE_MINECRAFT_JAVA, TYPE_MINECRAFT_MCDR]
@@ -375,7 +374,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Tshock] config.json",
     type: "json",
-    info: t("TXT_CODE_1cd8f9d2"),
+    info: "Tshock 服务端配置文件",
     path: "tshock/config.json",
     redirect: "tshock/config.json",
     category: [TYPE_TERRARIA]
@@ -383,7 +382,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Forge] fml.toml",
     type: "toml",
-    info: t("TXT_CODE_7e6a82d8"),
+    info: "Forge 服务端的配置文件",
     path: "config/fml.toml",
     redirect: "forge/fml.toml",
     category: [TYPE_MINECRAFT_FORGE]
@@ -391,7 +390,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[NeoForge] neoforge-server.toml",
     type: "toml",
-    info: t("TXT_CODE_5b6f3691"),
+    info: "NeoForge 服务端的服务器配置文件",
     path: "config/neoforge-server.toml",
     redirect: "neoforge/neoforge-server.toml",
     category: [TYPE_MINECRAFT_NEOFORGE]
@@ -399,7 +398,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[NeoForge] neoforge-common.toml",
     type: "toml",
-    info: t("TXT_CODE_1efc7c5f"),
+    info: "NeoForge 服务端的通用配置文件",
     path: "config/neoforge-common.toml",
     redirect: "neoforge/neoforge-common.toml",
     category: [TYPE_MINECRAFT_NEOFORGE]
@@ -407,7 +406,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
   {
     fileName: "[Leaves] leaves.yml",
     type: "yml",
-    info: t("TXT_CODE_LEAVES_CONFIG_INFO"),
+    info: "Leaves 服务端核心配置文件，旨在恢复被 Paper 移除的技术性 Minecraft 特性，同时保持与 Paper/Spigot 生态系统设置的完全兼容。",
     path: "leaves.yml",
     redirect: "leaves/leaves.yml",
     category: [
@@ -422,7 +421,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "serverconfig.txt",
     redirect: "terraria/serverconfig.txt",
     type: "properties_not_unicode",
-    info: t("TXT_CODE_TERRARIA_CONFIG_INFO"),
+    info: "Terraria 配置文件，仅在使用 -config serverconfig.txt 参数时生效",
     category: [TYPE_TERRARIA]
   },
   {
@@ -430,7 +429,7 @@ export const INSTANCE_CONFIGS: InstanceConfigs[] = [
     path: "config.json",
     redirect: "hytale/config.json",
     type: "json",
-    info: t("TXT_CODE_HYTALE_CONFIG_INFO"),
+    info: "Hytale 服务器配置",
     category: [TYPE_HYTALE]
   }
 ];
@@ -451,11 +450,9 @@ export async function verifyEULA(instanceId: string, daemonId: string) {
   if (data?.value?.eula === false) {
     return new Promise((resolve) =>
       Modal.confirm({
-        title: t("TXT_CODE_617ce69c"),
+        title: "警告",
         content: h("div", {
-          innerHTML: t("TXT_CODE_e0a944a1", [
-            '<a href="https://www.minecraft.net/eula" target="_blank">Minecraft EULA</a>'
-          ])
+          innerHTML: `检测到您未同意 ${'<a href="https://www.minecraft.net/eula" target="_blank">Minecraft EULA</a>'} 协议，需要同意此协议才能启动该实例。是否同意？`
         }),
         onOk: async () => {
           await updateConfigFile().execute({
@@ -467,11 +464,11 @@ export async function verifyEULA(instanceId: string, daemonId: string) {
             },
             data: { eula: true }
           });
-          message.success(t("TXT_CODE_525e6e18"));
+          message.success("EULA 协议已成功接受。正在启动实例...");
           resolve(true);
         },
         onCancel: () => resolve(false),
-        okText: t("TXT_CODE_e456aed"),
+        okText: "同意",
         maskClosable: false
       })
     );

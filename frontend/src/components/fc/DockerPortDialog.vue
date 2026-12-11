@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { type FormInstance } from "ant-design-vue";
@@ -33,26 +32,26 @@ const columns = computed<AntColumnsType[]>(() => [
   {
     align: "center",
     dataIndex: "host",
-    title: t("TXT_CODE_534db0b2"),
+    title: "主机端口",
     placeholder: "eg: 8080 or {xraymc_port1}"
   },
   {
     align: "center",
     dataIndex: "container",
-    title: t("TXT_CODE_b729d2e"),
+    title: "容器端口",
     placeholder: "eg: 25565 or {xraymc_port1}"
   },
   {
     align: "center",
     dataIndex: "protocol",
-    title: t("TXT_CODE_ad1c674c"),
+    title: "协议",
     placeholder: "tcp/udp"
   },
   {
     align: "center",
     key: "operation",
     dataIndex: "operation",
-    title: t("TXT_CODE_fe731dfc")
+    title: "操作"
   }
 ]);
 
@@ -203,24 +202,19 @@ onMounted(() => {
     centered
     width="1300px"
     :mask-closable="false"
-    :title="t('TXT_CODE_c4435af9')"
-    :ok-text="t('TXT_CODE_d507abff')"
-    :cancel-text="t('TXT_CODE_a0451c97')"
+    :title="'容器端口映射配置'"
+    :ok-text="'确定'"
+    :cancel-text="'取消'"
     @ok="submit"
     @cancel="cancel"
   >
     <div class="dialog-overflow-container">
       <div style="font-size: 14px" class="text-gray-400 mb-4">
-        {{
-          t("TXT_CODE_56b9e6af", {
-            xraymc_port1: "{xraymc_port1}",
-            xraymc_port5: "{xraymc_port5}"
-          })
-        }}
+        默认情况下，XRayMC 为每个实例按序分配 5 个端口。可填写 {xraymc_port1} 到 {xraymc_port5} 来引用对应端口。
       </div>
       <div class="flex justify-end mb-20">
         <a-button @click="operation('add')">
-          {{ t("TXT_CODE_dfc17a0c") }}
+          {{ "新增配置" }}
         </a-button>
       </div>
       <a-form ref="formInstance" :model="dataSource" name="validate_other">
@@ -258,7 +252,7 @@ onMounted(() => {
                   :checked="record['autoAssignHostPort']"
                   @change="() => handleAutoAssignChange(record, 'host')"
                 >
-                  {{ t("TXT_CODE_6f1129fb") }}
+                  {{ "自动分配" }}
                 </a-checkbox>
               </div>
             </template>
@@ -290,7 +284,7 @@ onMounted(() => {
                   :checked="record['autoAssignContainerPort']"
                   @change="() => handleAutoAssignChange(record, 'container')"
                 >
-                  {{ t("TXT_CODE_6f1129fb") }}
+                  {{ "自动分配" }}
                 </a-checkbox>
               </div>
             </template>
@@ -325,11 +319,11 @@ onMounted(() => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                  :aria-label="t('TXT_CODE_ecbd7449')"
-                  :title="t('TXT_CODE_ecbd7449')"
+                  :aria-label="'删除'"
+                  :title="'删除'"
                     danger
                     @click="operation('del', index)"
-                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
+                  >{{ "删除" }}</a-button>
                 </div>
               </div>
             </template>

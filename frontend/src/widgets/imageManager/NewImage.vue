@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { t } from "@/lang/i18n";
 import { reportErrorMsg } from "@/tools/validator";
 import CardPanel from "@/components/CardPanel.vue";
 import BetweenMenus from "@/components/BetweenMenus.vue";
@@ -17,7 +16,6 @@ import {
   ubuntu22Dockerfile,
   ubuntu22DockerfileCN
 } from "@/types/const";
-import { getCurrentLang } from "@/lang/i18n";
 import DockerFileForm from "./DockerFileForm.vue";
 import BuildProgress from "./BuildProgress.vue";
 
@@ -33,23 +31,23 @@ const buildProgressDialog = ref<InstanceType<typeof BuildProgress>>();
 const dockerFileDrawer = ref(false);
 const imageList = [
   {
-    title: t("TXT_CODE_b09eff8f"),
-    description: t("TXT_CODE_d7c5823e"),
+    title: "创建 OpenJDK 8 环境镜像",
+    description: "内置 Java 8 运行时环境，适用于 Minecraft 1.7 ~ 1.16 版本的服务端",
     type: 1
   },
   {
-    title: t("TXT_CODE_9b9b745c"),
-    description: t("TXT_CODE_7d1a9487"),
+    title: "创建 OpenJDK 17 环境镜像",
+    description: "内置 Java 17 运行时环境，适用于 Minecraft 1.18 以上版本的服务端",
     type: 2
   },
   {
-    title: t("TXT_CODE_495027e1"),
-    description: t("TXT_CODE_41d79430"),
+    title: "创建 Ubuntu 22.04 环境镜像",
+    description: "适用于 MC 基岩版服务端运行环境或者其他 Linux 程序",
     type: 3
   },
   {
-    title: t("TXT_CODE_123bcd09"),
-    description: t("TXT_CODE_3d14442a"),
+    title: "使用 DockerFile 自定义创建",
+    description: "使用 DockerFile 自定义创建任何环境镜像，建议技术人员进行此操作",
     type: 4
   }
 ];
@@ -57,7 +55,7 @@ const imageList = [
 const dockerFile = ref("");
 const name = ref("");
 const version = ref("");
-const isZH = getCurrentLang() === "zh_cn" ? true : false;
+const isZH = true;
 const selectType = (type: number) => {
   switch (type) {
     case 1:
@@ -81,7 +79,7 @@ const selectType = (type: number) => {
       version.value = "latest";
       break;
     default:
-      return reportErrorMsg(t("TXT_CODE_fb1ff943"));
+      return reportErrorMsg("未知的环境类型");
   }
   dockerFileDrawer.value = true;
 };
@@ -110,10 +108,10 @@ onMounted(async () => {});
           </template>
           <template #right>
             <a-button @click="toImageListPage">
-              {{ t("TXT_CODE_3a818e91") }}
+              {{ "回到镜像列表" }}
             </a-button>
             <a-button type="primary" @click="buildProgressDialog?.openDialog()">
-              {{ t("TXT_CODE_5544ec22") }}
+              {{ "查看构建进度" }}
             </a-button>
           </template>
         </BetweenMenus>
@@ -124,17 +122,17 @@ onMounted(async () => {});
           <template #body>
             <a-typography>
               <a-typography-paragraph>
-                <a-typography-title :level="5">{{ t("TXT_CODE_d76ccb4f") }}</a-typography-title>
+                <a-typography-title :level="5">{{ "什么是环境镜像？" }}</a-typography-title>
                 <a-typography-text>
-                  {{ t("TXT_CODE_528753e7") }}
+                  {{ "由于 Minecraft 或其他程序需要特定的运行环境，比如 Java/Python/.NET 等等，不同版本在同一台机器上安装管理十分复杂，使用不同的环境镜像可以很方便的管理不同版本不同类型的服务环境。" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-typography-paragraph>
                 <a-typography-title :level="5">
-                  {{ t("TXT_CODE_2ea7af21") }}
+                  {{ "什么是 Docker？为什么需要它？" }}
                 </a-typography-title>
                 <a-typography-text>
-                  {{ t("TXT_CODE_ba1eb3b5") }}
+                  {{ "Docker 是一款轻量级虚拟化软件，能够利用环境镜像来创建容器（就像一个盒子）包裹你的实际应用程序，让你的应用程序在一个虚拟的沙箱环境中运行，不论应用程序做任何恶意操作，都不会影响到宿主机的任何文件。" }}
                 </a-typography-text>
               </a-typography-paragraph>
             </a-typography>

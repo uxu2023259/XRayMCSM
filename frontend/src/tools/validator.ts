@@ -1,13 +1,12 @@
-import { t } from "@/lang/i18n";
 import { message } from "ant-design-vue";
 
 export function emptyValueValidator(value: string | number) {
-  if (String(value).trim() === "") throw new Error(t("TXT_CODE_cb08d342"));
+  if (String(value).trim() === "") throw new Error("字段不可为空");
   return Promise.resolve();
 }
 
 export function isNumberValidator(value: any) {
-  if (!value || isNaN(Number(value))) throw new Error(t("TXT_CODE_a9bcbde9"));
+  if (!value || isNaN(Number(value))) throw new Error("字段必须是数字");
   return Promise.resolve();
 }
 
@@ -19,7 +18,7 @@ export function getValidatorErrorMsg(error: any, def: string = "") {
         messageText
       )
     ) {
-      return t("TXT_CODE_DOCKER_UNAVAILABLE");
+      return "Docker 不可用";
     }
     return messageText;
   }
@@ -34,12 +33,12 @@ export function getValidatorErrorMsg(error: any, def: string = "") {
 
 export function reportValidatorError(error: any) {
   console.error("Function reportValidatorError():", error);
-  message.error(getValidatorErrorMsg(error, t("TXT_CODE_6a365d01")));
+  message.error(getValidatorErrorMsg(error, "操作失败"));
 }
 
 export function reportErrorMsg(error: any = {}) {
   console.error("Function reportErrorMsg():", error);
-  message.error(getValidatorErrorMsg(error, t("TXT_CODE_6a365d01")));
+  message.error(getValidatorErrorMsg(error, "操作失败"));
 }
 
 export const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[\x00-\x7F]{9,36}$/;

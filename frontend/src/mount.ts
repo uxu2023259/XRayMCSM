@@ -13,7 +13,6 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 
 import { router } from "./config/router";
-import { getI18nInstance } from "@/lang/i18n";
 import App from "./App.vue";
 
 import { userInfoApi } from "./services/apis";
@@ -43,7 +42,7 @@ export async function mountApp() {
     const app = createApp(App);
     app.use(createPinia());
     app.use(router);
-    app.use(getI18nInstance());
+
     app.mount("#app-mount-point");
   }
 }

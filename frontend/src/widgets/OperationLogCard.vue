@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@/config/router";
 import { useOperationLog } from "@/hooks/useOperationLog";
-import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
 import type { OperationLoggerItem } from "@/types/operationLog";
 import { computed, onMounted, ref } from "vue";
@@ -23,31 +22,31 @@ const limit = computed(() => {
 const formatTime = (value: string) => {
   const timestamp = Number(value);
   const date = Number.isFinite(timestamp) ? new Date(timestamp) : new Date(value);
-  if (Number.isNaN(date.getTime())) return t("TXT_CODE_OPERATION_LOG_CARD_EMPTY_VALUE");
+  if (Number.isNaN(date.getTime())) return "--";
   return date.toLocaleString();
 };
 
 const safeText = (value: unknown) => {
   if (value === undefined || value === null || value === "") {
-    return t("TXT_CODE_OPERATION_LOG_CARD_EMPTY_VALUE");
+    return "--";
   }
   return String(value);
 };
 
 const getLevelName = (level: OperationLoggerItem["operation_level"]) => {
   const map = {
-    info: t("TXT_CODE_OPERATION_LOG_CARD_LEVEL_INFO"),
-    warning: t("TXT_CODE_OPERATION_LOG_CARD_LEVEL_WARNING"),
-    error: t("TXT_CODE_OPERATION_LOG_CARD_LEVEL_ERROR")
+    info: "信息",
+    warning: "警告",
+    error: "错误"
   };
-  return map[level] ?? t("TXT_CODE_OPERATION_LOG_CARD_LEVEL_INFO");
+  return map[level] ?? "信息";
 };
 
 const getResult = (item: OperationLoggerItem) => {
   if (item.operation_result) return item.operation_result;
-  if (item.operation_level === "error") return t("TXT_CODE_operation_logger.resultFailed");
-  if (item.operation_level === "warning") return t("TXT_CODE_OPERATION_LOG_CARD_LEVEL_WARNING");
-  return t("TXT_CODE_operation_logger.resultSuccess");
+  if (item.operation_level === "error") return "失败";
+  if (item.operation_level === "warning") return "警告";
+  return "成功";
 };
 
 const loadLogs = async () => {
@@ -57,7 +56,7 @@ const loadLogs = async () => {
     await fetchData(limit.value);
   } catch (error) {
     console.error("加载操作日志失败", error);
-    errorText.value = t("TXT_CODE_OPERATION_LOG_CARD_LOAD_FAILED");
+    errorText.value = "操作日志加载失败，请稍后重试。";
   } finally {
     loading.value = false;
   }
@@ -72,13 +71,13 @@ onMounted(loadLogs);
     <template #operator>
       <a-space size="small">
         <a-typography-text type="secondary" class="operation-log-limit">
-          {{ t("TXT_CODE_OPERATION_LOG_CARD_RECENT", { count: limit }) }}
+          {{ `最近 ${limit} 条` }}
         </a-typography-text>
         <a-button size="small" :disabled="loading" @click="loadLogs">
-          {{ loading ? t("TXT_CODE_OPERATION_LOG_CARD_LOADING") : t("TXT_CODE_OPERATION_LOG_CARD_REFRESH") }}
+          {{ loading ? "加载中" : "刷新" }}
         </a-button>
         <a-button type="link" size="small" @click="router.push({ path: '/audit' })">
-          {{ t("TXT_CODE_ac4ad8b0") }}
+          {{ "查看全部" }}
         </a-button>
       </a-space>
     </template>
@@ -93,7 +92,7 @@ onMounted(loadLogs);
 
         <a-empty
           v-else-if="!loading && formattedLogs.length === 0"
-          :description="t('TXT_CODE_54469e02')"
+          :description="'暂无操作日志'"
         />
 
         <div v-else class="operation-log-list">
@@ -116,14 +115,14 @@ onMounted(loadLogs);
 
             <div class="operation-log-meta">
               <span>
-                {{ t("TXT_CODE_OPERATION_LOG_CARD_USER") }}：{{ safeText(item.operator_name) }}
+                {{ "用户" }}：{{ safeText(item.operator_name) }}
               </span>
-              <span> {{ t("TXT_CODE_OPERATION_LOG_CARD_IP") }}：{{ safeText(item.operator_ip) }} </span>
+              <span> {{ "IP" }}：{{ safeText(item.operator_ip) }} </span>
               <span>
-                {{ t("TXT_CODE_OPERATION_LOG_CARD_RESULT") }}：{{ getResult(item) }}
+                {{ "结果" }}：{{ getResult(item) }}
               </span>
               <span v-if="item.operation_reason">
-                {{ t("TXT_CODE_OPERATION_LOG_CARD_REASON") }}：{{ item.operation_reason }}
+                {{ "原因" }}：{{ item.operation_reason }}
               </span>
             </div>
           </div>

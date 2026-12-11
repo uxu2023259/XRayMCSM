@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import LineOption from "@/components/LineOption.vue";
 import { getDescriptionByTitle } from "@/tools/common";
 import { jsonToMap } from "@/tools/common";
@@ -27,13 +26,13 @@ const parsedConfig = jsonToMap(props.config);
       <template #body>
         <a-typography>
           <a-typography-title :level="5">
-            {{ data ? t("TXT_CODE_958fd70c") : t("TXT_CODE_2ce953da") }}
+            {{ data ? "配置文件说明" : "未知配置文件" }}
           </a-typography-title>
           <a-typography-paragraph v-if="data">
             {{ data?.desc }}
           </a-typography-paragraph>
           <a-typography-paragraph v-else>
-            {{ t("TXT_CODE_75e5af9b") }}
+            {{ "此配置文件暂不支持直接配置，请前往文件管理进行编辑。" }}
           </a-typography-paragraph>
         </a-typography>
       </template>
@@ -51,7 +50,7 @@ const parsedConfig = jsonToMap(props.config);
           </div>
         </div>
         <div v-else>
-          {{ t("TXT_CODE_1a730d48") }}
+          {{ "配置文件内容为空，请检查文件是否正确，或点击上方 “编辑源文件” 按钮继续编辑。" }}
         </div>
       </template>
     </CardPanel>

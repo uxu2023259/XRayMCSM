@@ -5,7 +5,6 @@ import { useAppRouters } from "@/hooks/useAppRouters";
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { useSchedule } from "@/hooks/useSchedule";
 import { useScreen } from "@/hooks/useScreen";
-import { t as $t, t } from "@/lang/i18n";
 import { padZero } from "@/tools/common";
 import { ScheduleActionType, ScheduleCreateType, ScheduleType } from "@/types/const";
 import type { LayoutCard, Schedule } from "@/types/index";
@@ -36,13 +35,11 @@ const timeRender = (text: string, schedule: Schedule) => {
       const h = padZero(Math.floor(time / 3600).toString());
       const m = padZero(Math.floor((time % 3600) / 60).toString());
       const s = padZero((time % 60).toString());
-      return `${$t("TXT_CODE_ec6d29f4")} ${h} ${$t("TXT_CODE_e3db239d")} ${m} ${$t(
-        "TXT_CODE_3b1bb444"
-      )} ${s} ${$t("TXT_CODE_acabc771")}`;
+      return `${"每隔"} ${h} ${"小时"} ${m} ${"分钟"} ${s} ${"秒"}`;
     },
     [ScheduleCreateType.CYCLE]: (time: string) => {
       const [s, m, h, , , w] = time.split(" ");
-      return `${t("TXT_CODE_76750199")} ${w} / ${padZero(h)}:${padZero(m)}:${padZero(s)}`;
+      return `${"每星期"} ${w} / ${padZero(h)}:${padZero(m)}:${padZero(s)}`;
     },
     [ScheduleCreateType.SPECIFY]: (time: string) => {
       const [s, m, h, dd, mm] = time.split(" ");
@@ -51,33 +48,33 @@ const timeRender = (text: string, schedule: Schedule) => {
   };
 
   const formatFunction = formatFunctions[schedule.type as ScheduleCreateType];
-  return formatFunction(text) ?? t("TXT_CODE_schedule.unknownTime");
+  return formatFunction(text) ?? "未知时间";
 };
 
 const columns: AntColumnsType[] = [
   {
     align: "center",
-    title: t("TXT_CODE_2d542e4c"),
+    title: "任务名",
     dataIndex: "name",
     key: "name"
   },
   {
     align: "center",
-    title: t("TXT_CODE_1544562"),
+    title: "有效载荷",
     dataIndex: "payload",
     key: "payload"
   },
   {
     align: "center",
-    title: t("TXT_CODE_485e2d41"),
+    title: "剩余次数",
     dataIndex: "count",
     key: "count",
     minWidth: 80,
-    customRender: (e: { text: number }) => (e.text > 0 ? e.text : t("TXT_CODE_a92df201"))
+    customRender: (e: { text: number }) => (e.text > 0 ? e.text : "无限")
   },
   {
     align: "center",
-    title: t("TXT_CODE_82fbc5ad"),
+    title: "动作",
     dataIndex: "action",
     key: "action",
     minWidth: 180,
@@ -86,7 +83,7 @@ const columns: AntColumnsType[] = [
   },
   {
     align: "center",
-    title: t("TXT_CODE_67d68dd1"),
+    title: "类型",
     dataIndex: "type",
     key: "type",
     minWidth: 180,
@@ -94,7 +91,7 @@ const columns: AntColumnsType[] = [
   },
   {
     align: "center",
-    title: t("TXT_CODE_3554dac0"),
+    title: "触发时间",
     dataIndex: "time",
     key: "time",
     minWidth: 240,
@@ -102,7 +99,7 @@ const columns: AntColumnsType[] = [
   },
   {
     align: "center",
-    title: t("TXT_CODE_fe731dfc"),
+    title: "操作",
     key: "actions",
     minWidth: 180
   }
@@ -110,7 +107,7 @@ const columns: AntColumnsType[] = [
 
 const refresh = async () => {
   await getScheduleList();
-  message.success(t("TXT_CODE_fbde647e"));
+  message.success("已刷新");
 };
 
 const toConsole = () => {
@@ -140,13 +137,13 @@ onMounted(async () => {
           </template>
           <template #right>
             <a-button @click="toConsole">
-              {{ t("TXT_CODE_c14b2ea3") }}
+              {{ "返回" }}
             </a-button>
             <a-button @click="refresh">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
             <a-button type="primary" @click="newScheduleDialog?.openDialog()">
-              {{ t("TXT_CODE_1644b775") }}
+              {{ "新增" }}
             </a-button>
           </template>
         </BetweenMenus>
@@ -170,14 +167,14 @@ onMounted(async () => {
                       size="large"
                       @click="newScheduleDialog?.openDialog(record as Schedule)"
                     >
-                      {{ t("TXT_CODE_ad207008") }}
+                      {{ "编辑" }}
                     </a-button>
                     <a-popconfirm
-                      :title="t('TXT_CODE_6ff0668f')"
+                      :title="'你确定要删除这条计划任务吗?'"
                       @confirm="deleteSchedule(record.name)"
                     >
                       <a-button danger size="large">
-                        {{ t("TXT_CODE_ecbd7449") }}
+                        {{ "删除" }}
                       </a-button>
                     </a-popconfirm>
                   </template>

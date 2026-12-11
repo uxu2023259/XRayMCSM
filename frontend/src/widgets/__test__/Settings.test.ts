@@ -33,19 +33,6 @@ vi.mock("@/config/router", () => ({
   }
 }));
 
-vi.mock("@/lang/i18n", () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params
-      ? key +
-        " " +
-        Object.entries(params)
-          .map(([k, v]) => `{${k}}=${v}`)
-          .join(" ")
-      : key,
-  isCN: () => true,
-  getCurrentLang: () => "zh_cn",
-  SUPPORTED_LANGS: [{ label: "简体中文", value: "zh_cn" }]
-}));
 
 vi.mock("@/tools/validator", () => ({
   reportErrorMsg: mocks.reportErrorMsg
@@ -261,7 +248,7 @@ describe("Settings.vue auto update tab", () => {
     expect(mocks.submitExecute).toHaveBeenCalledTimes(1);
     const payload = mocks.submitExecute.mock.calls[0][0];
     expect(payload.data.updateSourceUrl).toBe("https://new-source.example.com/manifest.json");
-    expect(messageSpy).toHaveBeenCalledWith("TXT_CODE_a7907771");
+    expect(messageSpy).toHaveBeenCalledWith("保存成功");
   });
 
   it("refreshes upgrade info via getPanelUpgradeInfo", async () => {

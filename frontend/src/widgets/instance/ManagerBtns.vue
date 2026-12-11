@@ -8,7 +8,6 @@ import {
   TYPE_STEAM_SERVER_UNIVERSAL,
   useInstanceInfo
 } from "@/hooks/useInstance";
-import { t } from "@/lang/i18n";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import type { LayoutCard } from "@/types";
 import { computed, ref } from "vue";
@@ -76,14 +75,14 @@ const btns = computed(() => {
   if (!instanceInfo.value) return [];
   return arrayFilter([
     {
-      title: t("TXT_CODE_ae533703"),
+      title: "文件管理",
       click: () => {
         toPage({ path: "/instances/terminal/files" });
       },
       condition: () => state.settings.canFileManager || isAdmin.value
     },
     {
-      title: t("TXT_CODE_3fee13ed"),
+      title: "Java 环境管理",
       click: () => {
         javaManagerDialog.value?.openDialog();
       },
@@ -93,7 +92,7 @@ const btns = computed(() => {
         false
     },
     {
-      title: t("TXT_CODE_656a85d8"),
+      title: "Steam Rcon 协议",
       click: () => {
         rconSettingsDialog.value?.openDialog();
       },
@@ -102,7 +101,7 @@ const btns = computed(() => {
     },
 
     {
-      title: t("TXT_CODE_b7d026f8"),
+      title: "计划任务",
       condition: () => !isGlobalTerminal.value,
       click: () => {
         toPage({
@@ -115,26 +114,26 @@ const btns = computed(() => {
       }
     },
     {
-      title: t("TXT_CODE_d341127b"),
+      title: "事件任务",
       click: () => {
         eventConfigDialog.value?.openDialog();
       }
     },
     {
-      title: t("TXT_CODE_d23631cb"),
+      title: "终端设置",
       click: () => {
         terminalConfigDialog.value?.openDialog();
       }
     },
     {
-      title: t("TXT_CODE_4f34fc28"),
+      title: "应用实例设置",
       condition: () => isAdmin.value,
       click: () => {
         instanceDetailsDialog.value?.openDialog();
       }
     },
     {
-      title: t("TXT_CODE_40241d8e"),
+      title: "Minecraft 状态获取",
       click: () => {
         mcSettingsDialog.value?.openDialog();
       },
@@ -144,7 +143,7 @@ const btns = computed(() => {
         false
     },
     {
-      title: t("TXT_CODE_4f34fc28"),
+      title: "应用实例设置",
       condition: () =>
         !isAdmin.value &&
         instanceInfo.value?.config.processType === "docker" &&
@@ -169,7 +168,7 @@ const btns = computed(() => {
               {{ item.title }}
             </template>
             <template #body>
-              <span>{{ t("TXT_CODE_6c5985ca") }}</span>
+              <span>{{ "前往" }}</span>
             </template>
           </InnerCard>
         </template>

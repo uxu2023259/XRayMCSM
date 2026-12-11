@@ -1,6 +1,5 @@
 import { GLOBAL_INSTANCE_NAME } from "@/config/const";
 import { useCommandHistory } from "@/hooks/useCommandHistory";
-import { t } from "@/lang/i18n";
 import { setUpTerminalStreamChannel } from "@/services/apis/instance";
 import { useAppConfigStore } from "@/stores/useAppConfigStore";
 import { toCopy } from "@/tools/copy";
@@ -136,7 +135,7 @@ export function useTerminal() {
       }
     });
     const remoteInfo = unref(res.value);
-    if (!remoteInfo) throw new Error(t("TXT_CODE_181f2f08"));
+    if (!remoteInfo) throw new Error("无法获取远程节点信息");
 
     let addr = remoteInfo.addr,
       prefix = remoteInfo.prefix;
@@ -183,7 +182,7 @@ export function useTerminal() {
         events.emit("connect");
         isReady.value = true;
       } else {
-        events.emit("error", new Error(t("TXT_CODE_9885543f")));
+        events.emit("error", new Error("初始化终端失败，可能是远程节点或实例已不存在，请刷新网页重试。"));
       }
     });
 
@@ -271,7 +270,7 @@ export function useTerminal() {
 
   const initTerminalWindow = (element: HTMLElement) => {
     if (terminal.value) {
-      throw new Error(t("TXT_CODE_42bcfe0c"));
+      throw new Error("终端初始化失败，请刷新网页重试！");
     }
     terminalElement = element;
 
@@ -374,12 +373,12 @@ export function useTerminal() {
       }
       const now = Date.now();
       if (now - lastCtrlCTime < ctrlCTimeThreshold) {
-        term.write("\r\n" + t("TXT_CODE_3725b37b") + "\r\n");
+        term.write("\r\n" + "已发送 Ctrl+C！" + "\r\n");
         sendInput(data);
         lastCtrlCTime = 0;
       } else {
         lastCtrlCTime = now;
-        term.write("\r\n" + t("TXT_CODE_3fd222b0"));
+        term.write("\r\n" + "请快速再按一下 Ctrl+C 生效...");
       }
     });
 
@@ -395,7 +394,7 @@ export function useTerminal() {
 
   const sendCommand = (command: string) => {
     setHistory(command);
-    if (!socket?.connected) throw new Error(t("TXT_CODE_74443c8f"));
+    if (!socket?.connected) throw new Error("实例没有在运行");
     socket.emit("stream/input", {
       data: {
         command

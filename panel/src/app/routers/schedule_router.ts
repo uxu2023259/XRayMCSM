@@ -1,7 +1,6 @@
 import Router from "@koa/router";
 import { FILENAME_BLACKLIST } from "../const";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { operationLogger } from "../service/operation_logger";
@@ -20,7 +19,7 @@ router.use(async (ctx, next) => {
     await next();
   } else {
     ctx.status = 403;
-    ctx.body = $t("TXT_CODE_permission.forbiddenInstance");
+    ctx.body = "[Forbidden] [中间件] 参数不正确或非法访问实例";
   }
 });
 
@@ -65,7 +64,7 @@ router.post(
       // Scheduled task name needs file name format check
       const name = String(task.name);
       FILENAME_BLACKLIST.forEach((ch) => {
-        if (name.includes(ch)) throw new Error($t("TXT_CODE_router.schedule.invalidName"));
+        if (name.includes(ch)) throw new Error("非法的计划任务名");
       });
 
       operationLogger.log("instance_task_create", {

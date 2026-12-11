@@ -7,7 +7,6 @@ import { diffConfig } from "../common/config_diff";
 import { MARKET_CACHE_FILE_PATH, SAVE_DIR_PATH } from "../const";
 import SystemConfig from "../entity/setting";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import { speedLimit } from "../middleware/limit";
 import permission from "../middleware/permission";
 import { getFrontendLayoutConfig } from "../service/frontend_layout";
@@ -116,7 +115,7 @@ router.put("/setting", permission({ level: ROLE.ADMIN }), async (ctx) => {
     ctx.body = "OK";
     return;
   }
-  ctx.body = new Error($t("TXT_CODE_e4d6cc20"));
+  ctx.body = new Error("请求体错误");
 });
 
 // [Public Permission]
@@ -129,7 +128,7 @@ router.put("/install", async (ctx) => {
     ctx.body = "OK";
     return;
   }
-  ctx.body = new Error($t("TXT_CODE_d37f0418"));
+  ctx.body = new Error("面板已经安装！");
 });
 
 // [Public router]
@@ -147,9 +146,9 @@ router.post("/upload_assets", permission({ level: ROLE.ADMIN }), async (ctx) => 
     tmpFile = files;
   }
   try {
-    if (!tmpFile) throw new Error($t("TXT_CODE_e4d6cc20"));
+    if (!tmpFile) throw new Error("请求体错误");
     if (!tmpFile.filepath || !fs.existsSync(tmpFile.filepath))
-      throw new Error($t("TXT_CODE_1a499109"));
+      throw new Error("文件不存在");
     const newFileName = v4() + path.extname(tmpFile.originalFilename || "");
     if (!checkFileName(newFileName)) throw new Error("Access denied: Malformed file name");
     const saveDirPath = path.join(process.cwd(), SAVE_DIR_PATH);

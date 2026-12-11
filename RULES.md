@@ -17,48 +17,14 @@ description: Core project rules for all AI assistants (Claude, Cursor, etc.)
 
 - **Minimal changes**: Prefer small, focused edits. Before adding new logic, check existing `hooks`, `services`, `stores`, `utils` in the relevant subproject and reuse when possible.
 - **Language for code & comments**: All **code and comments must be written in English**.
-- **User-facing text & i18n**
-  - Do **not** hardcode user-facing strings (UI labels, messages, errors, etc.).
-  - Always use the project i18n flow (backend logs are the only common exception).
-- **Design quality**
-  - Aim for **high cohesion, low coupling, reusable** code.
+- **User-facing text:** Hardcode Simplified Chinese text and interpolate values at the call site.
+- **Design quality:** Aim for high cohesion, low coupling, and reusable code.
 
-## 3. i18n Conventions
+## 3. Locale and Encoding
 
-- **Frontend (Vue)**: use `t()` from `@/lang/i18n` for all translatable text.
-- **Backend / Daemon**: use `$t()` (e.g. from `daemon/src/i18n/index.ts`) for all user-facing text and error messages.
-- **Source language**: Add/keep source strings as short, correct English in `languages/en_us.json`. Other locales (e.g. `zh_CN`, `zh_TW`) are translations.
-
-### 3.1 Parameterized Strings
-
-- Keys for dynamic / parameterized messages use the `TXT_CODE_*` prefix.
-- **Different placeholder syntax**:
-  - **Frontend**: one pair of braces: `{name}`.
-  - **Backend / Daemon**: double braces: `{{uuid}}`, `{{err}}`, etc.
-
-Example definition:
-
-```json
-{
-  "TXT_CODE_FILE_ERROR": "File {name} error!",
-  "TXT_CODE_INSTANCE_ERROR": "Exception instance {{uuid}}: {{err}}"
-}
-```
-
-Example usage (frontend):
-
-```vue
-<template>{{ t("TXT_CODE_FILE_ERROR", { name: props.fileName }) }}</template>
-```
-
-Example usage (backend / daemon):
-
-```ts
-const errorMsgWithParams = $t("TXT_CODE_INSTANCE_ERROR", {
-  uuid: instance.instanceUuid,
-  err: err
-});
-```
+- The panel interface is fixed to Simplified Chinese. Do not add translation keys, language packs, or a UI locale switch.
+- Keep compatible protocol fields and game, template, and editor language settings independent of the UI.
+- Default new file operations to UTF-8; preserve explicit encodings and never bulk-transcode existing files.
 
 ## 4. Backend (Daemon & Panel) Conventions
 

@@ -6,7 +6,6 @@ import os from "os";
 import path from "path";
 import { compress, decompress, listArchiveEntries } from "../common/compress";
 import { globalConfiguration } from "../entity/config";
-import { $t, i18next } from "../i18n";
 import { syncPathOwnershipWithinRoot } from "../tools/file_ownership";
 import type { FileOwnership } from "../tools/file_ownership";
 import { normalizedJoin } from "../tools/filepath";
@@ -14,8 +13,8 @@ import { resolvePhysicalPath } from "../tools/path_link_check";
 import logger from "./log";
 import { v4 } from "uuid";
 
-const ERROR_MSG_01 = $t("TXT_CODE_system_file.illegalAccess");
-const ERROR_PATH_NOT_FOUND = $t("TXT_CODE_96281410");
+const ERROR_MSG_01 = "非法访问路径";
+const ERROR_PATH_NOT_FOUND = "找不到路径";
 const MAX_EDIT_SIZE = 1024 * 1024 * 5;
 const FILE_DELETE_RETRY_DELAYS = [120, 300, 700, 1200];
 const FILE_DELETE_DELAYED_RETRY_DELAYS = [5000, 15000, 30000, 60000, 120000];
@@ -96,12 +95,12 @@ function getRawFsErrorMessage(error: any) {
 function getFsErrorMessage(error: any) {
   const code = String(error?.code || "");
   if (FILE_DELETE_LOCK_ERROR_CODES.has(code)) {
-    return $t("TXT_CODE_system_file.fsLockedReason", { code });
+    return `系统返回 ${code}，通常表示文件正在被服务器、插件、下载/上传任务或其他程序占用，或当前账号权限不足`;
   }
   if (code) {
-    return $t("TXT_CODE_system_file.fsGenericReason", { code });
+    return `系统返回 ${code}，文件操作被系统拒绝`;
   }
-  return $t("TXT_CODE_system_file.fsUnknownReason");
+  return "系统拒绝了本次文件操作，原因未知";
 }
 
 function isFileLockedError(error: any) {
@@ -172,21 +171,18 @@ function scheduleDelayedFileDelete(targetPath: string, snapshot: FileDeleteSnaps
         return;
       }
       if (!isSameFileDeleteSnapshot(snapshot, currentSnapshot)) {
-        logger.warn($t("TXT_CODE_system_file.deleteRetrySkipChanged", { target: targetPath }));
+        logger.warn(`文件已发生变化，为避免误删已跳过稍后删除：${targetPath}`);
         delayedDeleteTasks.delete(targetPath);
         return;
       }
 
       await removePathWithRetry(targetPath, [500, 1200]);
-      logger.info($t("TXT_CODE_system_file.deleteRetrySuccess", { target: targetPath }));
+      logger.info(`稍后删除成功：${targetPath}`);
       delayedDeleteTasks.delete(targetPath);
     } catch (error: any) {
       if (!isFileLockedError(error) || attempt >= FILE_DELETE_DELAYED_RETRY_DELAYS.length) {
         logger.warn(
-          $t("TXT_CODE_system_file.deleteRetryGiveUp", {
-            target: targetPath,
-            reason: getFsErrorMessage(error)
-          })
+          `稍后删除失败，已停止重试：${targetPath}，原因：${getFsErrorMessage(error)}`
         );
         delayedDeleteTasks.delete(targetPath);
         return;
@@ -200,7 +196,7 @@ function scheduleDelayedFileDelete(targetPath: string, snapshot: FileDeleteSnaps
     delayedDeleteTasks.set(targetPath, setTimeout(run, delay));
   };
 
-  logger.info($t("TXT_CODE_system_file.deleteRetryQueued", { target: targetPath }));
+  logger.info(`文件被占用，已加入稍后删除队列：${targetPath}`);
   scheduleNext();
 }
 
@@ -218,7 +214,6 @@ export default class FileManager {
     }
     if (!fileCode) {
       this.fileCode = "utf-8";
-      if (i18next.language == "zh_cn") this.fileCode = "gbk";
     }
   }
 
@@ -299,12 +294,12 @@ export default class FileManager {
 
     const stats = await fs.lstat(binPath);
     if (!stats.isDirectory() || stats.isSymbolicLink())
-      throw new Error($t("TXT_CODE_system_file.recycleBinConflict"));
+      throw new Error("回收站目录或标记不匹配，已停止操作以避免影响非回收站文件。");
 
     const markerPath = path.join(binPath, RECYCLE_BIN_MARKER);
     if (!(await this.pathExistsByLstat(markerPath))) {
       const entries = await fs.readdir(binPath);
-      if (entries.length > 0) throw new Error($t("TXT_CODE_system_file.recycleBinConflict"));
+      if (entries.length > 0) throw new Error("回收站目录或标记不匹配，已停止操作以避免影响非回收站文件。");
       try {
         await fs.writeFile(markerPath, RECYCLE_BIN_MARKER_CONTENT, {
           flag: "wx",
@@ -322,7 +317,7 @@ export default class FileManager {
       (markerContent !== RECYCLE_BIN_MARKER_CONTENT &&
         markerContent !== LEGACY_RECYCLE_BIN_MARKER_CONTENT)
     ) {
-      throw new Error($t("TXT_CODE_system_file.recycleBinConflict"));
+      throw new Error("回收站目录或标记不匹配，已停止操作以避免影响非回收站文件。");
     }
     return binPath;
   }
@@ -334,7 +329,7 @@ export default class FileManager {
   }
 
   private validateRecycleEntryId(id: string) {
-    if (!RECYCLE_ENTRY_ID.test(id)) throw new Error($t("TXT_CODE_system_file.recycleIdInvalid"));
+    if (!RECYCLE_ENTRY_ID.test(id)) throw new Error("回收站项目标识无效。");
   }
 
   private async readRecycleBinItem(binPath: string, id: string): Promise<RecycleBinItem | null> {
@@ -392,18 +387,18 @@ export default class FileManager {
 
     const stagedStats = await fs.lstat(stagingAbsolute);
     if (!stagedStats.isFile() || stagedStats.isSymbolicLink())
-      throw new Error($t("TXT_CODE_system_file.stagedFileInvalid"));
+      throw new Error("暂存文件无效");
 
     let backup: RecycleBinItem | undefined;
     if (await this.pathExistsByLstat(targetAbsolute)) {
       if (!overwrite) {
-        const error: any = new Error($t("TXT_CODE_system_file.destinationExists"));
+        const error: any = new Error("目标文件或目录已存在");
         error.code = "EEXIST";
         throw error;
       }
       const existingStats = await fs.lstat(targetAbsolute);
       if (!existingStats.isFile() && !existingStats.isSymbolicLink())
-        throw new Error($t("TXT_CODE_system_file.destinationExists"));
+        throw new Error("目标文件或目录已存在");
       backup = await this.trash(targetAbsolute);
     }
 
@@ -419,7 +414,7 @@ export default class FileManager {
           await this.restoreFromRecycleBin(backup.id);
         } catch {
           throw new Error(
-            $t("TXT_CODE_system_file.previousVersionInRecycleBin", { id: backup.id })
+            `旧版本已移入回收站，编号：${backup.id}`
           );
         }
       }
@@ -582,7 +577,7 @@ export default class FileManager {
 
   private async publishStagedPath(stagingPath: string, targetPath: string) {
     if (await this.pathExistsByLstat(targetPath))
-      throw new Error($t("TXT_CODE_system_file.destinationExists"));
+      throw new Error("目标文件或目录已存在");
     const stagedStats = await fs.lstat(stagingPath);
     if (stagedStats.isDirectory() && !stagedStats.isSymbolicLink()) {
       await fs.rename(stagingPath, targetPath);
@@ -619,7 +614,7 @@ export default class FileManager {
       throw new Error(ERROR_MSG_01);
     }
     if (await this.pathExistsByLstat(targetPath))
-      throw new Error($t("TXT_CODE_system_file.destinationExists"));
+      throw new Error("目标文件或目录已存在");
 
     const parentPath = path.dirname(targetPath);
     if (!this.checkPath(parentPath)) throw new Error(ERROR_MSG_01);
@@ -737,9 +732,9 @@ export default class FileManager {
   private async restoreRecycleBinItem(id: string): Promise<RecycleBinItem> {
     this.validateRecycleEntryId(id);
     const binPath = await this.getExistingRecycleBinDirectory();
-    if (!binPath) throw new Error($t("TXT_CODE_system_file.recycleItemMissing"));
+    if (!binPath) throw new Error("回收站项目已不存在或无法读取。");
     const item = await this.readRecycleBinItem(binPath, id);
-    if (!item) throw new Error($t("TXT_CODE_system_file.recycleItemMissing"));
+    if (!item) throw new Error("回收站项目已不存在或无法读取。");
 
     const payloadPath = path.join(binPath, id, "payload");
     const destinationPath = this.validateRecycleOriginalPath(item);
@@ -748,7 +743,7 @@ export default class FileManager {
     await fs.ensureDir(parentPath);
     if (!this.checkPath(destinationPath)) throw new Error(ERROR_MSG_01);
     if (await this.pathExistsByLstat(destinationPath))
-      throw new Error($t("TXT_CODE_system_file.recycleTargetExists", { path: item.path }));
+      throw new Error(`原路径已存在同名项目，无法恢复：${item.path}`);
 
     const payloadStats = await fs.lstat(payloadPath);
     if (payloadStats.isDirectory() || payloadStats.isSymbolicLink() || !payloadStats.isFile()) {
@@ -768,7 +763,7 @@ export default class FileManager {
   public async restoreFromRecycleBin(id: string) {
     this.validateRecycleEntryId(id);
     const binPath = await this.getExistingRecycleBinDirectory();
-    if (!binPath) throw new Error($t("TXT_CODE_system_file.recycleItemMissing"));
+    if (!binPath) throw new Error("回收站项目已不存在或无法读取。");
     return withRecycleBinLock(binPath, () => this.restoreRecycleBinItem(id));
   }
 
@@ -797,18 +792,12 @@ export default class FileManager {
       if (snapshot?.isFile && os.platform() === "win32" && isFileLockedError(error)) {
         scheduleDelayedFileDelete(targetPath, snapshot);
         throw new Error(
-          $t("TXT_CODE_system_file.deleteLockedQueued", {
-            target: displayTarget,
-            reason: getFsErrorMessage(error)
-          })
+          `无法立即删除 ${displayTarget}：文件正在被占用，已加入稍后删除队列。请先停止占用它的程序或服务器；释放后系统会自动再次删除。原因：${getFsErrorMessage(error)}`
         );
       }
       if (isFileLockedError(error)) {
         throw new Error(
-          $t("TXT_CODE_system_file.deleteLockedNotQueued", {
-            target: displayTarget,
-            reason: getFsErrorMessage(error)
-          })
+          `无法删除 ${displayTarget}：文件或目录正在被占用或权限不足。请先停止占用它的程序或服务器后重试。原因：${getFsErrorMessage(error)}`
         );
       }
       throw error;
@@ -831,7 +820,7 @@ export default class FileManager {
 
     const sourceStats = await fs.lstat(sourcePath);
     if (await this.pathExistsByLstat(targetPath))
-      throw new Error($t("TXT_CODE_system_file.destinationExists"));
+      throw new Error("目标文件或目录已存在");
     const parentPath = path.dirname(targetPath);
     if (!this.checkPath(parentPath)) throw new Error(ERROR_MSG_01);
     await fs.ensureDir(parentPath);
@@ -850,7 +839,7 @@ export default class FileManager {
         throw error;
       if (error?.code !== "EXDEV") {
         if (await this.pathExistsByLstat(targetPath))
-          throw new Error($t("TXT_CODE_system_file.destinationExists"));
+          throw new Error("目标文件或目录已存在");
         try {
           await fs.rename(sourcePath, targetPath);
           return;
@@ -873,10 +862,7 @@ export default class FileManager {
       await this.trash(sourcePath);
     } catch (error: any) {
       throw new Error(
-        $t("TXT_CODE_system_file.moveCopiedSourceRetained", {
-          destination: path.relative(this.topPath, targetPath),
-          reason: getRawFsErrorMessage(error)
-        })
+        `已复制到 ${path.relative(this.topPath, targetPath)}，但未能移除源文件：${getRawFsErrorMessage(error)}`
       );
     }
   }
@@ -1034,7 +1020,7 @@ export default class FileManager {
       } catch (error: any) {}
     }
     if (totalSize > MAX_TOTAL_FIELS_SIZE)
-      throw new Error($t("TXT_CODE_system_file.unzipLimit", { max: MAX_ZIP_GB }));
+      throw new Error(`文件解压缩只支持最大 ${MAX_ZIP_GB}GB 文件的解压缩，如需改变上限请前往 data/Config/global.json 文件`);
     return await compress(sourceZipPath, filesPath, code);
   }
 
@@ -1046,7 +1032,7 @@ export default class FileManager {
       const absPath = this.toAbsolutePath(target);
       const info = fs.statSync(absPath);
       if (info.size > MAX_EDIT_SIZE) {
-        throw new Error($t("TXT_CODE_system_file.execLimit"));
+        throw new Error("超出最大文件编辑限制");
       }
       return await this.readFile(target);
     }
@@ -1073,6 +1059,6 @@ export default class FileManager {
     const fileInfo = fs.statSync(path);
     const MAX_ZIP_GB = globalConfiguration.config.maxZipFileSize;
     if (fileInfo.size > 1024 * 1024 * 1024 * MAX_ZIP_GB)
-      throw new Error($t("TXT_CODE_system_file.unzipLimit", { max: MAX_ZIP_GB }));
+      throw new Error(`文件解压缩只支持最大 ${MAX_ZIP_GB}GB 文件的解压缩，如需改变上限请前往 data/Config/global.json 文件`);
   }
 }

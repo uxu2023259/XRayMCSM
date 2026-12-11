@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { t } from "@/lang/i18n";
 import { useFileManager } from "@/hooks/useFileManager";
 
 const props = defineProps<{
@@ -37,7 +36,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <a-modal :visible="isOpen" :title="t('TXT_CODE_eee2a47f')" @ok="onClose" @cancel="onClose">
+  <a-modal :visible="isOpen" :title="'图像预览'" @ok="onClose" @cancel="onClose">
     <div class="image-view">
       <a-spin :spinning="!imgLink">
         <a-image :src="imgLink" />
@@ -48,7 +47,7 @@ onMounted(async () => {
     </div>
     <template #footer>
       <a-button type="primary" :loading="downloadBtnLoading" @click="onDownload">
-        {{ t("TXT_CODE_65b21404") }}
+        {{ "下载" }}
       </a-button>
     </template>
   </a-modal>

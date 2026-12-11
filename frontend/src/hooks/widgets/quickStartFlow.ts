@@ -1,5 +1,4 @@
 import { router } from "@/config/router";
-import { t } from "@/lang/i18n";
 import { remoteNodeList } from "@/services/apis";
 import { arrayFilter } from "@/tools/array";
 import {
@@ -49,33 +48,33 @@ export function useQuickStartFlow() {
 
   const step1: ActionButtons[] = [
     {
-      title: t("TXT_CODE_9e3f25e0"),
+      title: "Minecraft Java版游戏服务器",
       key: QUICKSTART_ACTION_TYPE.Minecraft,
       icon: AppstoreAddOutlined
     },
     {
-      title: t("TXT_CODE_c8261c85"),
+      title: "Minecraft 基岩版游戏服务器",
       key: QUICKSTART_ACTION_TYPE.Bedrock,
       icon: AppstoreAddOutlined
     },
     {
-      title: t("TXT_CODE_2025658e"),
+      title: "Hytale Server",
       key: QUICKSTART_ACTION_TYPE.Hytale,
       icon: AppstoreAddOutlined
     },
     {
-      title: t("TXT_CODE_dbefcc6c"),
+      title: "泰拉瑞亚游戏服务器",
       key: QUICKSTART_ACTION_TYPE.Terraria,
       icon: AppstoreAddOutlined
     },
 
     {
-      title: t("TXT_CODE_dd8d27ce"),
+      title: "Steam 游戏服务器",
       key: QUICKSTART_ACTION_TYPE.SteamGameServer,
       icon: ShoppingCartOutlined
     },
     {
-      title: t("TXT_CODE_e08e63b5"),
+      title: "部署任何控制台可执行程序",
       key: QUICKSTART_ACTION_TYPE.AnyApp,
       icon: TransactionOutlined
     }
@@ -91,7 +90,7 @@ export function useQuickStartFlow() {
     emptyActionsText?: string;
     emptyActionsLink?: string;
   }>({
-    title: t("TXT_CODE_724ce74d"),
+    title: "您想部署一个什么应用实例？",
     step: 1,
     actions: step1
   });
@@ -99,7 +98,7 @@ export function useQuickStartFlow() {
   const toStep2 = async (appType: QUICKSTART_ACTION_TYPE) => {
     formData.appType = appType;
     formData.step = 2;
-    formData.emptyActionsText = t("TXT_CODE_9337bed1");
+    formData.emptyActionsText = "看起来此处没有任何远程节点，也许在安装流程出现了问题，重启你的面板和守护进程即可解决！";
     currentIcon.value = DatabaseTwoTone;
     await execute();
     const firstAvailableNode = remoteNodes.value?.find((v) => v.available);
@@ -109,7 +108,7 @@ export function useQuickStartFlow() {
     }
 
     formData.actions = [];
-    formData.title = t("TXT_CODE_d182c422");
+    formData.title = "新的程序部署在哪台机器？";
   };
 
   const toStep3 = (daemonId: string) => {
@@ -119,19 +118,19 @@ export function useQuickStartFlow() {
 
   const toStep4 = (key: QUICKSTART_METHOD) => {
     formData.step = 4;
-    formData.title = t("TXT_CODE_53408064");
+    formData.title = "新建应用";
     formData.createMethod = key;
     currentIcon.value = IdcardTwoTone;
   };
 
   const toStep5 = (instanceId?: string) => {
     formData.step = 5;
-    formData.title = t("TXT_CODE_2958a0f8");
+    formData.title = "恭喜，实例创建成功";
     currentIcon.value = SmileTwoTone;
 
     formData.actions = arrayFilter<ActionButtons>([
       {
-        title: t("TXT_CODE_36417656"),
+        title: "前往实例控制台",
         key: "console",
         icon: CodeOutlined,
         click: () => {
@@ -146,7 +145,7 @@ export function useQuickStartFlow() {
         }
       },
       {
-        title: t("TXT_CODE_2864bfbc"),
+        title: "前往实例文件管理",
         key: "files",
         icon: FolderOpenOutlined,
         click: () => {
@@ -161,7 +160,7 @@ export function useQuickStartFlow() {
         }
       },
       {
-        title: t("TXT_CODE_d4146944"),
+        title: "返回面板首页",
         key: "main",
         icon: HomeOutlined,
         click: () => {

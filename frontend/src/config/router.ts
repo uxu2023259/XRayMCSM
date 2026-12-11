@@ -1,4 +1,3 @@
-import { $t as t } from "@/lang/i18n";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import type { LoginUserInfo } from "@/types/user";
 import InstallPage from "@/views/Install.vue";
@@ -59,7 +58,7 @@ export enum ROLE {
 const originRouterConfig: RouterConfig[] = [
   {
     path: "/install",
-    name: t("TXT_CODE_82d650be"),
+    name: "安装界面",
     component: InstallPage,
     meta: {
       permission: ROLE.GUEST,
@@ -86,7 +85,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/instances",
-    name: t("TXT_CODE_e21473bc"),
+    name: "应用实例",
     component: LayoutContainer,
     meta: {
       mainMenu: true,
@@ -95,7 +94,7 @@ const originRouterConfig: RouterConfig[] = [
     children: [
       {
         path: `/instances/terminal`,
-        name: t("TXT_CODE_524e3036"),
+        name: "终端",
         component: LayoutContainer,
         meta: {
           permission: ROLE.USER
@@ -103,7 +102,7 @@ const originRouterConfig: RouterConfig[] = [
         children: [
           {
             path: `/instances/terminal/files`,
-            name: t("TXT_CODE_ae533703"),
+            name: "文件管理",
             component: LayoutContainer,
             meta: {
               permission: ROLE.USER
@@ -111,7 +110,7 @@ const originRouterConfig: RouterConfig[] = [
           },
           {
             path: `/instances/schedule`,
-            name: t("TXT_CODE_b7d026f8"),
+            name: "计划任务",
             component: LayoutContainer,
             meta: {
               permission: ROLE.USER
@@ -123,7 +122,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/overview",
-    name: t("TXT_CODE_84fbe277"),
+    name: "数据监控",
     component: LayoutContainer,
     meta: {
       mainMenu: true,
@@ -132,7 +131,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/users",
-    name: t("TXT_CODE_1deaa2dd"),
+    name: "用户管理",
     component: LayoutContainer,
     meta: {
       mainMenu: true,
@@ -141,7 +140,7 @@ const originRouterConfig: RouterConfig[] = [
     children: [
       {
         path: "/users/resources",
-        name: t("TXT_CODE_236f70aa"),
+        name: "用户配置",
         component: LayoutContainer,
         meta: {
           permission: ROLE.ADMIN
@@ -151,7 +150,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/node",
-    name: t("TXT_CODE_e076d90b"),
+    name: "节点",
     component: LayoutContainer,
     meta: {
       permission: ROLE.ADMIN,
@@ -160,7 +159,7 @@ const originRouterConfig: RouterConfig[] = [
     children: [
       {
         path: "/node/image",
-        name: t("TXT_CODE_e6c30866"),
+        name: "镜像管理",
         component: LayoutContainer,
         meta: {
           permission: ROLE.ADMIN,
@@ -169,7 +168,7 @@ const originRouterConfig: RouterConfig[] = [
         children: [
           {
             path: "/node/image/new",
-            name: t("TXT_CODE_3d09f0ac"),
+            name: "创建镜像",
             component: LayoutContainer,
             meta: {
               permission: ROLE.ADMIN,
@@ -183,7 +182,7 @@ const originRouterConfig: RouterConfig[] = [
 
   {
     path: "/audit",
-    name: t("TXT_CODE_ea1600d2"),
+    name: "审计日志",
     component: LayoutContainer,
     meta: {
       permission: ROLE.ADMIN,
@@ -193,7 +192,7 @@ const originRouterConfig: RouterConfig[] = [
 
   {
     path: "/settings",
-    name: t("TXT_CODE_b5c7b82d"),
+    name: "设置",
     component: LayoutContainer,
     meta: {
       permission: ROLE.ADMIN,
@@ -203,7 +202,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/404",
-    name: t("TXT_CODE_393c816c"),
+    name: "页面不存在",
     component: LayoutContainer,
     meta: {
       permission: ROLE.GUEST,
@@ -212,7 +211,7 @@ const originRouterConfig: RouterConfig[] = [
   },
   {
     path: "/login",
-    name: t("TXT_CODE_24873a8a"),
+    name: "登录页",
     component: LoginPage,
     meta: {
       permission: ROLE.GUEST,

@@ -3,7 +3,6 @@ import iconv from "iconv-lite";
 import { killProcess } from "mcsmanager-common";
 import { commandStringToArray } from "../entity/commands/base/command_parser";
 import Instance from "../entity/instance/instance";
-import { $t } from "../i18n";
 import { AsyncTask, IAsyncTaskJSON } from "../service/async_task_service";
 import logger from "../service/log";
 import { SetupDockerContainer } from "./docker_process_service";
@@ -21,19 +20,19 @@ export class InstanceUpdateAction extends AsyncTask {
   public async onStart() {
     const updateCommand = await this.instance.parseTextParams(this.instance.config.updateCommand);
     logger.info(
-      $t("TXT_CODE_general_update.readyUpdate", { instanceUuid: this.instance.instanceUuid })
+      `实例 ${this.instance.instanceUuid} 正在准备进行更新操作...`
     );
     logger.info(
-      $t("TXT_CODE_general_update.updateCmd", { instanceUuid: this.instance.instanceUuid })
+      `实例 ${this.instance.instanceUuid} 执行更新命令如下:`
     );
     logger.info(updateCommand);
 
     this.instance.print("\n");
     this.instance.println(
-      $t("TXT_CODE_general_update.update"),
-      $t("TXT_CODE_general_update.readyUpdate", { instanceUuid: this.instance.instanceUuid })
+      "更新",
+      `实例 ${this.instance.instanceUuid} 正在准备进行更新操作...`
     );
-    this.instance.println($t("TXT_CODE_general_update.update"), `${updateCommand}`);
+    this.instance.println("更新", `${updateCommand}`);
 
     // Docker Update Command Mode: Prefer using docker.updateCommandImage,
     // otherwise, if the instance is in Docker mode, use docker.image
@@ -56,7 +55,7 @@ export class InstanceUpdateAction extends AsyncTask {
     const commandExeFile = commandList[0];
     const commandParameters = commandList.slice(1);
     if (commandList.length === 0) {
-      throw new Error($t("TXT_CODE_general_update.cmdFormatErr"));
+      throw new Error("更新命令格式错误，请联系管理员");
     }
 
     // start the update command
@@ -66,7 +65,7 @@ export class InstanceUpdateAction extends AsyncTask {
       windowsHide: true
     });
     if (!process || !process.pid) {
-      throw new Error($t("TXT_CODE_general_update.updateFailed"));
+      throw new Error("更新失败，更新命令启动失败，请联系管理员");
     }
 
     // process & pid
@@ -84,7 +83,7 @@ export class InstanceUpdateAction extends AsyncTask {
       if (code === 0) {
         this.stop();
       } else {
-        this.error(new Error($t("TXT_CODE_general_update.updateErr")));
+        this.error(new Error("更新程序结束，但结果不正确，可能文件更新损坏或网络不畅通"));
       }
     });
   }

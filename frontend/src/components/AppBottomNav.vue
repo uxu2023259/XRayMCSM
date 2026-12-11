@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useHeaderMenus } from "@/hooks/useHeaderMenus";
-import { t } from "@/lang/i18n";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
 
@@ -32,7 +31,7 @@ const handleMenuItemClick = (path: string) => {
       v-if="isExpanded"
       id="mobile-primary-navigation"
       class="fab-menu-panel"
-      :aria-label="t('TXT_CODE_UI_NAV_MENU')"
+      :aria-label="'菜单'"
       @keydown.esc="isExpanded = false"
     >
       <button
@@ -48,14 +47,14 @@ const handleMenuItemClick = (path: string) => {
     </nav>
 
     <button
-      :aria-label="t('TXT_CODE_UI_NAV_TOGGLE')"
+      :aria-label="'切换导航菜单'"
       aria-controls="mobile-primary-navigation"
       :aria-expanded="isExpanded"
       class="fab-ball"
       :class="{ 'fab-ball--expanded': isExpanded }"
       @click="toggleMenu"
     >
-      {{ isExpanded ? t("TXT_CODE_UI_NAV_CLOSE") : t("TXT_CODE_UI_NAV_MENU") }}
+      {{ isExpanded ? "关闭" : "菜单" }}
     </button>
   </div>
 </template>

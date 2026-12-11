@@ -1,5 +1,4 @@
 import type { JsonData } from "@/types";
-import { t } from "@/lang/i18n";
 import { h } from "vue";
 
 export async function sleep(t: number): Promise<void> {
@@ -14,7 +13,7 @@ export async function loadingIconFc(fontSize = 24) {
     style: {
       fontSize: `${fontSize}px`
     }
-  }, t("TXT_CODE_b197be11"));
+  }, "数据加载中...");
   return indicator;
 }
 

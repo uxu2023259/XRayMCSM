@@ -15,7 +15,6 @@ vi.mock("node:child_process", async () => {
 vi.mock("../../entity/instance/instance", () => ({
   default: { STATUS_RUNNING: 1, STATUS_STOP: 0 }
 }));
-vi.mock("../../i18n", () => ({ $t: (key: string) => key }));
 vi.mock("../log", () => ({ default: { warn: vi.fn() } }));
 
 const execPromise = vi.mocked(promisify(exec));

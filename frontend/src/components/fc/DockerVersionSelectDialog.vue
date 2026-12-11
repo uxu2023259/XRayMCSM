@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useDialog } from "@/hooks/useDialog";
-import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 
 interface Props extends MountComponent<number> {}
@@ -24,7 +23,7 @@ defineExpose({
 <template>
   <a-modal
     v-model:open="isVisible"
-    :title="t('TXT_CODE_docker_version_select_title')"
+    :title="'安装方式选择'"
     :width="860"
     :footer="null"
     :destroy-on-close="true"
@@ -33,21 +32,21 @@ defineExpose({
     :keyboard="false"
   >
     <a-typography-paragraph class="desc">
-      {{ t("TXT_CODE_docker_version_select_desc") }}
+      {{ "我们检测到你的系统已安装 Docker，请问是否选择 Docker 版本？" }}
     </a-typography-paragraph>
     <div class="cards">
       <a-card class="choose-card docker-card" hoverable @click="selectDockerVersion">
         <template #title>
           <div class="card-title">
-            <span>{{ t("TXT_CODE_docker_version_select_docker_title") }}</span>
+            <span>{{ "使用 Docker 镜像部署" }}</span>
           </div>
         </template>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_docker_version_select_docker_subtitle") }}
+          {{ "Docker 部署需要额外安装 Docker 软件，但是无需在主机上自己再安装任何环境，是 Linux 系统的首选。" }}
         </a-typography-text>
         <div class="card-action">
           <a-button type="primary">
-            {{ t("TXT_CODE_docker_version_select_docker_btn") }}
+            {{ "使用 Docker 版" }}
           </a-button>
         </div>
       </a-card>
@@ -55,15 +54,15 @@ defineExpose({
       <a-card class="choose-card normal-card" hoverable @click="selectNormalVersion">
         <template #title>
           <div class="card-title">
-            <span>{{ t("TXT_CODE_docker_version_select_normal_title") }}</span>
+            <span>{{ "直接安装到主机" }}</span>
           </div>
         </template>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_docker_version_select_normal_subtitle") }}
+          {{ "普通安装方式则相当于裸奔在机器上，你需要自己安装运行环境，比如 Java 环境，Python 环境。" }}
         </a-typography-text>
         <div class="card-action">
           <a-button>
-            {{ t("TXT_CODE_docker_version_select_normal_btn") }}
+            {{ "使用普通版" }}
           </a-button>
         </div>
       </a-card>

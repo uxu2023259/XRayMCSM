@@ -4,7 +4,6 @@ import fs from "fs-extra";
 import path from "path";
 import { DAEMON_INDEX_HTML } from "../const/index_html";
 import FileWriter from "../entity/file_writer";
-import { $t } from "../i18n";
 import { missionPassport } from "../service/mission_passport";
 import FileManager from "../service/system_file";
 import InstanceSubsystem from "../service/system_instance";
@@ -29,9 +28,9 @@ router.get("/download/:key/:fileName", async (ctx) => {
     const mission = missionPassport.getMission(key, "download");
     if (!mission) throw new Error((ctx.body = "Access denied: No task found"));
     const instance = InstanceSubsystem.getInstance(mission.parameter.instanceUuid);
-    if (!instance) throw new Error($t("TXT_CODE_http_router.instanceNotExist"));
+    if (!instance) throw new Error("实例不存在");
     if (!FileManager.checkFileName(paramsFileName))
-      throw new Error($t("TXT_CODE_http_router.fileNameNotSpec"));
+      throw new Error("用户文件下载名不符合规范");
 
     const cwd = instance.absoluteCwdPath();
     const fileRelativePath = mission.parameter.fileName;
@@ -45,7 +44,7 @@ router.get("/download/:key/:fileName", async (ctx) => {
     await sendFile(ctx, fileAbsPath);
   } catch (error: any) {
     if (!ctx.res.headersSent) {
-      ctx.body = $t("TXT_CODE_http_router.downloadErr", { error: error.message });
+      ctx.body = `下载出错: ${error.message}`;
       ctx.status = 500;
     }
   } finally {
@@ -101,7 +100,7 @@ router.post("/upload/:key", async (ctx) => {
           tempFileSaveName = `${basename}-copy-${counter}${ext}`;
         }
         counter++;
-        if (counter > 100) throw new Error($t("TXT_CODE_http_router.uploadNameConflict"));
+        if (counter > 100) throw new Error("无法为上传文件分配不冲突的文件名");
       }
 
       let fileSaveRelativePath = path.normalize(path.join(uploadDir, tempFileSaveName));
@@ -111,7 +110,7 @@ router.post("/upload/:key", async (ctx) => {
 
       const fileSaveAbsolutePath = fileManager.toAbsolutePath(fileSaveRelativePath);
       if (uploadManager.getByPath(fileSaveAbsolutePath))
-        throw new Error($t("TXT_CODE_http_router.uploadPathBusy"));
+        throw new Error("目标路径正在处理其他上传");
 
       await fs.ensureDir(path.dirname(fileSaveAbsolutePath));
       stagingPath = fileManager.createStagingPath(fileSaveAbsolutePath, "upload");

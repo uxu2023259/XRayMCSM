@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useCommandHistory } from "@/hooks/useCommandHistory";
 import { useXhrPollError } from "@/hooks/useXhrPollError";
-import { t } from "@/lang/i18n";
 import { getInstanceOutputLog } from "@/services/apis/instance";
 import { Terminal } from "@xterm/xterm";
 import { message } from "ant-design-vue";
@@ -81,17 +80,17 @@ const initTerminal = async () => {
     const term = initTerminalWindow(dom);
     return term;
   }
-  throw new Error(t("TXT_CODE_42bcfe0c"));
+  throw new Error("终端初始化失败，请刷新网页重试！");
 };
 
 const handleOpened = () => {
   suppressHistoryReload = false;
-  message.success(t("TXT_CODE_e13abbb1"));
+  message.success("实例已运行");
   scheduleOutputLogReload();
 };
 
 const handleStopped = () => {
-  message.success(t("TXT_CODE_efb6d377"));
+  message.success("实例已停止运行");
   scheduleOutputLogReload();
 };
 
@@ -290,16 +289,16 @@ onUnmounted(() => {
   <!-- Terminal Page View -->
   <div class="console-wrapper">
     <div v-if="!isConnect && !hasVisibleOutputLog" class="terminal-loading">
-      <span role="status" aria-live="polite">{{ t("TXT_CODE_b197be11") }}</span>
+      <span role="status" aria-live="polite">{{ "数据加载中..." }}</span>
     </div>
     <div class="terminal-button-group position-absolute-right position-absolute-top">
       <button
         type="button"
         class="terminal-clear-button"
-        :aria-label="t('TXT_CODE_b1e2e1b4')"
+        :aria-label="'清空终端输出内容'"
         @click="clearTerminal()"
       >
-        {{ t("TXT_CODE_b1e2e1b4") }}
+        {{ "清空终端输出内容" }}
       </button>
     </div>
     <div class="terminal-wrapper global-card-container-shadow position-relative">
@@ -321,7 +320,7 @@ onUnmounted(() => {
       <a-input
         ref="inputRef"
         v-model:value="commandInputValue"
-        :placeholder="t('TXT_CODE_555e2c1b')"
+        :placeholder="'输入命令按回车发送，使用上下键选择历史命令'"
         autofocus
         :disabled="!isConnect"
         @press-enter="handleSendCommand"
@@ -333,11 +332,11 @@ onUnmounted(() => {
     <!-- Error Dialog -->
     <div v-if="socketError" class="error-card">
       <div class="error-card-container">
-        <a-typography-title :level="5">{{ $t("TXT_CODE_6929b0b2") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "无法连接到远程节点" }}</a-typography-title>
         <a-typography-paragraph>
-          {{ $t("TXT_CODE_812a629e") + socketAddress }}
+          {{ "浏览器无法连接到地址：" + socketAddress }}
         </a-typography-paragraph>
-        <a-typography-title :level="5">{{ $t("TXT_CODE_9c95b60f") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "错误信息：" }}</a-typography-title>
         <a-typography-paragraph>
           <pre style="font-size: 12px"><code>{{ socketError?.message||"" }}</code></pre>
 
@@ -348,14 +347,14 @@ onUnmounted(() => {
         <a-typography-paragraph v-if="isXhrPollError">
           <div class="flex" style="gap: 8px; font-size: 12px">
             <span>
-              <strong>{{ $t("TXT_CODE_d4c8fb3b") }}</strong>
+              <strong>{{ "相关官方文档：" }}</strong>
             </span>
             <a
               href="https://docs.mcsmanager.com/ops/proxy_https.html"
               target="_blank"
               rel="noopener noreferrer"
             >
-              {{ $t("TXT_CODE_9b3ce825") }}
+              {{ "反向代理说明" }}
             </a>
             <span>|</span>
             <a
@@ -363,26 +362,26 @@ onUnmounted(() => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {{ $t("TXT_CODE_10cc2794") }}
+              {{ "网络架构说明" }}
             </a>
           </div>
         </a-typography-paragraph>
-        <a-typography-title :level="5">{{ $t("TXT_CODE_f1c96d8a") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "解决方案：" }}</a-typography-title>
         <a-typography-paragraph>
           <ul>
             <li>
-              {{ $t("TXT_CODE_ceba9262") }}
+              {{ "如果您只是一名普通用户，请联系面板管理员。" }}
             </li>
             <li>
-              {{ $t("TXT_CODE_84099e5") }}
+              {{ "确保连接远程节点地址是公开IP，且节点端口正常开放。" }}
             </li>
             <li>
-              {{ $t("TXT_CODE_86ff658a") }}
+              {{ "配置 SSL，反向代理等，需要额外支持 Websocket 协议。" }}
             </li>
           </ul>
           <div class="flex flex-center">
             <a-typography-link @click="refreshPage">
-              {{ $t("TXT_CODE_f8b28901") }}
+              {{ "重新连接" }}
             </a-typography-link>
           </div>
         </a-typography-paragraph>

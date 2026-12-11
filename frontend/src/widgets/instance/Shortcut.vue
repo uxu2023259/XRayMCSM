@@ -4,7 +4,6 @@ import { openInstanceTagsEditor, useDeleteInstanceDialog } from "@/components/fc
 import { useAppRouters } from "@/hooks/useAppRouters";
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { useInstanceInfo, verifyEULA } from "@/hooks/useInstance";
-import { t } from "@/lang/i18n";
 import {
   killInstance,
   openInstance,
@@ -59,7 +58,7 @@ const { isLoading: killLoading, execute: executeKill } = killInstance();
 const { isLoading: groupSaving, execute: saveGroupConfig } = updateInstanceConfig();
 
 const normalizeInstanceGroup = (value?: string | null) =>
-  String(value || "").trim() || t("TXT_CODE_INSTANCE_GROUP_UNGROUPED");
+  String(value || "").trim() || "未分组";
 
 const currentGroup = computed(() => normalizeInstanceGroup(instanceInfo.value?.config.group));
 
@@ -100,13 +99,13 @@ const editInstanceGroup = (event: MouseEvent) => {
   const originalGroup = normalizeInstanceGroup(instanceInfo.value?.config.group);
   const nextGroup = ref(originalGroup);
   const modal = Modal.confirm({
-    title: t("TXT_CODE_INSTANCE_GROUP_QUICK_EDIT"),
-    okText: t("TXT_CODE_abfe9512"),
-    cancelText: t("TXT_CODE_a0451c97"),
+    title: "修改实例分组",
+    okText: "保存",
+    cancelText: "取消",
     async onOk() {
       const group = String(nextGroup.value || "").trim();
       if (group.length > 32) {
-        reportErrorMsg(t("TXT_CODE_INSTANCE_GROUP_TOO_LONG"));
+        reportErrorMsg("实例分组名称不能超过 32 个字符");
         return Promise.reject();
       }
 
@@ -119,18 +118,18 @@ const editInstanceGroup = (event: MouseEvent) => {
           group
         }
       });
-      message.success(t("TXT_CODE_a7907771"));
+      message.success("保存成功");
       modal.destroy();
       refreshList();
     },
     content: () =>
       h("div", { onClick: (e: MouseEvent) => e.stopPropagation() }, [
         h("p", { style: "margin-bottom: 8px; color: var(--color-gray-7);" }, [
-          t("TXT_CODE_INSTANCE_GROUP_QUICK_EDIT_DESC")
+          "填写分组名称，留空会归入未分组。"
         ]),
         h("input", {
           value: nextGroup.value,
-          placeholder: t("TXT_CODE_INSTANCE_GROUP_UNGROUPED"),
+          placeholder: "未分组",
           disabled: groupSaving.value,
           maxlength: 32,
           style:
@@ -154,19 +153,19 @@ const actions = {
     const flag = await verifyEULA(instanceId ?? "", daemonId ?? "");
     if (!flag) return;
     await executeOpen(operationConfig);
-    message.success(t("TXT_CODE_e13abbb1"));
+    message.success("实例已运行");
   },
   stop: async () => {
     await executeStop(operationConfig);
-    message.success(t("TXT_CODE_efb6d377"));
+    message.success("实例已停止运行");
   },
   restart: async () => {
     await executeRestart(operationConfig);
-    message.success(t("TXT_CODE_efb6d377"));
+    message.success("实例已停止运行");
   },
   kill: async () => {
     await executeKill(operationConfig);
-    message.success(t("TXT_CODE_efb6d377"));
+    message.success("实例已停止运行");
   }
 };
 
@@ -188,7 +187,7 @@ const execInstanceAction = async (
 const instanceOperations = computed(() =>
   arrayFilter([
     {
-      title: t("TXT_CODE_57245e94"),
+      title: "开启",
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         await execInstanceAction(event, "start");
@@ -197,12 +196,12 @@ const instanceOperations = computed(() =>
       condition: () => isStopped.value
     },
     {
-      title: t("TXT_CODE_b1dedda3"),
+      title: "关闭",
       click: (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
-          title: t("TXT_CODE_893567ac"),
-          content: t("TXT_CODE_6da85509"),
+          title: "二次确认",
+          content: "确定向实例发出关闭指令吗？",
           onOk: async () => {
             execInstanceAction(event, "stop");
           }
@@ -213,12 +212,12 @@ const instanceOperations = computed(() =>
       condition: () => isRunning.value
     },
     {
-      title: t("TXT_CODE_47dcfa5"),
+      title: "重启",
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
-          title: t("TXT_CODE_893567ac"),
-          content: t("TXT_CODE_f6bd907d"),
+          title: "二次确认",
+          content: "确定重启实例吗？",
           onOk: async () => {
             execInstanceAction(event, "restart");
           }
@@ -228,12 +227,12 @@ const instanceOperations = computed(() =>
       condition: () => isRunning.value
     },
     {
-      title: t("TXT_CODE_7b67813a"),
+      title: "终止",
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         Modal.confirm({
-          title: t("TXT_CODE_893567ac"),
-          content: t("TXT_CODE_ec08484"),
+          title: "二次确认",
+          content: "确认强制终止运行实例吗？这可能会造成实例数据损坏。",
           onOk: async () => {
             execInstanceAction(event, "kill");
           }
@@ -247,7 +246,7 @@ const instanceOperations = computed(() =>
       area: true
     },
     {
-      title: t("TXT_CODE_78e88c3f"),
+      title: "标签分组",
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         if (instanceId && daemonId) {
@@ -258,7 +257,7 @@ const instanceOperations = computed(() =>
       },
     },
     {
-      title: t("TXT_CODE_524e3036"),
+      title: "终端",
       click: (event: MouseEvent) => {
         event.stopPropagation();
         toPage({
@@ -271,7 +270,7 @@ const instanceOperations = computed(() =>
       },
     },
     {
-      title: t("TXT_CODE_a0e19f38"),
+      title: "删除实例",
       click: async (event: MouseEvent) => {
         event.stopPropagation();
         const deleteInstanceResult = await useDeleteInstanceDialog(
@@ -279,7 +278,7 @@ const instanceOperations = computed(() =>
           daemonId || ""
         );
         if (!deleteInstanceResult) return;
-        message.success(t("TXT_CODE_f486dbb4"));
+        message.success("实例删除成功");
         refreshList();
       },
       danger: true,
@@ -322,11 +321,11 @@ const instanceOperations = computed(() =>
             </a-tag>
           </div>
           <div class="instance-info-line">
-            <span class="title">{{ t("TXT_CODE_2f291d8b") }}:</span>
+            <span class="title">{{ "实例类型" }}:</span>
             <span class="value"> {{ instanceTypeText }}</span>
           </div>
           <div class="instance-info-line instance-group-line" @click.stop>
-            <span class="title">{{ t("TXT_CODE_INSTANCE_GROUP") }}:</span>
+            <span class="title">{{ "实例分组" }}:</span>
             <a-tag class="m-0" color="blue">{{ currentGroup }}</a-tag>
             <a-button
               v-if="appState.isAdmin"
@@ -337,22 +336,22 @@ const instanceOperations = computed(() =>
               :disabled="groupSaving"
               @click="editInstanceGroup"
             >
-              {{ t("TXT_CODE_EDIT") }}
+              {{ "编辑" }}
             </a-button>
           </div>
           <div class="instance-info-line">
-            <span class="title">{{ t("TXT_CODE_34611898") }}:</span>
+            <span class="title">{{ "启动时间" }}:</span>
             <span class="value"> {{ parseTimestamp(instanceInfo?.config.lastDatetime) }}</span>
           </div>
           <div v-if="instanceInfo?.config.endTime" class="instance-info-line">
-            <span class="title">{{ t("TXT_CODE_fa920c0") }}:</span>
+            <span class="title">{{ "到期时间" }}:</span>
             <span> {{ parseTimestamp(instanceInfo?.config.endTime) }}</span>
           </div>
           <div
             v-if="instanceInfo?.info.memoryUsage && instanceInfo?.config?.processType !== 'docker'"
             class="instance-info-line"
           >
-            <span class="title">{{ t("TXT_CODE_593ee330") }}:</span>
+            <span class="title">{{ "内存" }}:</span>
             <span class="value">
               {{
                 formatMemoryUsage(instanceInfo?.info.memoryUsage, instanceInfo?.info.memoryLimit)
@@ -361,11 +360,11 @@ const instanceOperations = computed(() =>
           </div>
           <template v-if="instanceInfo?.config?.processType === 'docker'">
             <div v-if="instanceInfo?.info.cpuUsage != null" class="instance-info-line">
-              <span class="title">{{ t("TXT_CODE_b862a158") }}:</span>
+              <span class="title">{{ "CPU 负载" }}:</span>
               <span class="value">{{ parseInt(String(instanceInfo?.info.cpuUsage)) }}%</span>
             </div>
             <div v-if="instanceInfo?.info.memoryUsage != null" class="instance-info-line">
-              <span class="title">{{ t("TXT_CODE_593ee330") }}:</span>
+              <span class="title">{{ "内存" }}:</span>
               <span class="value">
                 {{
                   formatMemoryUsage(instanceInfo?.info.memoryUsage, instanceInfo?.info.memoryLimit)
@@ -373,7 +372,7 @@ const instanceOperations = computed(() =>
               </span>
             </div>
             <div v-if="instanceInfo?.info.storageUsage != null" class="instance-info-line">
-              <span class="title">{{ t("TXT_CODE_DISK_USAGE") }}:</span>
+              <span class="title">{{ "磁盘" }}:</span>
               <span class="value">
                 {{
                   formatStorageUsage(
@@ -387,7 +386,7 @@ const instanceOperations = computed(() =>
               v-if="instanceInfo?.info.rxRate != null || instanceInfo?.info.txRate != null"
               class="instance-info-line"
             >
-              <span class="title"> {{ t("TXT_CODE_network_bandwidth") }}: </span>
+              <span class="title"> {{ "带宽" }}: </span>
               <span class="value">
                 ↓{{ formatNetworkSpeed(instanceInfo?.info.rxRate) }} ↑{{
                   formatNetworkSpeed(instanceInfo?.info.txRate)
@@ -396,7 +395,7 @@ const instanceOperations = computed(() =>
             </div>
           </template>
           <div v-if="instanceInfo?.info.mcPingOnline" class="instance-info-line">
-            <span class="title">{{ t("TXT_CODE_e4dce83f") }}:</span>
+            <span class="title">{{ "在线数" }}:</span>
             <span class="value" style="vertical-align: middle">
               {{ instanceInfo?.info.currentPlayers }} / {{ instanceInfo?.info.maxPlayers }}
             </span>

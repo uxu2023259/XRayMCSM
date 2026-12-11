@@ -1,6 +1,5 @@
 import { Context } from "koa";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import { singletonMemoryRedis } from "../service/mini_redis";
 import { getUserFromCtx, getUserUuid } from "../service/passport_service";
 import { execWithMutexId } from "../utils/sync";
@@ -13,7 +12,7 @@ export function speedLimit(seconds: number, errMsg?: string) {
     const requestMethod = ctx.method || "UNKNOWN";
     const user = getUserFromCtx(ctx);
 
-    if (!user) throw new Error($t("TXT_CODE_permission.forbidden"));
+    if (!user) throw new Error("权限不足");
 
     if (user.permission === ROLE.ADMIN) {
       return await next();
@@ -26,9 +25,7 @@ export function speedLimit(seconds: number, errMsg?: string) {
       ctx.status = 429;
       ctx.body =
         errMsg ||
-        $t("TXT_CODE_c093bec9", {
-          seconds: singletonMemoryRedis.ttl(speedCheckKey)
-        });
+        `此操作冷却中，约 ${singletonMemoryRedis.ttl(speedCheckKey)} 秒后可继续操作！`;
       return;
     }
 

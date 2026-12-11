@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { type FormInstance } from "ant-design-vue";
@@ -33,19 +32,19 @@ const columns = computed<AntColumnsType[]>(() => [
   {
     align: "center" as const,
     dataIndex: "label",
-    title: t("TXT_CODE_d51db65a"),
-    placeholder: t("TXT_CODE_9227a967")
+    title: "能力名称",
+    placeholder: "输入能力名称（例如 NET_ADMIN）"
   },
   {
     align: "center" as const,
     dataIndex: "value",
-    title: t("TXT_CODE_adea33ce")
+    title: "操作类型"
   },
   {
     align: "center" as const,
     key: "operation",
     dataIndex: "operation",
-    title: t("TXT_CODE_fe731dfc")
+    title: "操作"
   }
 ]);
 
@@ -96,9 +95,9 @@ onMounted(() => {
     centered
     width="1300px"
     :mask-closable="false"
-    :title="t('TXT_CODE_bbbd4133')"
-    :ok-text="t('TXT_CODE_d507abff')"
-    :cancel-text="t('TXT_CODE_a0451c97')"
+    :title="'能力'"
+    :ok-text="'确定'"
+    :cancel-text="'取消'"
     @ok="submit"
     @cancel="cancel"
   >
@@ -109,7 +108,7 @@ onMounted(() => {
       </div>
       <div class="flex justify-end mb-20">
         <a-button @click="operation('add')">
-          {{ t("TXT_CODE_dfc17a0c") }}
+          {{ "新增配置" }}
         </a-button>
       </div>
       <a-form ref="formInstance" :model="dataSource" name="validate_capabilities">
@@ -158,8 +157,8 @@ onMounted(() => {
                   size="large"
                   :placeholder="(column as any).placeholder"
                   :options="[
-                    { label: t('TXT_CODE_a1d885c1'), value: 'add' },
-                    { label: t('TXT_CODE_fac5dc49'), value: 'drop' }
+                    { label: '添加', value: 'add' },
+                    { label: '移除', value: 'drop' }
                   ]"
                 />
               </a-form-item>
@@ -169,11 +168,11 @@ onMounted(() => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                  :aria-label="t('TXT_CODE_ecbd7449')"
-                  :title="t('TXT_CODE_ecbd7449')"
+                  :aria-label="'删除'"
+                  :title="'删除'"
                     danger
                     @click="operation('del', index)"
-                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
+                  >{{ "删除" }}</a-button>
                 </div>
               </div>
             </template>

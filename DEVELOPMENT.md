@@ -8,7 +8,6 @@ This section is **for developers**. If you want to develop MCSManager or contrib
 
 We use `Visual Studio Code` to develop MCSManager, we **highly recommend** these plugins:
 
-- i18n Text Display Support (I18n Ally)
 - Code Formatting (Prettier)
 - Vue - Official
 - ESLint
@@ -73,73 +72,9 @@ npm run dev
 
 <br />
 
-### Internationalizing Your Code
+### Interface text and encoding
 
-Since the project supports multiple languages, all `strings` and `comments` in the code must be in English only. Do not hardcode non-English text directly in the code.
-
-For example, if you write a new string that needs to support multiple languages:
-
-```ts
-import { $t } from "../i18n";
-
-if (!checkName) {
-  const errorMsg = "Hello，这是一个错误！"; // Don't do this!
-  const errorMsg = $t("TXT_CODE_MY_ERROR"); // Correct approach
-}
-
-// Usage with parameters, only Web backend, Daemon Backend.
-const errorMsgWithParams = $t("TXT_CODE_INSTANCE_ERROR", {
-  uuid: instance.instanceUuid,
-  err: err
-});
-```
-
-languages/en_US.json
-
-```json
-{
-  // All translation text Keys must be unique, so please use a longer name if possible! frontend only.
-  "TXT_CODE_MY_ERROR": "Hello，这是一个错误！",
-  // If parameters are needed, use double curly braces. only Web backend, Daemon Backend.
-  "TXT_CODE_INSTANCE_ERROR": "Exception instance {{uuid}}: {{err}}"
-}
-```
-
-```html
-<script lang="ts" setup>
-  import { t } from "@/lang/i18n";
-  // ...
-</script>
-
-<template>
-  <!-- ... -->
-  <a-menu-item key="toNodesPage" @click="toNodesPage()">
-    <FormOutlined />
-    {{ t("TXT_CODE_NODE_INFO") }}
-
-    <!-- If parameters are needed, frontend code uses single curly braces -->
-    <div>{{ t("TXT_CODE_FILE_ERROR", { name: props.fileName }) }}</div>
-  </a-menu-item>
-</template>
-```
-
-languages/en_US.json
-
-```json
-{
-  "TXT_CODE_NODE_INFO": "Jump to Node Page",
-  // If parameters are needed, frontend code uses single curly braces
-  "TXT_CODE_FILE_ERROR": "File {name} error!"
-}
-```
-
-Please add this line to the language file, for example: `languages/en_US.json`
-
-> All language texts are in `languages/*.json`, with all translations based on `en_US.json`. Therefore, if you modify any text or add any new files, `en_US.json` **must be modified and updated**, as it is the source text for all countries' languages. Other countries' languages can be automatically translated by us using AI.
-
-If you have the `I18n Ally` plugin installed, your `$t("TXT_CODE_MY_ERROR")` should display the corresponding text.
-
-<br />
+Write application strings directly in Simplified Chinese. Keep market and instance languages separate from the interface. Default unspecified file encodings to UTF-8 without rewriting existing files or overriding explicit encodings.
 
 ### Building Production Version
 

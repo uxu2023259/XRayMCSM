@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CardPanel from "@/components/CardPanel.vue";
 import { router } from "@/config/router";
-import { t } from "@/lang/i18n";
 import { loginPageInfo, loginUser } from "@/services/apis";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import { sleep } from "@/tools/common";
@@ -31,7 +30,7 @@ const is2Fa = ref(false);
 
 const handleLogin = async () => {
   if (!formData.username.trim() || !formData.password.trim()) {
-    return message.error(t("TXT_CODE_c846074d"));
+    return message.error("请完善账号信息！");
   }
   try {
     loginStep.value++;
@@ -63,8 +62,8 @@ const handleNext = async () => {
     console.error(error);
     loginStep.value = 0;
     Modal.error({
-      title: t("TXT_CODE_da2fb99a"),
-      content: t("TXT_CODE_6e718abe")
+      title: "网页无法正确运作",
+      content: "无法获取身份数据，可能是您已被封禁，或者网络问题，请尝试刷新页面\t"
     });
   }
 };
@@ -101,10 +100,10 @@ onMounted(async () => {
       <template #body>
         <div v-show="loginStep === 0" class="login-panel-body">
           <a-typography-title :level="3" class="mb-12 login-title">
-            {{ props.card?.title ? props.card?.title : t("TXT_CODE_3ba5ad") }}
+            {{ props.card?.title ? props.card?.title : "用户验证" }}
           </a-typography-title>
           <a-typography-paragraph class="mb-18">
-            {{ t("TXT_CODE_5b60ad00") }}
+            {{ "请使用服务器的 XRayMC 账号进入面板" }}
           </a-typography-paragraph>
           <div class="account-input-container">
             <form @submit.prevent>
@@ -114,13 +113,13 @@ onMounted(async () => {
                   class="account"
                   size="large"
                   name="mcsm-name-input"
-                  :placeholder="t('TXT_CODE_80a560a1')"
+                  :placeholder="'账号'"
                 />
                 <a-input
                   v-model:value="formData.password"
                   class="mt-20 account"
                   type="password"
-                  :placeholder="t('TXT_CODE_551b0348')"
+                  :placeholder="'密码'"
                   size="large"
                   name="mcsm-pw-input"
                   @press-enter="handleLogin"
@@ -131,7 +130,7 @@ onMounted(async () => {
                   v-model:value="formData.code"
                   class="mt-20 mb-20 account"
                   type="text"
-                  :placeholder="t('TXT_CODE_7ac8b1d3')"
+                  :placeholder="'请输入双重验证代码'"
                   size="large"
                   autocomplete="off"
                   name="mcsm-pw-2fa"
@@ -151,7 +150,7 @@ onMounted(async () => {
               </div>
               <div class="justify-end" style="gap: 10px">
                 <a-button size="large" type="primary" style="min-width: 95px" @click="handleLogin">
-                  {{ t("TXT_CODE_d2c1a316") }}
+                  {{ "登录" }}
                 </a-button>
               </div>
             </div>
@@ -159,12 +158,12 @@ onMounted(async () => {
         </div>
         <div v-show="loginStep === 1" class="login-panel-body flex-center">
           <div class="login-status-text">
-            {{ t("TXT_CODE_UI_LOGIN_LOADING") }}
+            {{ "登录中" }}
           </div>
         </div>
         <div v-show="loginStep >= 2" class="login-panel-body flex-center">
           <div class="login-status-text login-status-text--success">
-            {{ t("TXT_CODE_UI_LOGIN_SUCCESS") }}
+            {{ "登录成功" }}
           </div>
         </div>
       </template>

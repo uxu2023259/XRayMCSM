@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, reactive } from "vue";
-import { t } from "@/lang/i18n";
 import type { InstanceDetail } from "@/types";
 import { updateInstanceConfig } from "@/services/apis/instance";
 import { message, type FormInstance } from "ant-design-vue";
@@ -49,7 +48,7 @@ const submit = async () => {
     });
     emit("update");
     open.value = false;
-    return message.success(t("TXT_CODE_d3de39b4"));
+    return message.success("更新成功");
   } catch (err: any) {
     return reportErrorMsg(err.message);
   }
@@ -64,37 +63,37 @@ defineExpose({
   <a-modal
     v-model:open="open"
     centered
-    :title="t('TXT_CODE_40241d8e')"
+    :title="'Minecraft 状态获取'"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <div>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_57d1929e") }}
+          {{ "XRayMC 将使用 Minecraft Ping 协议尝试获取服务器在线人数，版本，延迟等信息。" }}
           <br />
-          {{ t("TXT_CODE_6b175558") }}
+          {{ "完成配置后，实例运行时，每分钟刷新一次服务器状态。" }}
         </a-typography-text>
       </a-typography-paragraph>
       <a-form ref="formRef" :model="formData" layout="vertical">
         <a-form-item name="port">
-          <a-typography-title :level="5">{{ t("TXT_CODE_f49149d0") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "端口" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_2ab036a4") }}
+              {{ "请输入游戏服务器端口" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.port" :placeholder="t('TXT_CODE_e2dc0156')" />
+          <a-input v-model:value="formData.port" :placeholder="'列如：25565'" />
         </a-form-item>
         <a-form-item name="ip">
-          <a-typography-title :level="5">{{ t("TXT_CODE_2f59807a") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "服务器地址" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_8e2be926") }}
+              {{ "请输入游戏服务器IP地址，不填写则默认为守护进程本地主机（localhost）" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.ip" :placeholder="t('TXT_CODE_ddc2de99')" />
+          <a-input v-model:value="formData.ip" :placeholder="'默认值：localhost'" />
         </a-form-item>
       </a-form>
     </div>

@@ -7,7 +7,6 @@ import { useAppRouters } from "@/hooks/useAppRouters";
 import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { useOverviewInfo, type ComputedNodeInfo } from "@/hooks/useOverviewInfo";
 import { SocketStatus, useSocketIoClient } from "@/hooks/useSocketIo";
-import { t } from "@/lang/i18n";
 import { connectNode } from "@/services/apis";
 import { arrayFilter } from "@/tools/array";
 import { reportErrorMsg } from "@/tools/validator";
@@ -54,9 +53,9 @@ const tryConnectNode = async (uuid: string, showMsg = true) => {
         uuid: uuid
       }
     });
-    if (showMsg) message.success(t("TXT_CODE_7f0c746d"));
+    if (showMsg) message.success("操作成功");
   } catch (error: any) {
-    reportErrorMsg(t("TXT_CODE_6a365d01"));
+    reportErrorMsg("操作失败");
   }
 };
 
@@ -64,43 +63,43 @@ const { toPage } = useAppRouters();
 
 const detailList = (node: ComputedNodeInfo) => [
   {
-    title: t("TXT_CODE_f52079a0"),
+    title: "连接地址",
     value: `${node.ip}:${node.port}`
   },
   {
-    title: t("TXT_CODE_7c0b7608"),
-    value: node.available ? t("TXT_CODE_823bfe63") : t("TXT_CODE_66ce073e"),
+    title: "节点状态",
+    value: node.available ? "在线" : "离线",
     warn: node.available === false,
     success: node.available === true,
-    warnText: t("TXT_CODE_1c2efd38")
+    warnText: "无法与远程节点建立网络连接，请检查远程节点是否运行正常？网络是否正确配置？"
   },
   {
-    title: t("TXT_CODE_930d2524"),
+    title: "网页直连",
     value:
       socketStatus.value === SocketStatus.Connected
-        ? t("TXT_CODE_e039b9b5")
-        : t("TXT_CODE_23a3bd72"),
+        ? "正常"
+        : "异常",
     warn: socketStatus.value === SocketStatus.Error,
     success: socketStatus.value === SocketStatus.Connected,
     loading: socketStatus.value === SocketStatus.Connecting,
-    warnText: t("TXT_CODE_6b4a27dd")
+    warnText: "网页前端无法与节点建立 WebSocket 连接，请检查网络代理配置或防火墙配置！"
   },
   {
-    title: t("TXT_CODE_3d602459"),
+    title: "实例状态",
     value: node.instanceStatus
   },
 
   {
-    title: t("TXT_CODE_3d0885c0"),
+    title: "平台",
     value: node.platformText
   },
   {
-    title: t("TXT_CODE_81634069"),
+    title: "版本",
     value:
-      node.version?.toLowerCase() === "unknown" ? t("TXT_CODE_UNKNOWN_VALUE") : node.version,
+      node.version?.toLowerCase() === "unknown" ? "未知" : node.version,
     success: !hasVersionUpdate(specifiedDaemonVersion.value, node.version),
     warn: hasVersionUpdate(specifiedDaemonVersion.value, node.version) && node.available,
-    warnText: t("TXT_CODE_e520908a")
+    warnText: "远程节点版本与面板端所需版本不一致，这可能会导致工作异常，请立即更新远程节点！"
   },
   {
     title: "节点 ID",
@@ -112,7 +111,7 @@ const detailList = (node: ComputedNodeInfo) => [
 const nodeOperations = computed(() =>
   arrayFilter([
     {
-      title: t("TXT_CODE_ae533703"),
+      title: "文件管理",
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         const instanceId = GLOBAL_INSTANCE_UUID;
@@ -127,7 +126,7 @@ const nodeOperations = computed(() =>
       condition: () => remoteNode.value!.available
     },
     {
-      title: t("TXT_CODE_524e3036"),
+      title: "终端",
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         const instanceId = GLOBAL_INSTANCE_UUID;
@@ -142,7 +141,7 @@ const nodeOperations = computed(() =>
       condition: () => remoteNode.value!.available
     },
     {
-      title: t("TXT_CODE_e6c30866"),
+      title: "镜像管理",
       click: (item: ComputedNodeInfo) => {
         const daemonId = item.uuid;
         toPage({
@@ -155,14 +154,14 @@ const nodeOperations = computed(() =>
       condition: () => remoteNode.value!.available
     },
     {
-      title: t("TXT_CODE_f8b28901"),
+      title: "重新连接",
       click: async (node: ComputedNodeInfo) => {
         await tryConnectNode(node.uuid);
       },
       condition: () => !remoteNode.value!.available
     },
     {
-      title: t("TXT_CODE_b5c7b82d"),
+      title: "设置",
       click: (node: ComputedNodeInfo) => {
         nodeDetailDialog.value?.openDialog(node, node.uuid);
       }
@@ -213,7 +212,7 @@ onMounted(() => {
               <div v-if="detail.onlyCopy">
                 <a-typography-text :copyable="{ text: detail.value ?? '' }">
                   <template #copyableIcon="{ copied }">
-                    {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                    {{ copied ? "复制成功" : "复制" }}
                   </template>
                 </a-typography-text>
               </div>
@@ -225,7 +224,7 @@ onMounted(() => {
                   <span class="color-danger">{{ detail.value }}</span>
                 </a-tooltip>
                 <span v-else-if="detail.loading">
-                  <span role="status" aria-live="polite">{{ t("TXT_CODE_b197be11") }}</span>
+                  <span role="status" aria-live="polite">{{ "数据加载中..." }}</span>
                 </span>
                 <span v-else-if="detail.success">
                   <span class="color-success">{{ detail.value }}</span>

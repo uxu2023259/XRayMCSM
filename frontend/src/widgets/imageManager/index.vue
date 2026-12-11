@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, h } from "vue";
-import { t } from "@/lang/i18n";
 import { Modal, notification } from "ant-design-vue";
 import CardPanel from "@/components/CardPanel.vue";
 import BetweenMenus from "@/components/BetweenMenus.vue";
@@ -38,7 +37,7 @@ const getImageList = async () => {
       centered: true,
       closable: true,
       content: err.message,
-      title: t("TXT_CODE_ac405b50")
+      title: "错误"
     });
   }
 };
@@ -54,21 +53,21 @@ const imageColumns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_bff43de3"),
+      title: "名称",
       dataIndex: "RepoTags",
       key: "RepoTags",
       customRender: (e: { text: string[] }) => e?.text?.[0] || "<none>"
     },
     {
       align: "center",
-      title: t("TXT_CODE_6f91f3ba"),
+      title: "占用空间",
       dataIndex: "Size",
       key: "Size",
       customRender: (e: { text: number }) => `${parseInt((e.text / 1024 / 1024).toString())} MB`
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       key: "action",
       minWidth: 200
     }
@@ -80,7 +79,7 @@ const showDetail = (info: ImageInfo) => {
     centered: true,
     closable: true,
     content: [
-      h("p", t("TXT_CODE_bbd7d448")),
+      h("p", "Docker 镜像与容器等详细信息建议由技术人员阅读，此处提供完整的 JSON 格式信息内容。"),
       h("pre", {
         innerHTML: JSON.stringify(info, null, 4),
         style: {
@@ -89,7 +88,7 @@ const showDetail = (info: ImageInfo) => {
         }
       })
     ],
-    title: t("TXT_CODE_9d820cb4"),
+    title: "信息详情",
     width: 500
   });
 };
@@ -104,8 +103,8 @@ const delImage = async (item: ImageInfo) => {
       method: "DELETE"
     });
     notification["info"]({
-      message: t("TXT_CODE_638bca20"),
-      description: t("TXT_CODE_d11bf156")
+      message: "删除指令已发出",
+      description: "请耐心等待，使用刷新功能加载列表，稍后此镜像预计将会被删除"
     });
   } catch (err: any) {
     console.error(err);
@@ -124,31 +123,31 @@ const containerColumns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_d12fa808"),
+      title: "启动命令",
       dataIndex: "Command",
       key: "Command"
     },
     {
       align: "center",
-      title: t("TXT_CODE_47c62dac"),
+      title: "使用镜像",
       dataIndex: "Image",
       key: "Image"
     },
     {
       align: "center",
-      title: t("TXT_CODE_759fb403"),
+      title: "状态",
       dataIndex: "State",
       key: "State"
     },
     {
       align: "center",
-      title: t("TXT_CODE_24e5bff2"),
+      title: "情况",
       dataIndex: "Status",
       key: "Status"
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       key: "action",
       minWidth: 200
     }
@@ -201,10 +200,10 @@ onMounted(async () => {
           </template>
           <template #right>
             <a-button @click="getImageList">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
             <a-button type="primary" @click="toNewImagePage">
-              <span>{{ t("TXT_CODE_59ac0239") }}</span>
+              <span>{{ "新增镜像" }}</span>
             </a-button>
           </template>
         </BetweenMenus>
@@ -213,12 +212,12 @@ onMounted(async () => {
       <a-col :span="24">
         <CardPanel style="height: 100%">
           <template #title>
-            {{ t("TXT_CODE_8b62abb2") }}
+            {{ "远程主机镜像列表" }}
           </template>
           <template #body>
             <a-typography-paragraph>
               <a-typography-text>
-                {{ t("TXT_CODE_ba82dddb") }}
+                {{ "镜像构建与容器运行依赖于 Docker 软件，物理主机上所有远程节点将共享所有镜像。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-table
@@ -244,17 +243,17 @@ onMounted(async () => {
                     :content="isPhone ? '' : record.Id"
                   >
                     <template #copyableIcon="{ copied }">
-                      {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                      {{ copied ? "复制成功" : "复制" }}
                     </template>
                   </a-typography-paragraph>
                 </template>
                 <template v-if="column.key === 'action'">
                   <a-button class="mr-8" size="large" @click="showDetail(record)">
-                    {{ t("TXT_CODE_f1b166e7") }}
+                    {{ "详情" }}
                   </a-button>
-                  <a-popconfirm :title="t('TXT_CODE_dfa17b2d')" @confirm="delImage(record)">
+                  <a-popconfirm :title="'此操作将永久删除该镜像, 是否继续?'" @confirm="delImage(record)">
                     <a-button size="large" danger>
-                      {{ t("TXT_CODE_ecbd7449") }}
+                      {{ "删除" }}
                     </a-button>
                   </a-popconfirm>
                 </template>
@@ -267,12 +266,12 @@ onMounted(async () => {
       <a-col :span="24">
         <CardPanel style="height: 100%">
           <template #title>
-            {{ t("TXT_CODE_cb36c80e") }}
+            {{ "远程主机容器列表" }}
           </template>
           <template #body>
             <a-typography-paragraph>
               <a-typography-text>
-                {{ t("TXT_CODE_b34efc1") }}
+                {{ "容器列表代表所有正在独立镜像环境运行的应用实例，此处列表不仅仅包括面板所启动的容器。" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-table
@@ -298,13 +297,13 @@ onMounted(async () => {
                     :content="isPhone ? '' : record.Id"
                   >
                     <template #copyableIcon="{ copied }">
-                      {{ copied ? t("TXT_CODE_b858d78a") : t("TXT_CODE_13ae6a93") }}
+                      {{ copied ? "复制成功" : "复制" }}
                     </template>
                   </a-typography-paragraph>
                 </template>
                 <template v-if="column.key === 'action'">
                   <a-button class="mr-8" size="large" @click="showDetail(record)">
-                    {{ t("TXT_CODE_f1b166e7") }}
+                    {{ "详情" }}
                   </a-button>
                 </template>
               </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import uploadService from "@/services/uploadService";
 import { computed } from "vue";
 
@@ -20,7 +19,7 @@ const uploadProgress = computed(() => {
     role="status"
     aria-live="polite"
   >
-    {{ t("TXT_CODE_b0ff4172", { n: uploadCount }) }} ({{ uploadProgress }}%)
+    {{ `正在后台上传 ${uploadCount} 个文件` }} ({{ uploadProgress }}%)
   </div>
 </template>
 

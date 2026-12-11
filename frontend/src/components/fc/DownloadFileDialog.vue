@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { reportValidatorError } from "@/tools/validator";
 import type { DownloadFileConfigItem } from "@/types/fileManager";
 import { Flex } from "ant-design-vue";
@@ -15,12 +14,12 @@ const dataSource = ref<DownloadFileConfigItem>({
 });
 
 const submit = async () => {
-  if (!dataSource.value.url) return reportValidatorError(t("TXT_CODE_b5095a15"));
-  if (!dataSource.value.fileName) return reportValidatorError(t("TXT_CODE_de1b06cd"));
+  if (!dataSource.value.url) return reportValidatorError("URL必须填写!");
+  if (!dataSource.value.fileName) return reportValidatorError("文件名称必须填写!");
   try {
     new URL(dataSource.value.url);
   } catch (_) {
-    return reportValidatorError(t("TXT_CODE_a4a960b9"));
+    return reportValidatorError("无效的URL");
   }
   props.emitResult(dataSource.value);
   await cancel();
@@ -57,7 +56,7 @@ watch(
 <template>
   <a-modal
     v-model:open="open"
-    :title="t('TXT_CODE_f27b68b3')"
+    :title="'远程下载资源'"
     :closable="false"
     :destroy-on-close="true"
     width="400px"
@@ -65,21 +64,21 @@ watch(
     @ok="submit"
   >
     <a-form layout="vertical">
-      <a-form-item :label="t('TXT_CODE_ab8dd5a0')">
+      <a-form-item :label="'文件 URL 地址'">
         <Flex vertical :gap="4">
           <a-typography-text type="secondary" class="typography-text-ellipsis">
-            {{ t("TXT_CODE_3fd7fe73") }}
+            {{ "只能下载暴露在公网的 URL，并且管理员可能对下载速度有限制。" }}
           </a-typography-text>
-          <a-input v-model:value="dataSource.url" :placeholder="t('TXT_CODE_4ea93630')" />
+          <a-input v-model:value="dataSource.url" :placeholder="'请输入内容'" />
         </Flex>
       </a-form-item>
-      <a-form-item :label="t('TXT_CODE_2eace3d5')">
-        <a-input v-model:value="dataSource.fileName" :placeholder="t('TXT_CODE_4ea93630')" />
+      <a-form-item :label="'文件名称'">
+        <a-input v-model:value="dataSource.fileName" :placeholder="'请输入内容'" />
       </a-form-item>
     </a-form>
     <template #footer>
-      <a-button @click="cancel">{{ t("TXT_CODE_a0451c97") }}</a-button>
-      <a-button type="primary" @click="submit">{{ t("TXT_CODE_d507abff") }}</a-button>
+      <a-button @click="cancel">{{ "取消" }}</a-button>
+      <a-button type="primary" @click="submit">{{ "确定" }}</a-button>
     </template>
   </a-modal>
 </template>

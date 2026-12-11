@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import type { MountComponent } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
 import { type FormInstance } from "ant-design-vue";
@@ -46,7 +45,7 @@ const columns = computed<AntColumnsType[]>(() => {
         align: "center",
         key: "operation",
         dataIndex: "operation",
-        title: t("TXT_CODE_fe731dfc")
+        title: "操作"
       }
     ];
   }
@@ -67,7 +66,7 @@ const columns = computed<AntColumnsType[]>(() => {
       align: "center",
       key: "operation",
       dataIndex: "operation",
-      title: t("TXT_CODE_fe731dfc")
+      title: "操作"
     }
   ];
 });
@@ -94,8 +93,8 @@ const operation = (type: "add" | "del", index = 0) => {
     width="1300px"
     :mask-closable="false"
     :title="props.title"
-    :ok-text="t('TXT_CODE_d507abff')"
-    :cancel-text="t('TXT_CODE_a0451c97')"
+    :ok-text="'确定'"
+    :cancel-text="'取消'"
     @ok="submit"
     @cancel="cancel"
   >
@@ -106,7 +105,7 @@ const operation = (type: "add" | "del", index = 0) => {
       </div>
       <div class="flex justify-end mb-20">
         <a-button @click="operation('add')">
-          {{ t("TXT_CODE_dfc17a0c") }}
+          {{ "新增配置" }}
         </a-button>
       </div>
       <a-form ref="formInstance" :model="dataSource" name="validate_other">
@@ -121,11 +120,11 @@ const operation = (type: "add" | "del", index = 0) => {
               <div class="flex-center flex-between">
                 <div>
                   <a-button
-                  :aria-label="t('TXT_CODE_ecbd7449')"
-                  :title="t('TXT_CODE_ecbd7449')"
+                  :aria-label="'删除'"
+                  :title="'删除'"
                     danger
                     @click="operation('del', index)"
-                  >{{ t("TXT_CODE_ecbd7449") }}</a-button>
+                  >{{ "删除" }}</a-button>
                 </div>
               </div>
             </template>

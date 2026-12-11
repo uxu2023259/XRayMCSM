@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import {
   AndroidOutlined,
   BranchesOutlined,
@@ -30,10 +29,10 @@ export const filterFileName = (fileName: string, onlyExtname = false) => {
   return i === -1
     ? onlyExtname
       ? "UNKNOWN"
-      : t("TXT_CODE_d4cf1cb8")
+      : "文件"
     : onlyExtname
     ? suffix
-    : `${suffix} ${t("TXT_CODE_d4cf1cb8")}`;
+    : `${suffix} ${"文件"}`;
 };
 
 export const getFileExtName = (fileName: string) => {

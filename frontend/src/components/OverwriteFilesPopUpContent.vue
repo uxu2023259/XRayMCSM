@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { computed } from "vue";
 
 const props = defineProps<{
@@ -28,26 +27,26 @@ const allModel = computed({
 <template>
   <div class="overwrite-popup-content">
     <div class="mb-10">
-      {{ t("TXT_CODE_58a55f17", { name: props.fileName }) }}
+      {{ `文件 ${props.fileName} 已经在目录中存在` }}
     </div>
 
     <a-radio-group v-model:value="actionModel" class="flex-col" style="gap: 8px">
       <a-radio value="rename">
-        {{ t("TXT_CODE_c83551f5") }}
+        {{ "重命名" }}
       </a-radio>
 
       <a-radio value="overwrite">
-        {{ t("TXT_CODE_5bf41818") }}
+        {{ "覆盖" }}
       </a-radio>
 
       <a-radio value="skip">
-        {{ t("TXT_CODE_518528d0") }}
+        {{ "跳过" }}
       </a-radio>
     </a-radio-group>
 
     <div v-if="props.count && props.count > 1" class="mt-16">
       <a-checkbox v-model:checked="allModel">
-        {{ t("TXT_CODE_5445f34b", { num: props.count - 1 }) }}
+        {{ `应用于所有冲突 (剩余 ${props.count - 1} 个)` }}
       </a-checkbox>
     </div>
   </div>

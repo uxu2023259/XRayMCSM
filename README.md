@@ -255,7 +255,7 @@ Before contributing code to this project, please make sure to review the followi
 
 - **Must read:** [Issue #599 – Contribution Guidelines](https://github.com/MCSManager/MCSManager/issues/599)
 - Please maintain the existing code structure and formatting, **do not apply unnecessary or excessive formatting changes.**
-- All submitted code **must follow internationalization (i18n) standards**.
+- Write interface text in Simplified Chinese as described in the development guide.
 
 ### Bug Reports
 

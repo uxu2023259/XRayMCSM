@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, reactive } from "vue";
-import { t } from "@/lang/i18n";
 import type { InstanceDetail } from "@/types";
 import { updateInstanceConfig } from "@/services/apis/instance";
 import { message, type FormInstance } from "ant-design-vue";
@@ -50,7 +49,7 @@ const submit = async () => {
     });
     emit("update");
     open.value = false;
-    return message.success(t("TXT_CODE_d3de39b4"));
+    return message.success("更新成功");
   } catch (err: any) {
     return reportErrorMsg(err.message);
   }
@@ -65,58 +64,58 @@ defineExpose({
   <a-modal
     v-model:open="open"
     centered
-    :title="t('TXT_CODE_282b0721')"
+    :title="'Steam Rcon 协议设置'"
     :confirm-loading="isLoading"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <div>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_32d87bf1") }}
+          {{ "大部分 Steam 游戏服务器都需要 RCON 协议来支持命令的执行，同时也支持 Minecraft 游戏服务器，如果你在运行 Steam 游戏服务器时发现自带的控制台无法执行命令，可以尝试配置 RCON 协议来支持命令执行。" }}
         </a-typography-text>
       </a-typography-paragraph>
       <a-form ref="formRef" :model="formData" layout="vertical">
         <a-form-item>
-          <a-typography-title :level="5">{{ t("TXT_CODE_179d7be4") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "启用 Rcon 协议" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_a8839b35") }}
+              {{ "一旦启用 Rcon 协议，那么接下来在控制台处输入的所有命令都将以 RCON 的方式发送，不再兼容原本的控制台程序。" }}
             </a-typography-text>
           </a-typography-paragraph>
           <a-switch
             v-model:checked="formData.enableRcon"
-            :checked-children="t('TXT_CODE_addfcb6b')"
-            :un-checked-children="t('TXT_CODE_1e9c479e')"
+            :checked-children="'是'"
+            :un-checked-children="'否'"
           />
         </a-form-item>
 
         <a-form-item name="rconIp">
-          <a-typography-title :level="5">{{ t("TXT_CODE_d629fa48") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "游戏服务器 IP" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_8e2be926") }}
+              {{ "请输入游戏服务器IP地址，不填写则默认为守护进程本地主机（localhost）" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.rconIp" :placeholder="t('TXT_CODE_47129a5b')" />
+          <a-input v-model:value="formData.rconIp" :placeholder="'不填写则自动使用 localhost 本地主机地址'" />
         </a-form-item>
         <a-form-item name="rconPort">
-          <a-typography-title :level="5">{{ t("TXT_CODE_890aa44c") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "RCON 端口" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_a4748cb0") }}
+              {{ "请输入游戏服务器 RCON 协议端口，这通常在配置文件存在相关内容。" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.rconPort" :placeholder="t('TXT_CODE_e2dc0156')" />
+          <a-input v-model:value="formData.rconPort" :placeholder="'列如：25565'" />
         </a-form-item>
         <a-form-item name="rconPassword">
-          <a-typography-title :level="5">{{ t("TXT_CODE_2880eed4") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "RCON 密码" }}</a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_3ae0276b") }}
+              {{ "请输入游戏服务器 RCON 协议访问密码，这通常在配置文件存在相关内容。" }}
             </a-typography-text>
           </a-typography-paragraph>
-          <a-input v-model:value="formData.rconPassword" :placeholder="t('TXT_CODE_25af3af3')" />
+          <a-input v-model:value="formData.rconPassword" :placeholder="'RCON 访问密码'" />
         </a-form-item>
       </a-form>
     </div>

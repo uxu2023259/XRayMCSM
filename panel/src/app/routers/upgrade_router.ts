@@ -9,7 +9,6 @@ import Router from "@koa/router";
 import RemoteRequest from "../service/remote_command";
 import RemoteServiceSubsystem from "../service/remote_service";
 import { getUpgradeInfo, performUpgrade } from "../service/upgrade_service";
-import { $t } from "../i18n";
 import { ROLE } from "../entity/user";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
@@ -33,10 +32,10 @@ const DAEMON_UPGRADE_TIMEOUT = 180000;
 
 function requireDaemon(uuid: string) {
   if (!RemoteServiceSubsystem.services.has(uuid)) {
-    throw new Error($t("TXT_CODE_AUTOUPDATE_B_DAEMON_MISSING"));
+    throw new Error("指定的守护进程不存在");
   }
   const daemon = RemoteServiceSubsystem.getInstance(uuid);
-  if (!daemon) throw new Error($t("TXT_CODE_AUTOUPDATE_B_DAEMON_MISSING"));
+  if (!daemon) throw new Error("指定的守护进程不存在");
   return daemon;
 }
 

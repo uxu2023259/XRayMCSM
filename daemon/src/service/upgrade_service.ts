@@ -23,7 +23,6 @@ import {
 } from "mcsmanager-common";
 import path from "path";
 import { globalConfiguration } from "../entity/config";
-import { $t } from "../i18n";
 import logger from "./log";
 import { getVersion } from "./version";
 
@@ -103,7 +102,7 @@ export async function getUpgradeInfo(data?: IUpgradeRequestData): Promise<IUpgra
         currentVersion,
         updateAvailable: false,
         updateSourceUrl,
-        error: $t("TXT_CODE_AUTOUPDATE_B_MANIFEST_MISSING", { key: "daemon" })
+        error: `manifest 缺少 ${"daemon"} 条目`
       };
     }
     return {
@@ -134,7 +133,7 @@ export async function getUpgradeInfo(data?: IUpgradeRequestData): Promise<IUpgra
  */
 export async function performUpgrade(data?: IUpgradeRequestData): Promise<IUpgradeResult> {
   if (upgradeInProgress) {
-    return { started: false, message: $t("TXT_CODE_AUTOUPDATE_B_ALREADY_PROGRESS") };
+    return { started: false, message: "已有升级正在进行中" };
   }
 
   upgradeInProgress = true;
@@ -143,14 +142,14 @@ export async function performUpgrade(data?: IUpgradeRequestData): Promise<IUpgra
   try {
     const manifest = await fetchManifest(data?.updateSourceUrl);
     const entry = manifest?.daemon;
-    if (!entry) throw new Error($t("TXT_CODE_AUTOUPDATE_B_MANIFEST_MISSING", { key: "daemon" }));
+    if (!entry) throw new Error(`manifest 缺少 ${"daemon"} 条目`);
     const currentVersion = getVersion();
-    if (!entry.url) throw new Error($t("TXT_CODE_AUTOUPDATE_B_NO_URL"));
+    if (!entry.url) throw new Error("manifest 条目缺少 url");
     if (compareVersions(entry.version, currentVersion) <= 0) {
       upgradeInProgress = false;
       return {
         started: false,
-        message: $t("TXT_CODE_AUTOUPDATE_B_LATEST_VER", { v: currentVersion })
+        message: `已是最新版本 (v${currentVersion})`
       };
     }
 
@@ -193,7 +192,7 @@ export async function performUpgrade(data?: IUpgradeRequestData): Promise<IUpgra
         })
       ).overlays;
     } catch (e) {
-      throw new Error(`${$t("TXT_CODE_AUTOUPDATE_B_APPLY_FAILED")}: ${(e as Error).message}`);
+      throw new Error(`${"应用更新包失败"}: ${(e as Error).message}`);
     }
     log(
       `Overlay complete: ${overlays.length} file(s) replaced (${overlays.slice(0, 12).join(", ")}${overlays.length > 12 ? ", ..." : ""}).`

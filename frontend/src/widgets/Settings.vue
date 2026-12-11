@@ -4,7 +4,6 @@ import Loading from "@/components/Loading.vue";
 import { useScreen } from "@/hooks/useScreen";
 import RecycleBinSettings from "./settings/RecycleBinSettings.vue";
 import { router } from "@/config/router";
-import { getCurrentLang, isCN, t } from "@/lang/i18n";
 import {
   getPanelUpgradeInfo,
   setSettingInfo,
@@ -41,7 +40,7 @@ const submit = async (needReload: boolean = true) => {
           ...formData.value
         }
       });
-      message.success(t("TXT_CODE_a7907771"));
+      message.success("保存成功");
       if (needReload) setTimeout(() => window.location.reload(), 600);
     } catch (error: any) {
       reportErrorMsg(error);
@@ -51,62 +50,53 @@ const submit = async (needReload: boolean = true) => {
 
 const menus = arrayFilter([
   {
-    title: t("TXT_CODE_cdd555be"),
+    title: "基本设置",
     key: "baseInfo"
   },
   { title: "回收站", key: "recycleBin" },
   {
-    title: t("TXT_CODE_SINGLE_NODE_SETTINGS"),
+    title: "节点设置",
     key: "node"
   },
   {
-    title: t("TXT_CODE_9c3ca8f"),
+    title: "安全设置",
     key: "security"
-  },  {
-    title: t("TXT_CODE_46cb40d5"),
-    key: "sponsor",
-    condition: () => !isCN(),
-    click: () => {
-      let url = "https://www.patreon.com/mcsmanager";
-      if (isCN()) url = "https://afdian.com/a/mcsmanager";
-      window.open(url, "_blank");
-    }
   },
   {
-    title: t("TXT_CODE_3b4b656d"),
+    title: "关于",
     key: "about"
   }
 ]);
 
 const allYesNo = [
   {
-    label: t("TXT_CODE_52c8a730"),
+    label: "启用",
     value: true
   },
   {
-    label: t("TXT_CODE_718c9310"),
+    label: "禁用",
     value: false
   }
 ];
 
 const apiKeyAccessOptions = [
   {
-    label: t("TXT_CODE_52c8a730"),
+    label: "启用",
     value: true
   },
   {
-    label: t("TXT_CODE_675e5397"),
+    label: "仅管理员",
     value: "ONLY_ADMIN"
   },
   {
-    label: t("TXT_CODE_718c9310"),
+    label: "禁用",
     value: false
   }
 ];
 
 const totpDriftOptions = ref([
   {
-    label: t("TXT_CODE_718c9310"),
+    label: "禁用",
     value: 0
   },
   {
@@ -134,7 +124,7 @@ const panelUpgradeLoading = ref(false);
 
 // Release notes are resolved for the panel's fixed Chinese locale.
 const panelUpgradeNotes = computed(() =>
-  pickLocalizedNotes(panelUpgradeInfo.value?.onlineNotes, getCurrentLang())
+  pickLocalizedNotes(panelUpgradeInfo.value?.onlineNotes, "zh_cn")
 );
 
 const refreshPanelUpgradeInfo = async () => {
@@ -152,25 +142,25 @@ const refreshPanelUpgradeInfo = async () => {
 
 const onUpdateWeb = () => {
   Modal.confirm({
-    title: t("TXT_CODE_AUTOUPDATE_WEB_BTN"),
-    content: t("TXT_CODE_AUTOUPDATE_WEB_CONFIRM"),
-    okText: t("TXT_CODE_AUTOUPDATE_BTN_OK"),
-    cancelText: t("TXT_CODE_AUTOUPDATE_BTN_CANCEL"),
+    title: "更新面板",
+    content: "立即更新主控面板?将下载最新安装包并整包覆盖面板文件(app.js 与前端),更新后需手动重启面板方可生效。",
+    okText: "确定",
+    cancelText: "取消",
     onOk: async () => {
       try {
         const { execute } = upgradePanel();
         const res = await execute({});
         if (!res.value?.started) {
-          message.info(res.value?.message || t("TXT_CODE_AUTOUPDATE_ALREADY_LATEST"));
+          message.info(res.value?.message || "已是最新版本,无需更新");
           return;
         }
         // Update files are applied on disk; the panel is NOT restarted
         // automatically. Ask the operator to restart it manually.
         Modal.success({
-          content: t("TXT_CODE_AUTOUPDATE_WEB_SUCCESS", { v: res.value.onlineVersion })
+          content: `面板已更新至 v${res.value.onlineVersion},请手动重启面板后生效。`
         });
       } catch (error: any) {
-        reportErrorMsg(error?.message ? error.message : t("TXT_CODE_AUTOUPDATE_WEB_FAILED"));
+        reportErrorMsg(error?.message ? error.message : "启动面板更新失败。");
       }
     }
   });
@@ -180,7 +170,7 @@ onMounted(async () => {
   const res = await execute();
   formData.value = res.value!;
   if (!formData.value.defaultInstanceGroup) {
-    formData.value.defaultInstanceGroup = t("TXT_CODE_INSTANCE_GROUP_UNGROUPED");
+    formData.value.defaultInstanceGroup = "未分组";
   }
   setTimeout(() => {
     if (router.currentRoute.value.query.tab === "pro") {
@@ -213,69 +203,69 @@ onUnmounted(() => {
           <template #baseInfo>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_5206cf41") }}
+                {{ "基本配置" }}
               </a-typography-title>
               <div style="text-align: left">
                 <a-form :model="formData" layout="vertical">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_INSTANCE_GROUP_DEFAULT") }}
+                      {{ "默认实例分组" }}
                     </a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_INSTANCE_GROUP_DEFAULT_DESC") }}
+                      {{ "进入实例列表时默认展示该分组；可在实例列表上方通过按钮切换到其他分组或全部实例。" }}
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.defaultInstanceGroup"
                       style="max-width: 320px"
-                      :placeholder="t('TXT_CODE_INSTANCE_GROUP_UNGROUPED')"
+                      :placeholder="'未分组'"
                     />
                   </a-form-item>
 
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_7f0017d2") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "面板端口" }}</a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_233624ad") }}
+                      {{ "网页访问端口，请填写一个纯数字，默认端口是 23333 端口。" }}
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.httpPort"
                       style="max-width: 320px"
-                      :placeholder="t('TXT_CODE_4ea93630')"
+                      :placeholder="'请输入内容'"
                     />
                   </a-form-item>
 
                   <a-form-item>
-                    <a-typography-title :level="5">{{ t("TXT_CODE_514e064a") }}</a-typography-title>
+                    <a-typography-title :level="5">{{ "面板绑定IP" }}</a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_328191e") }}
+                      {{ "适用于主机上拥有多张网卡多个IP地址的情况，如果您只有一个公网IP，那么请不要配置此项。" }}
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.httpIp"
                       style="max-width: 320px"
-                      :placeholder="t('TXT_CODE_4ea93630')"
+                      :placeholder="'请输入内容'"
                     />
                   </a-form-item>
 
                   <a-form-item>
                     <a-typography-title :level="5">面板标识</a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_e2976753") }}
+                      {{ "此 ID 是 XRayMC 的唯一标识，用于区分不同的面板，所有由 XRayMC 提供的在线服务都将以此 ID 区分用户。" }}
                       <br />
                       <span v-if="formData.panelId">
-                        {{ t("TXT_CODE_e56cced3") }}
+                        {{ "请勿随意修改，如果与其他面板冲突，可能会导致服务无法正常使用。" }}
                       </span>
                       <span v-else>
-                        {{ t("TXT_CODE_699b4b66") }}
+                        {{ "请勿填写，有需求时面板会自动生成。" }}
                       </span>
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.panelId"
-                      :placeholder="t('TXT_CODE_4ea93630')"
+                      :placeholder="'请输入内容'"
                     />
                   </a-form-item>
 
                   <div class="button">
                     <a-button type="primary" :loading="submitIsLoading" @click="submit()">
-                      {{ t("TXT_CODE_abfe9512") }}
+                      {{ "保存" }}
                     </a-button>
                   </div>
                 </a-form>
@@ -286,15 +276,15 @@ onUnmounted(() => {
           <template #node>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_SINGLE_NODE_SETTINGS") }}
+                {{ "节点设置" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <a-typography-text type="secondary">
-                  {{ t("TXT_CODE_SINGLE_NODE_SETTINGS_DESC") }}
+                  {{ "当前面板按单节点使用，节点连接、状态与相关设置集中在这里管理。" }}
                 </a-typography-text>
               </a-typography-paragraph>
               <a-button type="primary" @click="openNodeSettings">
-                {{ t("TXT_CODE_SINGLE_NODE_OPEN") }}
+                {{ "打开节点设置" }}
               </a-button>
             </div>
           </template>
@@ -302,28 +292,28 @@ onUnmounted(() => {
           <template #security>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_9c3ca8f") }}
+                {{ "安全设置" }}
               </a-typography-title>
               <div style="text-align: left">
                 <a-form :model="formData" layout="vertical">
                   <a-typography-title :level="5">
-                    {{ t("TXT_CODE_ef0ce2e") }}
+                    {{ "注意事项" }}
                   </a-typography-title>
                   <a-typography-paragraph>
                     <a-typography-text type="secondary">
-                      {{ t("TXT_CODE_fcde7b2e") }}
+                      {{ "这些配置设置需要一部分专业知识，您可以根据您的硬件设备来大概猜测哪些值适合您。" }}
                       <br />
-                      {{ t("TXT_CODE_af19b7b5") }}
+                      {{ "一般情况下，默认值可以满足个人日常的使用场景，如果规模一旦更大，对硬件的要求更高，为了不过分损失用户体验，一个合适的阈值是十分重要的." }}
                     </a-typography-text>
                   </a-typography-paragraph>
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_95192169") }}
+                      {{ "准许所有用户创建API密钥" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_820260c5") }}
+                        {{ "该功能允许所有用户创建账户的 API密钥" }}
                       </a-typography-text>
                     </a-typography-paragraph>
                     <a-select
@@ -342,11 +332,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_a583cae4") }}
+                      {{ "准许普通用户编辑实例高级配置" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_bfbdf579") }}
+                        {{ "该功能允许普通用户编辑 Docker 实例的“启动”和“更新”命令等配置" }}
                       </a-typography-text>
                     </a-typography-paragraph>
                     <a-select
@@ -365,13 +355,13 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_adab942e") }}
+                      {{ "准许普通用户使用文件管理功能" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_ceb783a9") }}
+                        {{ "文件管理是一个较为消耗资源且不易控制的功能。" }}
                         <br />
-                        {{ t("TXT_CODE_e5b7522d") }}
+                        {{ "如果您的普通用户没有文件管理的任何需求，可以禁止用户使用文件管理。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
                     <a-select
@@ -390,11 +380,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_3c93920b") }}
+                      {{ "普通用户准许使用重装功能" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_bc2e52a0") }}
+                        {{ "开启后，所有用户都可以使用终端右上角的 “重装” 功能，无需管理员权限。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
                     <a-select
@@ -413,11 +403,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_405cd346") }}
+                      {{ "跨域请求 API 接口" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_6655c905") }}
+                        {{ "HTTP 响应将会加入 access-control-allow-origin: *，可能会降低安全性，但是会提高开发扩展性。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
@@ -437,11 +427,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_gzip_compress") }}
+                      {{ "HTTP 压缩" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_gzip_compress_desc") }}
+                        {{ "启用 HTTP 响应压缩（zstd、gzip 等，自动协商）。小于 1 KB 的响应不压缩。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
@@ -458,11 +448,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_f0789d81") }}
+                      {{ "反向代理模式" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_2b85af6d") }}
+                        {{ "如果您正在使用反向代理访问面板，请开启此选项。面板将会从特定的请求头来获取真实IP。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
@@ -482,28 +472,28 @@ onUnmounted(() => {
 
                   <a-form-item v-show="(formData as any).reverseProxyMode">
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_66aeac82") }}
+                      {{ "反向代理请求头" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_fd8bc51f") }}
+                        {{ "当反向代理模式开启时，面板将会从这个请求头中获取用户真实IP。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
                     <a-input
                       v-model:value="(formData as any).reverseProxyHeader"
                       style="max-width: 320px"
-                      :placeholder="t('TXT_CODE_4ea93630')"
+                      :placeholder="'请输入内容'"
                     />
                   </a-form-item>
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_1d67c9c6") }}
+                      {{ "同 IP 登录次数限制" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_745fc959") }}
+                        {{ "此功能将保护您的面板不被单个主机暴力破解密码，每个 IP 只有 10 次密码错误次数。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
@@ -523,11 +513,11 @@ onUnmounted(() => {
 
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_b026be33") }}
+                      {{ "双重登录验证 (TOTP) 时间漂移容忍度" }}
                     </a-typography-title>
                     <a-typography-paragraph>
                       <a-typography-text type="secondary">
-                        {{ t("TXT_CODE_a77b1a21") }}
+                        {{ "允许客户端设备和服务器之间在生成和验证 TOTP 代码时存在的最大时间差异。" }}
                       </a-typography-text>
                     </a-typography-paragraph>
 
@@ -547,7 +537,7 @@ onUnmounted(() => {
 
                   <div class="button">
                     <a-button type="primary" :loading="submitIsLoading" @click="submit(false)">
-                      {{ t("TXT_CODE_abfe9512") }}
+                      {{ "保存" }}
                     </a-button>
                   </div>
                 </a-form>
@@ -559,16 +549,16 @@ onUnmounted(() => {
           <template #autoUpdate>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_AUTOUPDATE_TAB_TITLE") }}
+                {{ "自动更新" }}
               </a-typography-title>
               <div style="text-align: left">
                 <a-form :model="formData" layout="vertical">
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_TITLE") }}
+                      {{ "面板更新" }}
                     </a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_TITLE_DESC") }}
+                      {{ "查看面板当前版本,并在线检测是否有新版本可用。" }}
                     </a-typography-paragraph>
                     <div class="flex" style="gap: 12px; flex-wrap: wrap">
                       <template v-if="panelUpgradeInfo">
@@ -576,18 +566,16 @@ onUnmounted(() => {
                           v{{ panelUpgradeInfo.currentVersion }}
                         </a-typography-text>
                         <a-tag v-if="!panelUpgradeInfo.configured" color="default">
-                          {{ t("TXT_CODE_AUTOUPDATE_WEB_NOT_CONFIGURED") }}
+                          {{ "未配置自动更新(需设置 updateSourceUrl)" }}
                         </a-tag>
                         <template v-else>
                           <a-tag v-if="panelUpgradeInfo.updateAvailable" color="processing">
                             {{
-                              t("TXT_CODE_AUTOUPDATE_WEB_LATEST", {
-                                v: panelUpgradeInfo.onlineVersion
-                              })
+                              `发现新版本:${panelUpgradeInfo.onlineVersion}`
                             }}
                           </a-tag>
                           <a-tag v-else color="success">
-                            {{ t("TXT_CODE_AUTOUPDATE_UP_TO_DATE") }}
+                            {{ "已是最新版本" }}
                           </a-tag>
                         </template>
                       </template>
@@ -596,7 +584,7 @@ onUnmounted(() => {
                         :loading="panelUpgradeLoading"
                         @click="refreshPanelUpgradeInfo"
                       >
-                        {{ t("TXT_CODE_AUTOUPDATE_BTN_REFRESH") }}
+                        {{ "刷新" }}
                       </a-button>
                     </div>
                     <div
@@ -604,17 +592,17 @@ onUnmounted(() => {
                       class="update-notes-box"
                     >
                       <div class="update-notes-title">
-                        {{ t("TXT_CODE_AUTOUPDATE_WEB_NOTES") }}
+                        {{ "版本更新说明" }}
                       </div>
                       <div class="update-notes-body">{{ panelUpgradeNotes }}</div>
                     </div>
                   </a-form-item>
                   <a-form-item>
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_BTN") }}
+                      {{ "更新面板" }}
                     </a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_ACTION_DESC") }}
+                      {{ "下载最新安装包并整包覆盖面板文件(app.js 与前端),更新后需手动重启面板方可生效。" }}
                     </a-typography-paragraph>
                     <a-button
                       type="primary"
@@ -624,26 +612,26 @@ onUnmounted(() => {
                       "
                       @click="onUpdateWeb"
                     >
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_BTN") }}
+                      {{ "更新面板" }}
                     </a-button>
                   </a-form-item>
                   <a-form-item v-if="formData">
                     <a-typography-title :level="5">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SOURCE") }}
+                      {{ "更新源(manifest 地址)" }}
                     </a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SOURCE_DESC") }}
+                      {{ "面板将从此地址获取版本清单(manifest)与更新包。" }}
                     </a-typography-paragraph>
                     <a-input
                       v-model:value="formData.updateSourceUrl"
                       style="max-width: 480px"
-                      :placeholder="t('TXT_CODE_AUTOUPDATE_WEB_SOURCE_PH')"
+                      :placeholder="'https://mcsmanager.com/upgrade/manifest.json'"
                     />
                   </a-form-item>
 
                   <div class="button mb-24">
                     <a-button type="primary" :loading="submitIsLoading" @click="submit(false)">
-                      {{ t("TXT_CODE_AUTOUPDATE_WEB_SAVE") }}
+                      {{ "保存" }}
                     </a-button>
                   </div>
                 </a-form>
@@ -654,7 +642,7 @@ onUnmounted(() => {
           <template #about>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-paragraph class="about-text">
-                {{ t("TXT_CODE_XRAYMC_ABOUT_TEXT") }}
+                {{ "XRayMC服务器管理面板 修改 MCSM\nby uxu" }}
               </a-typography-paragraph>
             </div>
           </template>
@@ -662,11 +650,11 @@ onUnmounted(() => {
           <template #sponsor>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-title :level="4" class="mb-24">
-                {{ t("TXT_CODE_46cb40d5") }}
+                {{ "成为赞助者" }}
               </a-typography-title>
               <a-typography-paragraph>
                 <p>
-                  {{ $t("TXT_CODE_d0c670df") }}
+                  {{ "XRayMC 管理面板的进步离不开贡献者们与赞助者们的无私奉献。" }}
                 </p>
               </a-typography-paragraph>
             </div>

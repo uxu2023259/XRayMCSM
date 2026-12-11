@@ -1,7 +1,6 @@
 import { Socket } from "socket.io";
 import { IGNORE } from "../const";
 import RouterContext from "../entity/ctx";
-import { $t } from "../i18n";
 import logger from "./log";
 
 // Define network protocols and common send/broadcast/parse functions, the client should also have this file
@@ -60,11 +59,8 @@ export function responseError(
   if (String(err).includes(IGNORE) && ctx.event) return ctx.socket.emit(ctx.event, packet);
   if (!config?.disablePrint)
     logger.warn(
-      $t("TXT_CODE_protocol.socketErr", {
-        id: ctx.socket.id,
-        address: ctx.socket.handshake.address,
-        event: ctx.event
-      }),
+      `会话 ${ctx.socket.id}(${ctx.socket.handshake.address})/${ctx.event} 响应数据时异常:
+`,
       err
     );
   if (ctx.event) ctx.socket.emit(ctx.event, packet);
@@ -81,11 +77,8 @@ export function error(ctx: RouterContext, event: string, err: any, config?: IRes
   if (String(err).includes(IGNORE) && ctx.event) return ctx.socket.emit(ctx.event, packet);
   if (!config?.disablePrint)
     logger.warn(
-      $t("TXT_CODE_protocol.socketErr", {
-        id: ctx.socket.id,
-        address: ctx.socket.handshake.address,
-        event: ctx.event
-      }),
+      `会话 ${ctx.socket.id}(${ctx.socket.handshake.address})/${ctx.event} 响应数据时异常:
+`,
       err
     );
 

@@ -3,7 +3,6 @@ import CardPanel from "@/components/CardPanel.vue";
 import type { LayoutCard } from "@/types";
 import type { UserInstance } from "@/types/user";
 import { computed, ref, onMounted } from "vue";
-import { t } from "@/lang/i18n";
 import BetweenMenus from "@/components/BetweenMenus.vue";
 import { useScreen } from "@/hooks/useScreen";
 import { arrayFilter } from "@/tools/array";
@@ -59,9 +58,9 @@ const assignApp = async () => {
     if (warningInstances.length > 0) {
       const component = (
         await useMountComponent({
-          title: t("TXT_CODE_dd78943e"),
-          subTitle: t("TXT_CODE_57e86edb") + warningInstances.join(", "),
-          checkText: t("TXT_CODE_19f697f3")
+          title: "安全警告",
+          subTitle: "你所分配的实例中包含一些没有启用 “容器保护” 的实例，XRayMC 将无法控制此用户的行为，被分配的用户可以通过这些实例上传恶意软件入侵你的主机，请确保子用户是您信任的人。\n\n有安全风险的实例名字如下：" + warningInstances.join(", "),
+          checkText: "我已知晓我可能会被入侵！忽略风险！"
         })
       ).load<InstanceType<typeof WarningDialog>>(WarningDialog);
       await component.openDialog();
@@ -83,7 +82,7 @@ const saveData = async () => {
         uuid: <string>userUuid
       }
     });
-    message.success(t("TXT_CODE_d3de39b4"));
+    message.success("更新成功");
     refreshTableData().catch(() => {
       // ignore
     });
@@ -123,7 +122,7 @@ const columns = computed(() => {
   return arrayFilter<AntColumnsType>([
     {
       align: "center",
-      title: t("TXT_CODE_b26a0528"),
+      title: "所属节点",
       dataIndex: "remarks",
       key: "remarks",
       minWidth: 200,
@@ -134,27 +133,27 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_f70badb9"),
+      title: "实例名称",
       dataIndex: "nickname",
       key: "name",
       minWidth: 200
     },
     {
       align: "center",
-      title: t("TXT_CODE_fa920c0"),
+      title: "到期时间",
       dataIndex: "endTime",
       key: "endTime",
       minWidth: 200,
       condition: () => !isPhone.value,
       customRender: (row: { text: string | number }) => {
-        if (Number(row.text) === 0) return t("TXT_CODE_8dfd8b17");
+        if (Number(row.text) === 0) return "无限期";
         if (!isNaN(Number(row.text))) return dayjs(Number(row.text)).format("YYYY-MM-DD HH:mm:ss");
         return row.text;
       }
     },
     {
       align: "center",
-      title: t("TXT_CODE_3d602459"),
+      title: "实例状态",
       dataIndex: "status",
       key: "status",
       minWidth: 200,
@@ -165,7 +164,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       key: "operation",
       minWidth: 200,
       scopedSlots: { customRender: "operation" }
@@ -181,15 +180,15 @@ const columns = computed(() => {
         <BetweenMenus>
           <template v-if="!isPhone" #left>
             <a-typography-title class="mb-0" :level="4">
-              {{ t("TXT_CODE_76d20724") }}
+              {{ "用户所有实例" }}
             </a-typography-title>
           </template>
           <template #right>
             <a-button @click="refreshTableData()">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
             <a-button type="primary" @click="assignApp">
-              {{ t("TXT_CODE_9393b484") }}
+              {{ "分配实例" }}
             </a-button>
           </template>
         </BetweenMenus>
@@ -201,9 +200,9 @@ const columns = computed(() => {
             <a-table :scroll="{ x: 'max-content' }" :data-source="dataSource" :columns="columns">
               <template #bodyCell="{ column, record }: AntTableCell">
                 <template v-if="column.key === 'operation'">
-                  <a-popconfirm :title="t('TXT_CODE_71155575')" @confirm="handleDelete(record)">
+                  <a-popconfirm :title="'你确定要删除吗?'" @confirm="handleDelete(record)">
                     <a-button danger size="large">
-                      {{ t("TXT_CODE_ecbd7449") }}
+                      {{ "删除" }}
                     </a-button>
                   </a-popconfirm>
                 </template>

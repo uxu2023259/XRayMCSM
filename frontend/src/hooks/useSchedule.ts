@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import { scheduleCreate, scheduleDelete, scheduleList } from "@/services/apis/instance";
 import { reportErrorMsg } from "@/tools/validator";
 import type { ScheduleTaskForm } from "@/types";
@@ -18,8 +17,8 @@ export function useSchedule(instanceId: string, daemonId: string) {
 
   const createTaskTypeCycle = async (newTask: ScheduleTaskForm) => {
     const weekend = newTask.weekend;
-    if (!newTask.objTime) throw new Error(t("TXT_CODE_349edc57"));
-    if (weekend.length === 0) throw new Error(t("TXT_CODE_2fe0cc84"));
+    if (!newTask.objTime) throw new Error("请选择时间");
+    if (weekend.length === 0) throw new Error("请选择星期");
     const time = newTask.objTime;
     const h = time.hour();
     const m = time.minute();
@@ -29,7 +28,7 @@ export function useSchedule(instanceId: string, daemonId: string) {
   };
 
   const createTaskTypeSpecify = async (newTask: ScheduleTaskForm) => {
-    if (!newTask.objTime) throw new Error(t("TXT_CODE_349edc57"));
+    if (!newTask.objTime) throw new Error("请选择时间");
     const time = newTask.objTime;
     const mm = time.month() + 1;
     const dd = time.date();
@@ -66,7 +65,7 @@ export function useSchedule(instanceId: string, daemonId: string) {
       objTime = dayjs(now);
       weekend = w;
     } else {
-      notification.error({ message: t("TXT_CODE_afabf3ca") });
+      notification.error({ message: "解析时间失败" });
     }
 
     return {
@@ -94,7 +93,7 @@ export function useSchedule(instanceId: string, daemonId: string) {
       now.setMonth(mm);
       objTime = dayjs(now);
     } else {
-      notification.error({ message: t("TXT_CODE_afabf3ca") });
+      notification.error({ message: "解析时间失败" });
     }
 
     return objTime;
@@ -143,7 +142,7 @@ export function useSchedule(instanceId: string, daemonId: string) {
         }
       });
       if (state.value) {
-        showMsg && message.success(t("TXT_CODE_28190dbc"));
+        showMsg && message.success("删除成功");
         getScheduleList();
       }
     } catch (err: any) {

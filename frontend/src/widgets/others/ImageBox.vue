@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import CardPanel from "@/components/CardPanel.vue";
 import type { LayoutCard } from "@/types/index";
 import { Empty } from "ant-design-vue";
@@ -20,7 +19,7 @@ const imgSrc = getMetaValue<string>("image", "");
       <template #body>
         <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE">
           <template #description>
-            <span>{{ t("TXT_CODE_635d051") }}</span>
+            <span>{{ "暂无图片" }}</span>
           </template>
         </a-empty>
       </template>

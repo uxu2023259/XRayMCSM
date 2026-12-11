@@ -4,7 +4,6 @@ import { extract } from "tar";
 import { URL } from "url";
 import { commandStringToArray } from "../entity/commands/base/command_parser";
 import { JavaInfo } from "../entity/commands/java/java_manager";
-import { $t } from "../i18n";
 import downloadManager from "../service/download_manager";
 import javaManager from "../service/java_manager";
 import logger from "../service/log";
@@ -21,9 +20,9 @@ routerApp.on("java_manager/add", async (ctx, data) => {
   const info = new JavaInfo(data.name, Date.now());
 
   try {
-    if (!FileManager.checkFileName(data.name)) throw new Error($t("TXT_CODE_b623b66f"));
+    if (!FileManager.checkFileName(data.name)) throw new Error("名称中包含非法字符，请修改名称!");
 
-    if (javaManager.exists(info.fullname)) throw new Error($t("TXT_CODE_79cf0302"));
+    if (javaManager.exists(info.fullname)) throw new Error("这个Java已经存在了!");
     info.path = path.normalize(data.path);
     javaManager.addJava(info);
     protocol.response(ctx, true);
@@ -35,7 +34,7 @@ routerApp.on("java_manager/add", async (ctx, data) => {
 routerApp.on("java_manager/download", async (ctx, data) => {
   const info = new JavaInfo(data.name, Date.now(), data.version);
   if (javaManager.exists(info.fullname)) {
-    return protocol.responseError(ctx, new Error($t("TXT_CODE_79cf0302")));
+    return protocol.responseError(ctx, new Error("这个Java已经存在了!"));
   }
   protocol.response(ctx, true);
 
@@ -44,7 +43,7 @@ routerApp.on("java_manager/download", async (ctx, data) => {
     javaManager.addJava(info);
 
     const downloadUrl = await javaManager.getJavaDownloadUrl(info);
-    if (!downloadUrl) throw new Error($t("TXT_CODE_4b0f31b4"));
+    if (!downloadUrl) throw new Error("无法获取Java下载URL!");
 
     logger.info(`Download Java: ${downloadUrl} --> ${info.fullname}`);
     const javaPath = path.join(javaManager.getJavaDataDir(), info.fullname);
@@ -96,7 +95,7 @@ routerApp.on("java_manager/download", async (ctx, data) => {
 routerApp.on("java_manager/using", async (ctx, data) => {
   try {
     const instance = instanceManager.getInstance(data.instanceId);
-    if (!instance) throw new Error($t("TXT_CODE_ef6b54fb"));
+    if (!instance) throw new Error("找不到目标实例!");
 
     const startCommandList = commandStringToArray(instance.config.startCommand);
     startCommandList[0] = "{xraymc_java}";

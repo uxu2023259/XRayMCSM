@@ -1,4 +1,3 @@
-import { $t } from "../../i18n";
 import { IPresetCommand } from "../commands/dispatcher";
 export interface IExecutable<T = any> {
   exec: (a: T, b?: any) => Promise<any>;
@@ -20,7 +19,7 @@ export class PresetCommandManager {
 
   async execPreset(action: IPresetCommand, p?: any) {
     const cmd = this.preset.get(action);
-    if (!cmd) throw new Error($t("TXT_CODE_preset.actionErr", { action: action }));
+    if (!cmd) throw new Error(`预设命令 ${action} 不可用`);
     return await cmd.exec(this.self, p);
   }
 

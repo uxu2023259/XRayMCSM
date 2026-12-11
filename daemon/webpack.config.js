@@ -11,7 +11,7 @@ const OPTIONAL_NATIVE_EXTERNALS = ["bufferutil", "utf-8-validate", "cpu-features
 
 /**
  * BUNDLE=1 => production packaging: inline the entire dependency tree (every
- * npm package + all language packs via the static `@languages` imports) so the
+ * npm package) so the
  * emitted app.js runs with bare `node` and no `node_modules` installed.
  * Otherwise (dev) keep deps external for fast incremental rebuilds.
  */
@@ -78,7 +78,6 @@ module.exports = {
   resolve: {
     extensions: [".ts", ".js"],
     alias: {
-      "@languages": path.resolve(__dirname, "../languages"),
       "mcsmanager-common": path.resolve(__dirname, "../common/src/index.ts")
     }
   }

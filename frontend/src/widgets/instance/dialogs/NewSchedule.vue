@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useSchedule } from "@/hooks/useSchedule";
-import { t } from "@/lang/i18n";
 import { reportErrorMsg } from "@/tools/validator";
 import type { Schedule, ScheduleAction, ScheduleTaskForm } from "@/types";
 import {
@@ -58,13 +57,13 @@ const openDialog = (task?: Schedule) => {
 };
 
 const weeks = [
-  { label: t("TXT_CODE_fcbdcb34"), value: 1 },
-  { label: t("TXT_CODE_c73de59d"), value: 2 },
-  { label: t("TXT_CODE_85617390"), value: 3 },
-  { label: t("TXT_CODE_c9b31f8e"), value: 4 },
-  { label: t("TXT_CODE_d4517dcb"), value: 5 },
-  { label: t("TXT_CODE_d248b5c8"), value: 6 },
-  { label: t("TXT_CODE_a621f370"), value: 7 }
+  { label: "周一", value: 1 },
+  { label: "周二", value: 2 },
+  { label: "周三", value: 3 },
+  { label: "周四", value: 4 },
+  { label: "周五", value: 5 },
+  { label: "周六", value: 6 },
+  { label: "周日", value: 7 }
 ];
 
 const defaultAction: ScheduleAction = {
@@ -93,10 +92,10 @@ const create = {
 
 const getInputPlaceholder = (action: ScheduleAction) => {
   if (action.type === ScheduleActionTypeEnum.Delay) {
-    return t("TXT_CODE_bb760145");
+    return "请填写时间，单位毫秒，1000ms = 1s";
   }
   if (action.type === ScheduleActionTypeEnum.Command) {
-    return t("TXT_CODE_8ff89011");
+    return "请填写要发送到实例的命令，比如 stop、exit 等";
   }
   return;
 };
@@ -108,7 +107,7 @@ const submit = async () => {
     if (createState.value) {
       emit("getScheduleList");
       notification.success({
-        message: editMode.value ? t("TXT_CODE_d3de39b4") : t("TXT_CODE_d28c05df")
+        message: editMode.value ? "更新成功" : "创建成功"
       });
       newTask = reactive(_.cloneDeep(defaultTask));
       open.value = false;
@@ -126,7 +125,7 @@ const addEmptyAction = () => {
 
 const delAction = (index: number) => {
   if (newTask.actions.length === 1) {
-    return reportErrorMsg(t("TXT_CODE_a749763b"));
+    return reportErrorMsg("操作不能为空");
   }
   newTask.actions.splice(index, 1);
 };
@@ -142,27 +141,27 @@ defineExpose({
     centered
     width="660px"
     :mask-closable="false"
-    :title="editMode ? t('TXT_CODE_1548649e') : t('TXT_CODE_3502273d')"
+    :title="editMode ? '编辑计划任务' : '新增计划任务'"
     :confirm-loading="isLoading"
     :destroy-on-close="true"
-    :ok-text="t('TXT_CODE_abfe9512')"
+    :ok-text="'保存'"
     @ok="submit"
   >
     <a-form-item>
-      <a-typography-title :level="5">{{ t("TXT_CODE_b290a4b0") }}</a-typography-title>
+      <a-typography-title :level="5">{{ "计划任务名字" }}</a-typography-title>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_b72d638d") }}
+          {{ "必填，且必须唯一" }}
         </a-typography-text>
       </a-typography-paragraph>
       <a-input v-model:value="newTask.name" :disabled="editMode" />
     </a-form-item>
 
     <a-form-item>
-      <a-typography-title :level="5">{{ t("TXT_CODE_a62c99d1") }}</a-typography-title>
+      <a-typography-title :level="5">{{ "任务类型" }}</a-typography-title>
       <a-select
         v-model:value="newTask.type"
-        :placeholder="t('TXT_CODE_3bb646e4')"
+        :placeholder="'请选择'"
         :dropdown-match-select-width="false"
       >
         <a-select-option v-for="(type, i) in ScheduleType" :key="i" :value="Number(i)">
@@ -174,57 +173,57 @@ defineExpose({
     <template v-if="newTask.type === ScheduleCreateType.INTERVAL">
       <a-form-item>
         <a-typography-paragraph>
-          <a-typography-title :level="5">{{ t("TXT_CODE_3554dac0") }}</a-typography-title>
+          <a-typography-title :level="5">{{ "触发时间" }}</a-typography-title>
           <a-typography-text>
-            {{ t("TXT_CODE_f17889f4") }}
+            {{ "每隔一定时间将执行一次，具体间隔可以仔细设置" }}
           </a-typography-text>
         </a-typography-paragraph>
         <a-row :gutter="[10, 10]">
           <a-col :xs="24" :md="8" :offset="0">
             <a-input
               v-model:value="newTask.cycle[2]"
-              :placeholder="t('TXT_CODE_ba8ebc7')"
-              :addon-after="t('TXT_CODE_4e2c7f64')"
+              :placeholder="'不可为空，请写 0 代表每隔 0 时'"
+              :addon-after="'时'"
             />
           </a-col>
           <a-col :xs="24" :md="8" :offset="0">
             <a-input
               v-model:value="newTask.cycle[1]"
-              :placeholder="t('TXT_CODE_ba8ebc7')"
-              :addon-after="t('TXT_CODE_a7e9ff0f')"
+              :placeholder="'不可为空，请写 0 代表每隔 0 时'"
+              :addon-after="'分'"
             />
           </a-col>
           <a-col :xs="24" :md="8" :offset="0">
             <a-input
               v-model:value="newTask.cycle[0]"
-              :placeholder="t('TXT_CODE_ba8ebc7')"
-              :addon-after="t('TXT_CODE_acabc771')"
+              :placeholder="'不可为空，请写 0 代表每隔 0 时'"
+              :addon-after="'秒'"
             />
           </a-col>
         </a-row>
       </a-form-item>
       <a-form-item>
-        <a-typography-title :level="5">{{ t("TXT_CODE_d9cfab1b") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "执行次数" }}</a-typography-title>
         <a-input-number
           v-model:value="newTask.count"
           size="large"
           class="w-100"
-          :placeholder="t('TXT_CODE_a59981f4')"
+          :placeholder="'留空无限'"
         />
       </a-form-item>
     </template>
 
     <template v-if="newTask.type === ScheduleCreateType.CYCLE">
       <a-form-item>
-        <a-typography-title :level="5">{{ t("TXT_CODE_3554dac0") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "触发时间" }}</a-typography-title>
         <a-time-picker
           v-model:value="newTask.objTime"
           size="large"
-          :placeholder="$t('TXT_CODE_38591f72')"
-          :clear-icon="t('TXT_CODE_7333c7f7')"
+          :placeholder="'具体时间点'"
+          :clear-icon="'清空'"
           class="w-100"
         >
-          <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+          <template #suffixIcon>{{ "打开" }}</template>
         </a-time-picker>
       </a-form-item>
       <a-form-item>
@@ -232,37 +231,37 @@ defineExpose({
       </a-form-item>
 
       <a-form-item>
-        <a-typography-title :level="5">{{ t("TXT_CODE_d9cfab1b") }}</a-typography-title>
+        <a-typography-title :level="5">{{ "执行次数" }}</a-typography-title>
         <a-input-number
           v-model:value="newTask.count"
           size="large"
           class="w-100"
-          :placeholder="t('TXT_CODE_a59981f4')"
+          :placeholder="'留空无限'"
         />
       </a-form-item>
     </template>
 
     <a-form-item v-if="newTask.type === ScheduleCreateType.SPECIFY">
-      <a-typography-title :level="5">{{ t("TXT_CODE_f3fe5c8e") }}</a-typography-title>
+      <a-typography-title :level="5">{{ "请选择日期和时间" }}</a-typography-title>
       <a-date-picker
         v-model:value="newTask.objTime"
         show-time
         size="large"
-        :clear-icon="t('TXT_CODE_7333c7f7')"
+        :clear-icon="'清空'"
         class="w-100"
       >
-        <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+        <template #suffixIcon>{{ "打开" }}</template>
         <template #superPrevIcon>
-          <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+          <span :title="'上一年'">{{ "上一个" }}</span>
         </template>
         <template #prevIcon>
-          <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+          <span :title="'上个月'">{{ "上一个" }}</span>
         </template>
         <template #nextIcon>
-          <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+          <span :title="'下个月'">{{ "下一个" }}</span>
         </template>
         <template #superNextIcon>
-          <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+          <span :title="'下一年'">{{ "下一个" }}</span>
         </template>
       </a-date-picker>
     </a-form-item>
@@ -271,16 +270,16 @@ defineExpose({
       <div class="flex justify-between items-center mb-20">
         <div>
           <a-typography-title :level="5" :style="{ marginBottom: 0 }">
-            {{ t("TXT_CODE_61811ac") }}
+            {{ "任务有效负载" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ t("TXT_CODE_81297804") }}
+              {{ "比如命令，文件名或其他参数等" }}
             </a-typography-text>
           </a-typography-paragraph>
         </div>
         <a-button @click="addEmptyAction()">
-          {{ t("TXT_CODE_dfc17a0c") }}
+          {{ "新增配置" }}
         </a-button>
       </div>
       <template v-for="(action, index) in newTask.actions" :key="index">
@@ -289,7 +288,7 @@ defineExpose({
             <a-col :xs="24" :md="6" :offset="0">
               <a-select
                 v-model:value="action.type"
-                :placeholder="t('TXT_CODE_3bb646e4')"
+                :placeholder="'请选择'"
                 :dropdown-match-select-width="false"
                 @change="action.payload = ''"
               >
@@ -310,11 +309,11 @@ defineExpose({
             <a-col :xs="24" :md="2" :offset="0">
               <div>
                 <a-button
-                  :aria-label="t('TXT_CODE_ecbd7449')"
-                  :title="t('TXT_CODE_ecbd7449')"
+                  :aria-label="'删除'"
+                  :title="'删除'"
                   danger
                   @click="delAction(index)"
-                >{{ t("TXT_CODE_ecbd7449") }}</a-button>
+                >{{ "删除" }}</a-button>
               </div>
             </a-col>
           </a-row>

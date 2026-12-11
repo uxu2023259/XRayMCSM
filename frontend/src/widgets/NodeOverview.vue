@@ -1,7 +1,6 @@
 <!-- eslint-disable vue/html-indent -->
 <script setup lang="ts">
 import { useOverviewInfo } from "@/hooks/useOverviewInfo";
-import { t } from "@/lang/i18n";
 import { getUsageColor } from "@/tools/common";
 import { hasVersionUpdate } from "@/tools/version";
 import type { LayoutCard } from "@/types";
@@ -16,17 +15,17 @@ const specifiedDaemonVersion = computed(() => state.value?.specifiedDaemonVersio
 
 const columns = [
   {
-    title: `${t("TXT_CODE_c7d0002e")}:${t("TXT_CODE_f49149d0")}`,
+    title: `${"IP 地址"}:${"端口"}`,
     dataIndex: "address",
     key: "address",
     width: 140
   },
-  { title: t("TXT_CODE_3c8fd4c2"), dataIndex: "remark", key: "remark", width: 100 },
+  { title: "昵称", dataIndex: "remark", key: "remark", width: 100 },
   { title: "CPU", dataIndex: "cpu", key: "cpu", width: 72 },
-  { title: t("TXT_CODE_593ee330"), dataIndex: "mem", key: "mem", width: 72 },
-  { title: t("TXT_CODE_eaed6901"), dataIndex: "instances", key: "instances", width: 90 },
-  { title: t("TXT_CODE_3f99f17f"), dataIndex: "version", key: "version", width: 100 },
-  { title: t("TXT_CODE_f80e0786"), dataIndex: "status", key: "status", width: 90 }
+  { title: "内存", dataIndex: "mem", key: "mem", width: 72 },
+  { title: "运行实例", dataIndex: "instances", key: "instances", width: 90 },
+  { title: "远程节点版本", dataIndex: "version", key: "version", width: 100 },
+  { title: "连接状态", dataIndex: "status", key: "status", width: 90 }
 ];
 
 const dataSource = computed(() => {
@@ -56,9 +55,9 @@ const dataSource = computed(() => {
         instancePercent,
         version:
           v.version?.toLowerCase() === "unknown"
-            ? t("TXT_CODE_UNKNOWN_VALUE")
+            ? "未知"
             : v.version || "--",
-        status: v.available ? t("TXT_CODE_823bfe63") : t("TXT_CODE_66ce073e"),
+        status: v.available ? "在线" : "离线",
         available: v.available
       };
     }) ?? [];
@@ -71,7 +70,7 @@ const paginationConfig = computed(() => {
   return {
     pageSize: 8,
     showSizeChanger: false,
-    showTotal: (n: number) => t("TXT_CODE_TOTAL_ITEMS", { total: n }),
+    showTotal: (n: number) => `共计 ${n} 条项目`,
     size: "small" as const
   };
 });
@@ -130,7 +129,7 @@ const paginationConfig = computed(() => {
                 v-if="record.available && hasVersionUpdate(specifiedDaemonVersion, record.version)"
               >
                 <template #title>
-                  {{ t("TXT_CODE_e520908a") }}
+                  {{ "远程节点版本与面板端所需版本不一致，这可能会导致工作异常，请立即更新远程节点！" }}
                 </template>
                 <span class="color-danger">
                   {{ record.version }}

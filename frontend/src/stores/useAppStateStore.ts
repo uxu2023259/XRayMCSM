@@ -1,8 +1,7 @@
-import { LANGUAGE_KEY } from "@/lang/i18n";
 import { panelStatus, userInfoApi } from "@/services/apis";
 import type { PanelStatus } from "@/types";
 import type { LoginUserInfo } from "@/types/user";
-import { createGlobalState, useLocalStorage } from "@vueuse/core";
+import { createGlobalState } from "@vueuse/core";
 import _ from "lodash";
 import { computed, reactive, ref } from "vue";
 
@@ -13,7 +12,6 @@ interface AppStateInfo extends PanelStatus {
 export const useAppStateStore = createGlobalState(() => {
   const { execute: reqUserInfo } = userInfoApi();
 
-  const language = useLocalStorage(LANGUAGE_KEY, "zh_cn");
   const state: AppStateInfo = reactive<AppStateInfo>({
     userInfo: null,
     isInstall: true,
@@ -73,7 +71,7 @@ export const useAppStateStore = createGlobalState(() => {
     if (panelStatusRes.value?.settings) {
       state.settings = { ...state.settings, ...panelStatusRes.value.settings };
     }
-    state.language = language.value = "zh_cn";
+    state.language = "zh_cn";
   };
 
   return {

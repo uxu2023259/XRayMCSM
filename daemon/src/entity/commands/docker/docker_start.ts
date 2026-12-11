@@ -1,5 +1,4 @@
 import fs from "fs-extra";
-import { $t } from "../../../i18n";
 import {
   DockerProcessAdapter,
   SetupDockerContainer,
@@ -15,7 +14,7 @@ export default class DockerStartCommand extends AbsStartCommand {
       instance.config.ie = "utf-8";
       instance.config.oe = "utf-8";
     }
-    if (!instance.hasCwdPath()) throw new StartupDockerProcessError($t("TXT_CODE_a6424dcc"));
+    if (!instance.hasCwdPath()) throw new StartupDockerProcessError("工作目录和启动命令不可为空");
     if (!fs.existsSync(instance.absoluteCwdPath())) fs.mkdirpSync(instance.absoluteCwdPath());
 
     // Docker docks to the process adapter
@@ -27,11 +26,9 @@ export default class DockerStartCommand extends AbsStartCommand {
     });
 
     instance.started(processAdapter);
-    instance.println("INFO", $t("TXT_CODE_b50ffba8"));
+    instance.println("INFO", "实例已启动...");
     logger.info(
-      $t("TXT_CODE_instance.successful", {
-        v: `${instance.config.nickname} ${instance.instanceUuid}`
-      })
+      `实例 ${`${instance.config.nickname} ${instance.instanceUuid}`} 启动成功`
     );
   }
 }

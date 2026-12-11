@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { useLocalStorage } from "@vueuse/core";
 import prettyBytes, { type Options as PrettyOptions } from "pretty-bytes";
 import { computed } from "vue";
@@ -160,7 +159,7 @@ const cards = computed<PerfCardItem[]>(() => {
     cpuUsage != null
       ? {
           key: "cpu",
-          label: t("TXT_CODE_b862a158"),
+          label: "CPU 负载",
           value: `${parseInt(String(cpuUsage))}%`,
           theme: `perf-card--cpu-${cpuStatus}`,
           barPercent: cpuPercent
@@ -170,7 +169,7 @@ const cards = computed<PerfCardItem[]>(() => {
     memoryUsage != null
       ? {
           key: "memory",
-          label: t("TXT_CODE_593ee330"),
+          label: "内存",
           value: formatMemoryUsage(memoryUsage, memoryLimit),
           theme: "perf-card--memory",
           barPercent: memPercent
@@ -180,7 +179,7 @@ const cards = computed<PerfCardItem[]>(() => {
     storageUsage
       ? {
           key: "disk",
-          label: t("TXT_CODE_DISK_USAGE"),
+          label: "磁盘",
           value: formatMemoryUsage(storageUsage || 0, storageLimit || 0),
           theme: "perf-card--disk",
           barPercent: storagePercent
@@ -190,7 +189,7 @@ const cards = computed<PerfCardItem[]>(() => {
     rxRate != null || txRate != null
       ? {
           key: "network-bandwidth",
-          label: `${t("TXT_CODE_NETWORK_CURRENT")}`,
+          label: `${"网络"}`,
           value: `↓${formatNetworkSpeed(rxRate)} ↑${formatNetworkSpeed(txRate)}`,
           theme: "perf-card--network",
           barPercent: 0,
@@ -203,7 +202,7 @@ const cards = computed<PerfCardItem[]>(() => {
     rxBytes != null || txBytes != null
       ? {
           key: "network-traffic",
-          label: `${t("TXT_CODE_NETWORK_TOTAL")}`,
+          label: `${"网络"}`,
           value: `↓${formatTrafficUsage(rxBytes)} ↑${formatTrafficUsage(txBytes)}`,
           theme: "perf-card--network",
           barPercent: 0

@@ -3,7 +3,6 @@ import BetweenMenus from "@/components/BetweenMenus.vue";
 import CardPanel from "@/components/CardPanel.vue";
 import { useOperationLog } from "@/hooks/useOperationLog";
 import { useScreen } from "@/hooks/useScreen";
-import { t } from "@/lang/i18n";
 import { searchOperationLog } from "@/services/apis/operationLog";
 import type { LayoutCard } from "@/types";
 import type { AntColumnsType, AntTableCell } from "@/types/ant";
@@ -29,9 +28,9 @@ const typeOptions = computed(() => {
 });
 
 const levelOptions = computed(() => [
-  { value: "info", label: t("TXT_CODE_92c9a2f3") },
-  { value: "warning", label: t("TXT_CODE_617ce69c") },
-  { value: "error", label: t("TXT_CODE_ac405b50") }
+  { value: "info", label: "信息" },
+  { value: "warning", label: "警告" },
+  { value: "error", label: "错误" }
 ]);
 
 interface QueryForm {
@@ -100,14 +99,14 @@ const columns = computed(() => {
   return arrayFilter<AntColumnsType>([
     {
       align: "center",
-      title: t("TXT_CODE_7edf331d"),
+      title: "时间",
       dataIndex: "operation_time",
       key: "operation_time",
       width: 165
     },
     {
       align: "center",
-      title: t("TXT_CODE_2d3fc1f8"),
+      title: "级别",
       dataIndex: "operation_level",
       key: "operation_level",
       width: 85,
@@ -115,14 +114,14 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_5b265628"),
+      title: "操作类型",
       dataIndex: "type",
       key: "type",
       width: 140
     },
     {
       align: "center",
-      title: t("TXT_CODE_745f713e"),
+      title: "操作者",
       dataIndex: "operator_name",
       key: "operator_name",
       width: 130,
@@ -130,13 +129,13 @@ const columns = computed(() => {
     },
     {
       align: "left",
-      title: t("TXT_CODE_28a7b54"),
+      title: "操作内容",
       key: "content",
       minWidth: 260
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       key: "action",
       width: 90
     }
@@ -171,8 +170,8 @@ const getDaemonLabel = (record: OperationLoggerItem) => {
 const getScopeLabel = (record: OperationLoggerItem) => {
   const anyRecord = record as any;
   const parts: string[] = [];
-  if (anyRecord.instance_name) parts.push(`${t("TXT_CODE_cb043d10")}: ${anyRecord.instance_name}`);
-  if (anyRecord.daemon_name) parts.push(`${t("TXT_CODE_e076d90b")}: ${anyRecord.daemon_name}`);
+  if (anyRecord.instance_name) parts.push(`${"实例"}: ${anyRecord.instance_name}`);
+  if (anyRecord.daemon_name) parts.push(`${"节点"}: ${anyRecord.daemon_name}`);
   return parts.join(" · ");
 };
 
@@ -245,7 +244,7 @@ onMounted(async () => {
           </template>
           <template #right>
             <a-button type="default" :loading="isLoading" @click="reload">
-              {{ t("TXT_CODE_b76d94e0") }}
+              {{ "刷新" }}
             </a-button>
           </template>
         </BetweenMenus>
@@ -255,12 +254,12 @@ onMounted(async () => {
           <template #body>
             <div class="audit-filter mb-16">
               <a-form layout="inline" :model="queryForm">
-                <a-form-item :label="t('TXT_CODE_5b265628')" class="mb-8">
+                <a-form-item :label="'操作类型'" class="mb-8">
                   <a-select
                     v-model:value="queryForm.type"
-                    :placeholder="t('TXT_CODE_68022ee7')"
+                    :placeholder="'全部'"
                     allow-clear
-                    :clear-icon="t('TXT_CODE_7333c7f7')"
+                    :clear-icon="'清空'"
                     show-search
                     option-filter-prop="label"
                     style="width: 180px"
@@ -268,70 +267,70 @@ onMounted(async () => {
                     @change="search()"
                   />
                 </a-form-item>
-                <a-form-item :label="t('TXT_CODE_2d3fc1f8')" class="mb-8">
+                <a-form-item :label="'级别'" class="mb-8">
                   <a-select
                     v-model:value="queryForm.level"
-                    :placeholder="t('TXT_CODE_68022ee7')"
+                    :placeholder="'全部'"
                     allow-clear
-                    :clear-icon="t('TXT_CODE_7333c7f7')"
+                    :clear-icon="'清空'"
                     style="width: 120px"
                     :options="levelOptions"
                     @change="search()"
                   />
                 </a-form-item>
-                <a-form-item :label="t('TXT_CODE_745f713e')" class="mb-8">
+                <a-form-item :label="'操作者'" class="mb-8">
                   <a-input
                     v-model:value="queryForm.operatorName"
-                    :placeholder="t('TXT_CODE_4ea93630')"
+                    :placeholder="'请输入内容'"
                     allow-clear
                     style="width: 140px"
                     @press-enter="search()"
                     @change="search()"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
-                <a-form-item :label="t('TXT_CODE_482e7583')" class="mb-8">
+                <a-form-item :label="'时间范围'" class="mb-8">
                   <a-range-picker
                     v-model:value="queryForm.timeRange"
                     size="large"
                     show-time
                     style="width: 340px"
-                    :clear-icon="t('TXT_CODE_7333c7f7')"
+                    :clear-icon="'清空'"
                     @change="search()"
                   >
-                    <template #suffixIcon>{{ t("TXT_CODE_UI_OPEN") }}</template>
+                    <template #suffixIcon>{{ "打开" }}</template>
                     <template #superPrevIcon>
-                      <span :title="t('TXT_CODE_UI_PREVIOUS_YEAR')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                      <span :title="'上一年'">{{ "上一个" }}</span>
                     </template>
                     <template #prevIcon>
-                      <span :title="t('TXT_CODE_UI_PREVIOUS_MONTH')">{{ t("TXT_CODE_UI_PREVIOUS") }}</span>
+                      <span :title="'上个月'">{{ "上一个" }}</span>
                     </template>
                     <template #nextIcon>
-                      <span :title="t('TXT_CODE_UI_NEXT_MONTH')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                      <span :title="'下个月'">{{ "下一个" }}</span>
                     </template>
                     <template #superNextIcon>
-                      <span :title="t('TXT_CODE_UI_NEXT_YEAR')">{{ t("TXT_CODE_UI_NEXT") }}</span>
+                      <span :title="'下一年'">{{ "下一个" }}</span>
                     </template>
                   </a-range-picker>
                 </a-form-item>
-                <a-form-item :label="t('TXT_CODE_fe7c7d2d')" class="mb-8">
+                <a-form-item :label="'关键字'" class="mb-8">
                   <a-input
                     v-model:value="queryForm.keyword"
-                    :placeholder="t('TXT_CODE_4ea93630')"
+                    :placeholder="'请输入内容'"
                     allow-clear
                     style="width: 160px"
                     @press-enter="search()"
                   >
-                    <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                    <template #clearIcon>{{ "清空" }}</template>
                   </a-input>
                 </a-form-item>
                 <a-form-item class="mb-8">
                   <a-button type="primary" :loading="isLoading" @click="search()">
-                    {{ t("TXT_CODE_ee8ae330") }}
+                    {{ "查询" }}
                   </a-button>
                   <a-button class="ml-8" @click="resetQuery()">
-                    {{ t("TXT_CODE_50d471b2") }}
+                    {{ "重置" }}
                   </a-button>
                 </a-form-item>
               </a-form>
@@ -391,7 +390,7 @@ onMounted(async () => {
                 </template>
                 <template v-if="column.key === 'action'">
                   <a-button size="middle" @click="openDetail(record)">
-                    {{ t("TXT_CODE_f1b166e7") }}
+                    {{ "详情" }}
                   </a-button>
                 </template>
               </template>
@@ -405,7 +404,7 @@ onMounted(async () => {
       v-model:open="detailDialog"
       centered
       :width="820"
-      :title="t('TXT_CODE_d1f48be5')"
+      :title="'审计详情'"
       :footer="null"
       :destroy-on-close="true"
     >
@@ -414,28 +413,28 @@ onMounted(async () => {
           {{ operationLog.generateTextByItem(detailItem) }}
         </a-typography-paragraph>
         <a-descriptions bordered size="small" :column="isPhone ? 1 : 2" class="mb-16">
-          <a-descriptions-item :label="t('TXT_CODE_7edf331d')">
+          <a-descriptions-item :label="'时间'">
             {{ formatTime(detailItem.operation_time) }}
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_2d3fc1f8')">
+          <a-descriptions-item :label="'级别'">
             <a-tag :color="operationLog.getColorByLevel(detailItem.operation_level)">
               {{ getLevelName(detailItem.operation_level) }}
             </a-tag>
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_5b265628')">
+          <a-descriptions-item :label="'操作类型'">
             <a-tag>{{ getTypeName(detailItem.type) }}</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_745f713e')">
+          <a-descriptions-item :label="'操作者'">
             {{ detailItem.operator_name || "--" }}
             <a-tag v-if="detailItem.operator_source" color="purple" class="ml-4">API</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_5b845bf0')">
+          <a-descriptions-item :label="'来源 IP'">
             {{ detailItem.operator_ip || "--" }}
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_cb043d10')">
+          <a-descriptions-item :label="'实例'">
             {{ getInstanceLabel(detailItem) }}
           </a-descriptions-item>
-          <a-descriptions-item :label="t('TXT_CODE_e076d90b')">
+          <a-descriptions-item :label="'节点'">
             {{ getDaemonLabel(detailItem) }}
           </a-descriptions-item>
           <a-descriptions-item
@@ -451,13 +450,13 @@ onMounted(async () => {
           <a-row :gutter="[16, 16]">
             <a-col :span="isPhone ? 24 : 12">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_cb111efa") }}
+                {{ "修改前" }}
               </a-typography-title>
               <pre class="audit-json">{{ detailConfigBefore || "--" }}</pre>
             </a-col>
             <a-col :span="isPhone ? 24 : 12">
               <a-typography-title :level="5">
-                {{ t("TXT_CODE_c918e658") }}
+                {{ "修改后" }}
               </a-typography-title>
               <pre class="audit-json">{{ detailConfigAfter || "--" }}</pre>
             </a-col>

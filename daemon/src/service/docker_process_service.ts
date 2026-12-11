@@ -1,4 +1,3 @@
-import { t } from "i18next";
 import { commandStringToArray } from "../entity/commands/base/command_parser";
 import DockerPullCommand from "../entity/commands/docker/docker_pull";
 import Instance from "../entity/instance/instance";
@@ -12,7 +11,6 @@ import path from "path";
 import { EventEmitter } from "stream";
 import { IInstanceProcess } from "../entity/instance/interface";
 import { BoundedOutputQueue } from "../entity/instance/output_queue";
-import { $t } from "../i18n";
 import { AsyncTask } from "./async_task_service";
 import logger from "./log";
 import { NetworkLimitService } from "./network_limit_service";
@@ -98,7 +96,7 @@ export class SetupDockerContainer extends AsyncTask {
     const exposedPorts: ExposedPorts = {};
     for (const portConfigText of portMap) {
       const elem = (await instance.parseTextParams(portConfigText)).split("/");
-      if (elem.length != 2) throw new Error($t("TXT_CODE_1cf6fc4b"));
+      if (elem.length != 2) throw new Error("此容器的开放端口配置有误！");
       const ports = elem[0];
       const protocol = elem[1];
       //Host (host) port: container port
@@ -134,16 +132,16 @@ export class SetupDockerContainer extends AsyncTask {
         });
         continue;
       }
-      throw new Error(t("TXT_CODE_2029027e"));
+      throw new Error("此容器的开放端口配置有误，分隔符号左右两边不存在值！");
     }
 
     // resolve extra path mounts
     const extraVolumes = dockerConfig.extraVolumes || [];
     const extraBinds: { hostPath: string; containerPath: string }[] = [];
     for (const item of extraVolumes) {
-      if (!item) throw new Error($t("TXT_CODE_ae441ea3"));
+      if (!item) throw new Error("实例容器额外挂载路径配置错误！请检查！");
       const paths = item.split("|");
-      if (paths.length < 2) throw new Error($t("TXT_CODE_dca030b8"));
+      if (paths.length < 2) throw new Error("实例容器额外挂载路径配置长度不正确！请检查！");
       const hostPath = path.normalize(paths[0]);
       const containerPath = path.normalize(paths[1]);
       extraBinds.push({ hostPath, containerPath });
@@ -183,7 +181,7 @@ export class SetupDockerContainer extends AsyncTask {
     if (dockerConfig.cpusetCpus) {
       const arr = dockerConfig.cpusetCpus.split(",");
       arr.forEach((v: string) => {
-        if (isNaN(Number(v))) throw new Error($t("TXT_CODE_instance.invalidCpu", { v }));
+        if (isNaN(Number(v))) throw new Error(`非法的CPU核心指定 ${v}`);
       });
       cpusetCpus = dockerConfig.cpusetCpus;
     }
@@ -204,7 +202,7 @@ export class SetupDockerContainer extends AsyncTask {
     // container name check
     let containerName = dockerConfig.containerName || `XRayMC-${instance.instanceUuid.slice(0, 6)}`;
     if (containerName && (containerName.length > 64 || containerName.length < 2)) {
-      throw new Error($t("TXT_CODE_instance.invalidContainerName", { v: containerName }));
+      throw new Error(`非法的容器名 ${containerName}`);
     }
 
     const workingDir = dockerConfig.workingDir || undefined;
@@ -222,9 +220,9 @@ export class SetupDockerContainer extends AsyncTask {
       CgroupPermissions: string;
     }[] = [];
     for (const item of devices) {
-      if (!item) throw new Error($t("TXT_CODE_ae441ea4"));
+      if (!item) throw new Error("实例容器的设备配置有误！");
       const parts = item.split("|").map((p) => p.trim());
-      if (!parts[0]) throw new Error($t("TXT_CODE_ae441ea4"));
+      if (!parts[0]) throw new Error("实例容器的设备配置有误！");
       parsedDevices.push({
         PathOnHost: parts[0],
         PathInContainer: parts[1] || parts[0],
@@ -243,30 +241,30 @@ export class SetupDockerContainer extends AsyncTask {
 
       // Validate gpuCount: must be integer >= -1 and <= 128 (reasonable upper bound)
       if (!Number.isInteger(gpuCount) || gpuCount < -1 || gpuCount > 128) {
-        throw new Error($t("TXT_CODE_gpu_invalid_count", { v: String(gpuCount) }));
+        throw new Error(`无效的 GPU 数量：${String(gpuCount)}，必须为 >= -1 的整数。`);
       }
 
       // Validate gpuDeviceIds: each item must be non-empty and contain only [a-zA-Z0-9_-]
       if (gpuDeviceIds.length > 128) {
         throw new Error(
-          $t("TXT_CODE_gpu_invalid_device_id", { v: `(${gpuDeviceIds.length} items)` })
+          `无效的 GPU 设备 ID：${`(${gpuDeviceIds.length} items)`}，只允许字母、数字、连字符和下划线。`
         );
       }
       const gpuIdPattern = /^[a-zA-Z0-9_-]+$/;
       for (const id of gpuDeviceIds) {
         if (typeof id !== "string" || !id.trim() || id.length > 128 || !gpuIdPattern.test(id)) {
-          throw new Error($t("TXT_CODE_gpu_invalid_device_id", { v: id }));
+          throw new Error(`无效的 GPU 设备 ID：${id}，只允许字母、数字、连字符和下划线。`);
         }
       }
 
       // Validate gpuDriver: if set, must contain only letters and digits, max 32 chars
       if (gpuDriver && (gpuDriver.length > 32 || !/^[a-zA-Z0-9]+$/.test(gpuDriver))) {
-        throw new Error($t("TXT_CODE_gpu_invalid_driver", { v: gpuDriver }));
+        throw new Error(`无效的 GPU 驱动名称：${gpuDriver}，只允许字母和数字。`);
       }
 
       // Conflict check: gpuDeviceIds and gpuCount > 0 are mutually exclusive
       if (gpuDeviceIds.length > 0 && gpuCount > 0) {
-        throw new Error($t("TXT_CODE_gpu_conflict_count_and_ids"));
+        throw new Error("GPU 配置冲突：不能同时指定 GPU 数量和设备 ID。");
       }
 
       // Conflict check: gpuCount === 0 and no deviceIds => effectively disabled
@@ -350,20 +348,16 @@ export class SetupDockerContainer extends AsyncTask {
     logger.info(`GPU: ${gpuDeviceRequests ? JSON.stringify(gpuDeviceRequests) : "disabled"}`);
 
     if (workingDir) {
-      instance.println("INFO", $t("TXT_CODE_e76e49e9") + cwd + " --> " + workingDir + "\n");
+      instance.println("INFO", "已挂载工作目录：" + cwd + " --> " + workingDir + "\n");
     }
 
     if (logOpenedPorts.length) {
       instance.info.allocatedPorts = logOpenedPorts;
-      instance.println("INFO", $t("TXT_CODE_c1c548fb"));
+      instance.println("INFO", "已为实例开放以下端口：");
       logOpenedPorts.forEach((v) => {
         instance.println(
           "INFO",
-          $t("TXT_CODE_1e03347e", {
-            host: v.host,
-            container: v.container,
-            protocol: v.protocol
-          })
+          `外部访问端口：${v.host} -> 容器内端口：${v.container} / 协议：${v.protocol}`
         );
       });
     } else {
@@ -396,7 +390,7 @@ export class SetupDockerContainer extends AsyncTask {
       try {
         networkLimitService.checkRequiredCommands();
       } catch (error) {
-        instance.println("ERROR", $t("TXT_CODE_bdb9f7bb"));
+        instance.println("ERROR", "网络限速功能启用失败！请确保面板能读取到系统命令或网卡信息，比如 tc、ip、modprobe、ifb 等，或选择在设置中关闭此实例的网络限速。");
         throw error;
       }
     }
@@ -489,8 +483,8 @@ export class SetupDockerContainer extends AsyncTask {
           `Applied bandwidth limits to container ${this.container.id}, Instance: ${instance.config.nickname}`
         );
       } catch (error: any) {
-        instance.println("ERROR", $t("TXT_CODE_49731eec"));
-        instance.println("ERROR", $t("TXT_CODE_9c95b60f") + error.message);
+        instance.println("ERROR", "网络限速功能启用失败！请确保面板能读取到容器信息或网卡信息，或选择在设置中关闭此实例的网络限速。");
+        instance.println("ERROR", "错误信息：" + error.message);
         logger.error(`Failed to apply bandwidth limits:`, error);
         this.container.kill().catch(() => {});
         this.container.remove().catch(() => {});

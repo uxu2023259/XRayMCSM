@@ -1,4 +1,3 @@
-import { t } from "@/lang/i18n";
 import type { LayoutCard } from "@/types";
 import { useRoute } from "vue-router";
 
@@ -18,7 +17,7 @@ export function useLayoutCardTools(card: LayoutCard) {
     }
 
     if (require)
-      throw new Error([t("TXT_CODE_93a70cda"), `"${key}"`, t("TXT_CODE_2222777e")].join(" "));
+      throw new Error(["卡片所需参数", `"${key}"`, "不存在于 URL 地址或初始化设定中。"].join(" "));
     return undefined;
   };
 

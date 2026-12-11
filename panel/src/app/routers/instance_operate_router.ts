@@ -2,7 +2,6 @@ import Router from "@koa/router";
 import { isEmpty, toBoolean, toNumber, toText } from "mcsmanager-common";
 import { diffConfig } from "../common/config_diff";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import { speedLimit } from "../middleware/limit";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
@@ -29,7 +28,7 @@ router.use(async (ctx, next) => {
     await next();
   } else {
     ctx.status = 403;
-    ctx.body = $t("TXT_CODE_permission.forbiddenInstance");
+    ctx.body = "[Forbidden] [中间件] 参数不正确或非法访问实例";
   }
 });
 
@@ -241,7 +240,7 @@ router.post(
       const daemonId = String(ctx.query.daemonId);
       const instanceUuid = String(ctx.query.uuid);
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
       const addr = remoteService.config.addr;
       const prefix = remoteService.config.prefix;
       const remoteMappings = remoteService.config.getConvertedRemoteMappings();
@@ -394,11 +393,11 @@ router.put(
       if (config.tag instanceof Array && isTopPermission) {
         instanceTags = (config.tag as any[]).map((tag: any) => {
           const tmp = String(tag).trim();
-          if (tmp.length > 20) throw new Error($t("TXT_CODE_1556989"));
+          if (tmp.length > 20) throw new Error("标签内容过长，请减少字符数");
           return tmp;
         });
         if (instanceTags.length > 6) {
-          throw new Error($t("TXT_CODE_dc9fb6ce"));
+          throw new Error("保存失败，单个实例最多只支持6个标签！");
         }
         instanceTags = instanceTags!.sort((a, b) => (a > b ? 1 : -1));
       }
@@ -406,7 +405,7 @@ router.put(
       let instanceGroup: string | undefined = undefined;
       if (config.group != null && isTopPermission) {
         instanceGroup = String(config.group).trim();
-        if (instanceGroup.length > 32) throw new Error($t("TXT_CODE_INSTANCE_GROUP_TOO_LONG"));
+        if (instanceGroup.length > 32) throw new Error("实例分组名称不能超过 32 个字符");
       }
 
       // Steam Rcon configuration

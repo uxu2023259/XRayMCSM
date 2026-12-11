@@ -1,5 +1,4 @@
 import type Koa from "koa";
-import { $t } from "../i18n";
 import { operationLogger } from "./operation_logger";
 import { getUserNameBySession, getUserUuid } from "./passport_service";
 
@@ -46,20 +45,20 @@ export function getErrorMessage(err: unknown) {
 }
 
 function getOperatorName(ctx: Koa.ParameterizedContext) {
-  return getUserNameBySession(ctx) || $t("TXT_CODE_operation_logger.unknownUser");
+  return getUserNameBySession(ctx) || "未知用户";
 }
 
 function trimLogText(text: string, maxLength = 4000) {
   if (text.length <= maxLength) return text;
   return (
     text.slice(0, maxLength) +
-    $t("TXT_CODE_operation_logger.truncated", { count: text.length - maxLength })
+    `……（已省略 ${text.length - maxLength} 个字符）`
   );
 }
 
 export function stringifyPath(value: unknown) {
   if (value === undefined || value === null || value === "")
-    return $t("TXT_CODE_operation_logger.unknownPath");
+    return "未知路径";
   return String(value);
 }
 
@@ -69,9 +68,7 @@ export function stringifyPathList(targets: unknown) {
   const visibleItems = items.slice(0, 50);
   const suffix =
     items.length > visibleItems.length
-      ? $t("TXT_CODE_operation_logger.moreItems", {
-          count: items.length - visibleItems.length
-        })
+      ? `；另外 ${items.length - visibleItems.length} 项未显示`
       : "";
   return trimLogText(visibleItems.join("；") + suffix);
 }
@@ -80,19 +77,14 @@ export function stringifyPathPairs(targets: unknown) {
   if (!Array.isArray(targets)) return stringifyPath(targets);
   const items = targets.map((target) => {
     if (Array.isArray(target)) {
-      return $t("TXT_CODE_operation_logger.pathPair", {
-        source: stringifyPath(target[0]),
-        target: stringifyPath(target[1])
-      });
+      return `${stringifyPath(target[0])} -> ${stringifyPath(target[1])}`;
     }
     return stringifyPath(target);
   });
   const visibleItems = items.slice(0, 50);
   const suffix =
     items.length > visibleItems.length
-      ? $t("TXT_CODE_operation_logger.moreItems", {
-          count: items.length - visibleItems.length
-        })
+      ? `；另外 ${items.length - visibleItems.length} 项未显示`
       : "";
   return trimLogText(visibleItems.join("；") + suffix);
 }
@@ -106,24 +98,14 @@ export function logInstanceFileOperation(
     const operatorName = getOperatorName(ctx);
     const resultText =
       options.success === false
-        ? $t("TXT_CODE_operation_logger.resultFailed")
+        ? "失败"
         : options.success === true
-          ? $t("TXT_CODE_operation_logger.resultSuccess")
-          : $t("TXT_CODE_operation_logger.resultSubmitted");
+          ? "成功"
+          : "已提交";
     const reasonText = options.reason
-      ? $t("TXT_CODE_operation_logger.reason", { reason: options.reason })
+      ? `；原因：${options.reason}`
       : "";
-    const operationDetail = $t("TXT_CODE_operation_logger.detail", {
-      operatorName,
-      operatorUuid: operatorUuid || $t("TXT_CODE_operation_logger.unknownUser"),
-      operatorIp: ctx.ip || $t("TXT_CODE_operation_logger.unknownIp"),
-      daemonId: options.daemonId,
-      instanceId: options.instanceUuid,
-      action: options.action,
-      result: resultText,
-      detail: options.detail,
-      reason: reasonText
-    });
+    const operationDetail = `用户 ${operatorName}（UUID：${operatorUuid || "未知用户"}，IP：${ctx.ip || "未知 IP"}）在节点 ${options.daemonId} 的实例 ${options.instanceUuid} 执行了 ${options.action}，结果：${resultText}；详情：${options.detail}${reasonText}`;
     const payload: Record<string, unknown> = {
       operator_ip: ctx.ip,
       operator_name: operatorName,

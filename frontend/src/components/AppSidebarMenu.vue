@@ -4,7 +4,6 @@ import {
   type SidebarAppDropdownEntry,
   type SidebarEntry
 } from "@/hooks/useHeaderMenus";
-import { t } from "@/lang/i18n";
 import brandLogo from "@/assets/logo-xraymc.svg";
 import type { Key } from "ant-design-vue/es/table/interface";
 import { useRoute } from "vue-router";
@@ -32,10 +31,10 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 
 <template>
   <aside class="left-sidebar">
-    <a href="." class="logo" :aria-label="t('TXT_CODE_f5b9d58f')">
+    <a href="." class="logo" :aria-label="'管理面板'">
       <img class="brand-logo" :src="brandLogo" alt="" width="204" height="48" />
     </a>
-    <nav class="sidebar-menu" :aria-label="t('TXT_CODE_UI_NAV_MENU')">
+    <nav class="sidebar-menu" :aria-label="'菜单'">
       <template v-for="(entry, index) in sidebarItems" :key="getItemKey(entry, index)">
         <!-- Divider -->
         <div v-if="entry.type === 'divider'" class="sidebar-divider" />

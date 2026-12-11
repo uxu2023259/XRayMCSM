@@ -1,8 +1,6 @@
 import axios from "axios";
-import { t } from "i18next";
 import { toNumber, toText } from "mcsmanager-common";
 import { customAlphabet } from "nanoid";
-import { $t } from "../i18n";
 import RemoteRequest from "../service/remote_command";
 import RemoteServiceSubsystem from "../service/remote_service";
 import user_service from "../service/user_service";
@@ -131,7 +129,7 @@ function formatInstanceData(instance: IAdvancedInstanceInfo): IInstanceInfoProto
   const lines = [];
   if (instance.info?.maxPlayers && Number(instance.info?.maxPlayers) != -1) {
     lines.push({
-      title: t("TXT_CODE_7e9727bd"),
+      title: "玩家数",
       value: `${instance.info?.currentPlayers}/${instance.info?.maxPlayers}`
     });
   }
@@ -165,7 +163,7 @@ export async function buyOrRenewInstance(
 
   const remoteService = RemoteServiceSubsystem.getInstance(node_id || "");
   if (!remoteService?.available) {
-    throw new Error(t("TXT_CODE_bed32084"));
+    throw new Error("远程节点处于离线状态，请联系管理员检查面板在线状态！");
   }
 
   const remoteRequest = new RemoteRequest(remoteService);
@@ -176,13 +174,13 @@ export async function buyOrRenewInstance(
       (payload.endTime ? Number(payload.endTime) : Date.now()) + hours * 3600 * 1000;
 
     if (username.length < 4) {
-      throw new Error($t("TXT_CODE_router.user.invalidUserName"));
+      throw new Error("非法的用户名格式");
     }
     // Full format validation MUST run before instance/new - create() also
     // validates, but a rejection after the instance exists would leak an
     // orphan instance on the node (order matters).
     if (!user_service.validateUserName(username)) {
-      throw new Error($t("TXT_CODE_router.user.invalidUserName"));
+      throw new Error("非法的用户名格式");
     }
 
     payload.nickname = "App-" + username + "-" + getNanoId(6);
@@ -190,7 +188,7 @@ export async function buyOrRenewInstance(
       "instance/new",
       payload
     );
-    if (!newInstanceId) throw new Error(t("TXT_CODE_728fdabf"));
+    if (!newInstanceId) throw new Error("创建实例失败，请稍后重试");
 
     let user = user_service.getUserByUserName(username);
     let newPassword = "";
@@ -241,14 +239,14 @@ export async function buyOrRenewInstance(
     const config: IGlobalInstanceConfig = instanceInfo.config || {};
 
     if (!config.category || isNaN(Number(config.category))) {
-      throw new Error(t("TXT_CODE_ed81f72d"));
+      throw new Error("此实例并不是从商店购买的，无法进行续费，请联系商家处理！");
     }
 
     if (config.category !== Number(params.category_id)) {
-      throw new Error(t("TXT_CODE_c5b38d90"));
+      throw new Error("续费的实例规格不匹配，无法完成续费，请购买正确的套餐！");
     }
 
-    if (!config) throw new Error(t("TXT_CODE_348c9098"));
+    if (!config) throw new Error("获取指定实例详情失败，请重试！");
 
     const curExpireTime = Number(config.endTime);
     if (!curExpireTime || isNaN(curExpireTime) || curExpireTime < Date.now()) {
@@ -274,7 +272,7 @@ export async function buyOrRenewInstance(
     };
   }
 
-  throw new Error(t("TXT_CODE_4aaec75c"));
+  throw new Error("请求类型错误，请重试！");
 }
 
 export async function queryInstanceByUserId(
@@ -283,7 +281,7 @@ export async function queryInstanceByUserId(
   const name = parseUserName(params.username) || "";
   const targetDaemonId = toText(params.node_id) ?? undefined;
   const user = user_service.getUserByUserName(name);
-  if (!user) throw new Error(t("TXT_CODE_903b6c50"));
+  if (!user) throw new Error("用户不存在，请重试");
 
   const { instances = [] } = await getInstancesByUuid(user.uuid, targetDaemonId, true);
   const newInstancesInfo = instances.map((v) => {
@@ -296,7 +294,7 @@ export async function getNodeStatus(params: Record<string, any>): Promise<INodeS
   const nodeId = toText(params.node_id) ?? "";
   const remoteService = RemoteServiceSubsystem.getInstance(nodeId);
   if (!remoteService?.available) {
-    throw new Error(t("TXT_CODE_bed32084"));
+    throw new Error("远程节点处于离线状态，请联系管理员检查面板在线状态！");
   }
   const remoteRequest = new RemoteRequest(remoteService);
   const remoteInfo = await remoteRequest.request("info/overview");

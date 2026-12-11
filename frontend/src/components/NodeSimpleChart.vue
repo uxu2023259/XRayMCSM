@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { t } from "@/lang/i18n";
 import { getRandomId } from "@/tools/randId";
 import { Flex } from "ant-design-vue";
 import { onMounted, watch } from "vue";
@@ -58,14 +57,14 @@ watch(props, () => {
     <a-row :gutter="[10, 10]">
       <a-col :span="12">
         <Flex justify="space-between" align="center">
-          <span class="usage-title">{{ t("TXT_CODE_eca8f1b3") }}</span>
+          <span class="usage-title">{{ "CPU 使用率（10min）" }}</span>
           <span class="usage-info">{{ cpuUsage }}</span>
         </Flex>
         <div :id="chartCpuDomId" class="node-chart-container"></div>
       </a-col>
       <a-col :span="12">
         <Flex justify="space-between" align="center">
-          <span class="usage-title">{{ t("TXT_CODE_6ca6667f") }}</span>
+          <span class="usage-title">{{ "内存使用率（10min）" }}</span>
           <span class="usage-info">{{ memUsage }}</span>
         </Flex>
         <div :id="chartMemDomId" class="node-chart-container"></div>

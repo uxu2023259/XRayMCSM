@@ -54,17 +54,6 @@ vi.mock("@/hooks/useCardTools", () => ({
   useLayoutCardTools: () => ({ getMetaOrRouteValue: () => undefined })
 }));
 
-vi.mock("@/lang/i18n", () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params
-      ? key +
-        " " +
-        Object.entries(params)
-          .map(([k, v]) => `{${k}}=${v}`)
-          .join(" ")
-      : key,
-  getCurrentLang: () => "zh_cn"
-}));
 
 vi.mock("@/tools/validator", () => ({
   reportErrorMsg: mocks.reportErrorMsg

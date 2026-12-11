@@ -3,7 +3,6 @@ import fs from "node:fs";
 import os from "node:os";
 import { promisify } from "util";
 import Instance from "../entity/instance/instance";
-import { $t } from "../i18n";
 import { checkFilePath } from "../tools/filepath";
 import { ConsumerQueue } from "../utils/queue";
 import { sleep } from "../utils/sleep";
@@ -66,7 +65,7 @@ class DiskLimitService {
       instance.execPreset("stop");
       await sleep(1000 * 10);
       if (instance.status() !== Instance.STATUS_STOP && startCount === instance.startCount) {
-        instance.println("ERROR", $t("TXT_CODE_8418e7fe"));
+        instance.println("ERROR", "实例因为储存空间不足正常关闭超时，正在强制停止...");
         instance
           .execPreset("kill")
           .then(() => {})
@@ -125,12 +124,9 @@ class DiskLimitService {
         for (let i = 0; i < 3; i++) {
           instance.println(
             "WARNING",
-            $t("TXT_CODE_f94734d8", {
-              storageLimit: convertBytesToGB(storageLimit),
-              storageUsage: convertBytesToGB(storageUsage)
-            })
+            `储存空间不足，您的储存额度为 ${convertBytesToGB(storageLimit)}GB，当前已使用 ${convertBytesToGB(storageUsage)}GB`
           );
-          instance.println("WARNING", $t("TXT_CODE_d448d98d"));
+          instance.println("WARNING", "请在文件管理中删除多余文件，或联系管理员增加储存额度，否则将无法继续使用...!");
           await sleep(200);
         }
         this.#stopInstance(instance);

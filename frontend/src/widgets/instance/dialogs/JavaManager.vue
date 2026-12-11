@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useAddJavaDialog, useDownloadJavaDialog } from "@/components/fc";
-import { t } from "@/lang/i18n";
 import { updateInstanceConfig } from "@/services/apis/instance";
 import { addJava, deleteJava, downloadJava, getJavaList, usingJava } from "@/services/apis/javaManager";
 import { parseTimestamp } from "@/tools/time";
@@ -19,30 +18,30 @@ const props = defineProps<{
 const columns: AntColumnsType[] = [
   {
     align: "center",
-    title: t("TXT_CODE_151d2bb7"),
+    title: "环境名称",
     dataIndex: ["info", "fullname"],
     key: "fullname"
   },
   {
     align: "center",
-    title: t("TXT_CODE_a2e79565"),
+    title: "安装时间",
     dataIndex: ["info", "installTime"],
     key: "installTime",
-    customRender: (e: { text: number }) => t(parseTimestamp(e.text))
+    customRender: (e: { text: number }) => parseTimestamp(e.text)
   },
   {
     align: "center",
-    title: t("TXT_CODE_759fb403"),
+    title: "状态",
     key: "status",
     customRender: ({ record }: { record: JavaRuntime }) => {
-      if (record.usingInstances.length > 0) return t("TXT_CODE_bdb620b9");
-      else if (record.info.downloading) return t("TXT_CODE_d919f7c7");
-      else return t("TXT_CODE_15f2e564");
+      if (record.usingInstances.length > 0) return "运行中";
+      else if (record.info.downloading) return "下载中";
+      else return "未运行";
     }
   },
   {
     align: "center",
-    title: t("TXT_CODE_fe731dfc"),
+    title: "操作",
     key: "actions",
     width: 250
   }
@@ -71,7 +70,7 @@ const refreshJavaList = async (out: boolean = false) => {
       forceRequest: true
     });
     javaList.value = list.value;
-    if (out) message.success(t("TXT_CODE_fbde647e"));
+    if (out) message.success("已刷新");
   } catch (err: any) {
     message.error(err.message);
   }
@@ -94,7 +93,7 @@ const handleDownloadJava = async () => {
         version: data.version
       }
     });
-    message.success(t("TXT_CODE_5e7a4c02"));
+    message.success("下载任务已开始，请稍后...");
     await refreshJavaList();
   } catch (err: any) {
     message.error(err.message);
@@ -119,7 +118,7 @@ const handleAddJava = async () => {
   } catch (err: any) {
     message.error(err.message);
   }
-  message.success(t("TXT_CODE_10f0f8d"));
+  message.success("添加成功!");
   await refreshJavaList();
 }
 
@@ -155,7 +154,7 @@ const handleUsingJava = async (info: JavaInfo) => {
     const instanceInfo = props.instanceInfo;
     if (instanceInfo) instanceInfo.config.java.id = info.fullname;
 
-    message.success(t("TXT_CODE_d3de39b4"));
+    message.success("更新成功");
   } catch (err: any) {
     message.error(err.message);
   }
@@ -172,16 +171,16 @@ defineExpose({
     v-model:open="open"
     width="1000px"
     centered
-    :title="t('TXT_CODE_3fee13ed')"
+    :title="'Java 环境管理'"
     :confirm-loading="isLoading"
     @close="close"
   >
     <div>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ t("TXT_CODE_ebf01bcc") }}
+          {{ "在 XRayMC 中选择并安装一个你需要的 Java 版本，仅适用于在没有使用 Docker 容器的情况下生效。" }}
           <br />
-          {{ t("TXT_CODE_e1c637bb").replace("<xraymc_java>", "{xraymc_java}") }}
+          {{ "完成配置后，将会使用 <mcsm_java> 来替代原本的 java应用命令。".replace("<xraymc_java>", "{xraymc_java}") }}
         </a-typography-text>
       </a-typography-paragraph>
 
@@ -190,18 +189,18 @@ defineExpose({
           type="link"
           @click="handleAddJava()"
         >
-          {{ t("TXT_CODE_8900e7ee") }}
+          {{ "添加现有Java" }}
         </a-button>
 
         <a-button
           type="link"
           @click="handleDownloadJava()"
         >
-          {{ t("TXT_CODE_9c48100e") }}
+          {{ "下载其他Java" }}
         </a-button>
 
         <a-button type="text" @click="refreshJavaList(true)">
-          {{ t("TXT_CODE_b76d94e0") }}
+          {{ "刷新" }}
         </a-button>
       </div>
 
@@ -217,7 +216,7 @@ defineExpose({
         <template #bodyCell="{ column, record }">
           <div v-if="column.key === 'actions'" class="flex justify-end">
             <a-button v-if="record.info.fullname == instanceInfo?.config.java.id" class="mr-8" type="link" :disabled="true">
-              {{ t("TXT_CODE_979520ef") }}
+              {{ "使用中" }}
             </a-button>
             <a-button
               v-else
@@ -226,15 +225,15 @@ defineExpose({
               :disabled="record.info.downloading"
               @click="handleUsingJava(record.info as JavaInfo)"
             >
-              {{ t("TXT_CODE_f0dcc8bf") }}
+              {{ "使用" }}
             </a-button>
             <a-popconfirm
-              :title="t('TXT_CODE_f4f86ba8')"
-              :description="t('TXT_CODE_35631d1d')"
+              :title="'你确定要删除这个Java环境吗?'"
+              :description="'如果这个Java是从外部添加的, 并不会真的删除Java文件。'"
               @confirm="handleDeleteJava(record.info as JavaInfo)"
             >
               <a-button danger type="link" :disabled="record.info.downloading">
-                {{ t("TXT_CODE_ecbd7449") }}
+                {{ "删除" }}
               </a-button>
             </a-popconfirm>
           </div>
@@ -243,7 +242,7 @@ defineExpose({
     </div>
 
     <template #footer>
-      <a-button type="primary" @click="close">{{ t("TXT_CODE_31e92ef3") }}</a-button>
+      <a-button type="primary" @click="close">{{ "完成" }}</a-button>
     </template>
   </a-modal>
 </template>

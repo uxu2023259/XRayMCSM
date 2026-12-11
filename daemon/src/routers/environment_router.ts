@@ -1,7 +1,6 @@
 import * as fs from "fs-extra";
 import path from "path";
 import { v4 } from "uuid";
-import { $t } from "../i18n";
 import { DockerManager } from "../service/docker_service";
 import logger from "../service/log";
 import * as protocol from "../service/protocol";
@@ -14,7 +13,7 @@ routerApp.on("environment/images", async (ctx, data) => {
     const result = await docker.listImages();
     protocol.response(ctx, result);
   } catch (error: any) {
-    protocol.responseError(ctx, $t("TXT_CODE_environment_router.dockerInfoErr"));
+    protocol.responseError(ctx, "无法获取镜像信息，请确保您已正确安装Docker环境");
   }
 });
 
@@ -56,11 +55,9 @@ routerApp.on("environment/new_image", async (ctx, data) => {
     await fs.writeFile(dockerFilepath, dockerFileText, { encoding: "utf-8" });
 
     logger.info(
-      $t("TXT_CODE_environment_router.crateImage", {
-        name: name,
-        tag: tag,
-        dockerFileText: dockerFileText
-      })
+      `守护进程正在创建镜像 ${name}:${tag} DockerFile 如下:
+${dockerFileText}
+`
     );
 
     // pre-response
@@ -70,10 +67,10 @@ routerApp.on("environment/new_image", async (ctx, data) => {
     const dockerImageName = `${name}:${tag}`;
     try {
       await new DockerManager().startBuildImage(dockerFileDir, dockerImageName);
-      logger.info($t("TXT_CODE_environment_router.crateSuccess", { name: name, tag: tag }));
+      logger.info(`创建镜像 ${name}:${tag} 完毕`);
     } catch (error: any) {
       logger.info(
-        $t("TXT_CODE_environment_router.crateErr", { name: name, tag: tag, error: error })
+        `创建镜像 ${name}:${tag} 错误:${error}`
       );
     }
   } catch (error: any) {
@@ -88,7 +85,7 @@ routerApp.on("environment/del_image", async (ctx, data) => {
     const docker = new DockerManager().getDocker();
     const image = docker.getImage(imageId);
     if (image) {
-      logger.info($t("TXT_CODE_environment_router.delImage", { imageId: imageId }));
+      logger.info(`守护进程正在删除镜像 ${imageId}`);
       await image.remove();
     } else {
       throw new Error("Image does not exist");

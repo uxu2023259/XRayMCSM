@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
-import { t } from "@/lang/i18n";
 import { useScreen } from "@/hooks/useScreen";
 import { reportErrorMsg } from "@/tools/validator";
 import { buildProgress } from "@/services/apis/envImage";
@@ -19,9 +18,9 @@ const openDialog = async () => {
 
 const progressList = ref<{ name: string; status: number }[]>([]);
 const statusType: { [propsName: string]: string } = {
-  "-1": t("TXT_CODE_20ce2aae"),
-  "1": t("TXT_CODE_978da1c1"),
-  "2": t("TXT_CODE_47e182a5")
+  "-1": "构建失败",
+  "1": "正在构建",
+  "2": "构建完成"
 };
 
 const { execute, state, isLoading } = buildProgress();
@@ -57,7 +56,7 @@ defineExpose({
     v-model:open="open"
     centered
     :width="isPhone ? '100%' : 'calc(100% - 30vw)'"
-    :title="t('TXT_CODE_4bbd3fde')"
+    :title="'构建进度'"
   >
     <a-row v-if="!isLoading" :gutter="[10, 10]">
       <a-col v-for="i in progressList" :key="i.name + i.status" :span="24" :lg="6" :md="8" :sm="12">
@@ -78,7 +77,7 @@ defineExpose({
     </a-row>
     <template #footer>
       <a-space>
-        <a-button :loading="isLoading" @click="getProgress">{{ t("TXT_CODE_b76d94e0") }}</a-button>
+        <a-button :loading="isLoading" @click="getProgress">{{ "刷新" }}</a-button>
       </a-space>
     </template>
   </a-modal>

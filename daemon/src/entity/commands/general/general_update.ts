@@ -1,4 +1,3 @@
-import { $t } from "../../../i18n";
 import { InstanceUpdateAction } from "../../../service/instance_update_action";
 import logger from "../../../service/log";
 import Instance from "../../instance/instance";
@@ -19,9 +18,9 @@ export default class GeneralUpdateCommand extends InstanceCommand {
 
   async exec(instance: Instance) {
     if (instance.status() !== Instance.STATUS_STOP && instance.status() !== Instance.STATUS_BUSY)
-      return instance.failure(new Error($t("TXT_CODE_general_update.statusErr_notStop")));
+      return instance.failure(new Error("实例状态不正确，无法执行更新任务，必须停止实例"));
     if (instance.asynchronousTask)
-      return instance.failure(new Error($t("TXT_CODE_general_update.statusErr_otherProgress")));
+      return instance.failure(new Error("实例状态不正确，有其他任务正在运行中"));
 
     try {
       instance.setLock(true);
@@ -33,8 +32,8 @@ export default class GeneralUpdateCommand extends InstanceCommand {
       await this.updateTask?.wait();
     } catch (err: any) {
       instance.println(
-        $t("TXT_CODE_general_update.update"),
-        $t("TXT_CODE_general_update.error", { err: err })
+        "更新",
+        `更新错误: ${err}`
       );
     } finally {
       this.stopped(instance);
@@ -44,15 +43,15 @@ export default class GeneralUpdateCommand extends InstanceCommand {
   async stop(instance: Instance): Promise<void> {
     instance.asynchronousTask = undefined;
     logger.info(
-      $t("TXT_CODE_general_update.terminateUpdate", { instanceUuid: instance.instanceUuid })
+      `用户请求终止实例 ${instance.instanceUuid} 的 update 异步任务`
     );
     instance.println(
-      $t("TXT_CODE_general_update.update"),
-      $t("TXT_CODE_general_update.terminateUpdate", { instanceUuid: instance.instanceUuid })
+      "更新",
+      `用户请求终止实例 ${instance.instanceUuid} 的 update 异步任务`
     );
     instance.println(
-      $t("TXT_CODE_general_update.update"),
-      $t("TXT_CODE_general_update.killProcess")
+      "更新",
+      "正在强制杀死任务进程..."
     );
     await this.updateTask?.stop();
     this.updateTask = undefined;

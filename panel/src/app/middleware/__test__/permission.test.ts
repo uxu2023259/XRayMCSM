@@ -11,7 +11,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("mcsmanager-common", () => ({ GlobalVariable: mocks.globalVariable }));
-vi.mock("../../i18n", () => ({ $t: (key: string) => key }));
 vi.mock("../../service/passport_service", () => ({
   getApiKey: (ctx: any) => ctx.request?.header?.["x-request-api-key"] || ctx.query?.apikey || "",
   getUuidByApiKey: mocks.getUuidByApiKey,

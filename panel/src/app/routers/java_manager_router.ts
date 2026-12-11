@@ -6,7 +6,6 @@ import RemoteServiceSubsystem from "../service/remote_service";
 
 const router = new Router({ prefix: "/java_manager" });
 
-import { $t } from "../i18n";
 import { speedLimit } from "../middleware/limit";
 import validator from "../middleware/validator";
 import { getUserUuid } from "../service/passport_service";
@@ -19,7 +18,7 @@ router.use(async (ctx, next) => {
   if (isHaveInstanceByUuid(userUuid, daemonId, instanceId)) {
     await next();
   } else {
-    throw new Error($t("TXT_CODE_eb401a37"));
+    throw new Error("无法对不属于你的实例进行操作！");
   }
 });
 

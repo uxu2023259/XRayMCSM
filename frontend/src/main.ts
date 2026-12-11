@@ -1,4 +1,3 @@
-import { initI18n } from "@/lang/i18n";
 import { initLayoutConfig } from "./services/layout";
 import { useAppStateStore } from "./stores/useAppStateStore";
 import { setAppLoadingError, setLoadingTitle } from "./tools/dom";
@@ -15,11 +14,9 @@ function handleLoadingError(error: any) {
 
 async function initApp() {
   try {
-    const { state, updatePanelStatus } = useAppStateStore();
+    const { updatePanelStatus } = useAppStateStore();
     setLoadingTitle("正在初始化应用...");
     await updatePanelStatus();
-    setLoadingTitle("正在初始化语言...");
-    await initI18n(state.language);
     setLoadingTitle("正在初始化布局...");
     await initLayoutConfig();
     setLoadingTitle("正在加载页面资源...");

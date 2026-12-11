@@ -2,7 +2,6 @@ import { promisify } from "util";
 import { exec } from "child_process";
 import Instance from "../entity/instance/instance";
 import { chown } from "fs/promises";
-import { $t } from "../i18n";
 
 // Promisify the exec function to use async/await
 const execAsync = promisify(exec);
@@ -64,7 +63,6 @@ export async function getRunAsUserParams(instance: Instance) {
     // try {
     //   await execAsync(`chown -R ${uid}:${gid} "${instance.absoluteCwdPath()}"`);
     // } catch (error) {
-    //   instance.println("WARN", $t("TXT_CODE_fcdc758"));
     //   instance.println("WARN", String(error));
     // }
     isEnableRunAs = true;

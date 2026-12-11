@@ -6,7 +6,6 @@ import { useLayoutCardTools } from "@/hooks/useCardTools";
 import { useFileManager } from "@/hooks/useFileManager";
 import { useRightClickMenu } from "@/hooks/useRightClickMenu";
 import { useScreen } from "@/hooks/useScreen";
-import { getCurrentLang, t } from "@/lang/i18n";
 import uploadService from "@/services/uploadService";
 import { arrayFilter } from "@/tools/array";
 import { filterFileName, getFileExtName, isCompressFile } from "@/tools/fileManager";
@@ -94,25 +93,25 @@ const columns = computed(() => {
   return arrayFilter<AntColumnsType>([
     {
       align: "left",
-      title: t("TXT_CODE_94c193de"),
+      title: "文件名",
       dataIndex: "name",
       key: "name",
       minWidth: 200
     },
     {
       align: "center",
-      title: t("TXT_CODE_67d68dd1"),
+      title: "类型",
       dataIndex: "type",
       key: "type",
       customRender: (e: { text: number; record: { name: string } }) => {
-        return e.text == 1 ? filterFileName(e.record.name) : t("TXT_CODE_e5f949c");
+        return e.text == 1 ? filterFileName(e.record.name) : "文件夹";
       },
       condition: () => !isPhone.value,
       minWidth: 120
     },
     {
       align: "center",
-      title: t("TXT_CODE_94bb113a"),
+      title: "大小",
       dataIndex: "size",
       key: "size",
       customRender: (e: { text: number }) =>
@@ -122,7 +121,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_d3b29478"),
+      title: "修改时间",
       dataIndex: "time",
       key: "time",
       customRender: (e: { text: string }) => {
@@ -133,7 +132,7 @@ const columns = computed(() => {
     },
     {
       align: "center",
-      title: t("TXT_CODE_511aea70"),
+      title: "权限",
       dataIndex: "mode",
       key: "mode",
       minWidth: 100,
@@ -141,7 +140,7 @@ const columns = computed(() => {
     },
     {
       align: isPhone.value ? "center" : "right",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       dataIndex: "action",
       key: "action",
       minWidth: 180,
@@ -154,7 +153,7 @@ const recycleColumns = computed<AntColumnsType[]>(() =>
   arrayFilter<AntColumnsType>([
     {
       align: "left",
-      title: t("TXT_CODE_file.recycle.tablePath"),
+      title: "原位置",
       dataIndex: "path",
       key: "path",
       ellipsis: true,
@@ -162,7 +161,7 @@ const recycleColumns = computed<AntColumnsType[]>(() =>
     },
     {
       align: "center",
-      title: t("TXT_CODE_file.recycle.tableType"),
+      title: "类型",
       dataIndex: "type",
       key: "type",
       width: 110,
@@ -170,7 +169,7 @@ const recycleColumns = computed<AntColumnsType[]>(() =>
     },
     {
       align: "center",
-      title: t("TXT_CODE_file.recycle.tableDeletedAt"),
+      title: "删除时间",
       dataIndex: "deletedAt",
       key: "deletedAt",
       width: 175,
@@ -178,7 +177,7 @@ const recycleColumns = computed<AntColumnsType[]>(() =>
     },
     {
       align: "right",
-      title: t("TXT_CODE_file.recycle.tableSize"),
+      title: "大小",
       dataIndex: "size",
       key: "size",
       width: 100,
@@ -186,7 +185,7 @@ const recycleColumns = computed<AntColumnsType[]>(() =>
     },
     {
       align: "center",
-      title: t("TXT_CODE_fe731dfc"),
+      title: "操作",
       dataIndex: "actions",
       key: "actions",
       width: isPhone.value ? 104 : 190
@@ -208,7 +207,7 @@ const uploadInstanceTag = computed(() => {
     uploadData.value.instanceInfo.instanceId != instanceId ||
     uploadData.value.instanceInfo.daemonId != daemonId
   ) {
-    return `(${t("TXT_CODE_59c0c994")})`;
+    return `(${"正在往其他实例上传"})`;
   }
   return "";
 });
@@ -298,7 +297,7 @@ const processUploadItems = (files: File[], folders: FileSystemEntry[]) => {
 
   let name = "";
   for (const folder of folders) {
-    name += `[${t("TXT_CODE_e5f949c")}] ${folder.name}, `;
+    name += `[${"文件夹"}] ${folder.name}, `;
   }
   for (const file of files) {
     name += `${file.name}, `;
@@ -310,8 +309,8 @@ const processUploadItems = (files: File[], folders: FileSystemEntry[]) => {
   if (files.length + folders.length > 1) name += ` (${files.length + folders.length})`;
 
   Modal.confirm({
-    title: t("TXT_CODE_52bc24ec"),
-    content: `${t("TXT_CODE_52bc24ec")} ${name} ?`,
+    title: "确认上传",
+    content: `${"确认上传"} ${name} ?`,
     onOk() {
       if (files.length > 0) {
         selectedFiles(files);
@@ -399,16 +398,16 @@ const handleClickFile = async (file: DataType) => {
 const menuList = (record: DataType, options: { hideDelete?: boolean } = {}) =>
   arrayFilter<ItemType & { style?: CSSProperties }>([
     {
-      label: t("TXT_CODE_b147fabc"),
+      label: "新建",
       key: "new",
       children: [
         {
-          label: t("TXT_CODE_cfc657db"),
+          label: "目录",
           key: "newFolder",
           onClick: () => touchFile(true)
         },
         {
-          label: t("TXT_CODE_1e0b63b6"),
+          label: "空白文件",
           key: "newFile",
           onClick: () => touchFile()
         }
@@ -416,52 +415,52 @@ const menuList = (record: DataType, options: { hideDelete?: boolean } = {}) =>
       condition: () => !isMultiple.value
     },
     {
-      label: t("TXT_CODE_a64f3007"),
+      label: "解压",
       key: "unzip",
       onClick: () => unzipFile(record.name),
       condition: () => record.type === 1 && isCompressFile(record.name)
     },
     {
-      label: t("TXT_CODE_ad207008"),
+      label: "编辑",
       key: "edit",
       onClick: () => editFile(record.name),
       condition: () => !isMultiple.value && record.type === 1
     },
     {
-      label: t("TXT_CODE_65b21404"),
+      label: "下载",
       key: "download",
       onClick: () => downloadFile(record.name),
       condition: () => !isMultiple.value && record.type === 1
     },
     {
-      label: t("TXT_CODE_46c4169b"),
+      label: "剪切",
       key: "cut",
       onClick: () => setClipBoard("move")
     },
     {
-      label: t("TXT_CODE_13ae6a93"),
+      label: "复制",
       key: "copy",
       onClick: () => setClipBoard("copy")
     },
     {
-      label: t("TXT_CODE_c83551f5"),
+      label: "重命名",
       key: "rename",
       onClick: () => resetName(record.name),
       condition: () => !isMultiple.value
     },
     {
-      label: t("TXT_CODE_16853efe"),
+      label: "更改权限",
       key: "changePermission",
       onClick: () => changePermission(record.name, record.mode),
       condition: () => fileStatus.value?.platform !== "win32"
     },
     {
-      label: t("TXT_CODE_88122886"),
+      label: "压缩",
       key: "zip",
       onClick: () => zipFile()
     },
     {
-      label: t("TXT_CODE_ecbd7449"),
+      label: "删除",
       key: "delete",
       style: {
         color: "var(--color-red-5)"
@@ -522,9 +521,7 @@ onUnmounted(() => {
             <div class="file-toolbar">
               <a-typography-text v-if="selectedRowKeys.length" class="file-selected-info">
               {{
-                `${t("TXT_CODE_7b2c5414")} ${String(selectedRowKeys.length)} ${t(
-                  "TXT_CODE_5cd3b4bd"
-                )}`
+                `${"选择"} ${String(selectedRowKeys.length)} ${"项"}`
               }}
               </a-typography-text>
 
@@ -536,24 +533,24 @@ onUnmounted(() => {
                 :show-upload-list="false"
               >
                 <a-button type="primary">
-                  {{ t("TXT_CODE_e00c858c") }}
+                  {{ "上传文件" }}
                 </a-button>
               </a-upload>
 
               <a-button @click="triggerUploadFolder">
-                {{ t("TXT_CODE_upload_folder") }}
+                {{ "上传文件夹" }}
               </a-button>
 
               <a-button @click="touchFile(true)">
-                {{ t("TXT_CODE_cfc657db") }}
+                {{ "目录" }}
               </a-button>
 
               <a-button @click="touchFile()">
-                {{ t("TXT_CODE_1e0b63b6") }}
+                {{ "空白文件" }}
               </a-button>
 
               <a-button @click="downloadFromURLFile">
-                {{ t("TXT_CODE_5b364aef") }}
+                {{ "远程下载" }}
               </a-button>
 
             <input
@@ -570,13 +567,13 @@ onUnmounted(() => {
                 danger
                 @click="paste()"
               >
-                {{ t("TXT_CODE_f0260e51") }}
+                {{ "粘贴文件" }}
               </a-button>
               <a-button @click="reloadList()">
-                {{ t("TXT_CODE_a53573af") }}
+                {{ "刷新列表" }}
               </a-button>
               <a-button @click="openRecycleBin">
-                {{ t("TXT_CODE_file.recycle.open") }}
+                {{ "回收站" }}
               </a-button>
 
               <a-dropdown v-if="isMultiple">
@@ -596,7 +593,7 @@ onUnmounted(() => {
                   </a-menu>
                 </template>
                 <a-button type="primary">
-                  {{ t("TXT_CODE_5cb656b9") }}
+                  {{ "批量操作" }}
                 </a-button>
               </a-dropdown>
             </div>
@@ -605,11 +602,11 @@ onUnmounted(() => {
             <div class="search-input">
               <a-input
                 v-model:value.trim.lazy="operationForm.name"
-                :placeholder="t('TXT_CODE_7cad42a5')"
+                :placeholder="'根据文件名搜索'"
                 allow-clear
                 @change="handleSearchChange()"
               >
-                <template #clearIcon>{{ t("TXT_CODE_7333c7f7") }}</template>
+                <template #clearIcon>{{ "清空" }}</template>
               </a-input>
             </div>
           </template>
@@ -645,27 +642,27 @@ onUnmounted(() => {
                 v-if="uploadData.suspending"
                 type="link"
                 size="small"
-                :aria-label="t('TXT_CODE_ed3fc23')"
+                :aria-label="'继续'"
                 @click="uploadService.unsuspend()"
               >
-                {{ t("TXT_CODE_ed3fc23") }}
+                {{ "继续" }}
               </a-button>
               <a-button
                 v-else
                 type="link"
                 size="small"
-                :aria-label="t('TXT_CODE_upload_pause')"
+                :aria-label="'暂停上传'"
                 @click="uploadService.suspend()"
               >
-                {{ t("TXT_CODE_upload_pause") }}
+                {{ "暂停上传" }}
               </a-button>
               <a-button
                 type="link"
                 size="small"
-                :aria-label="t('TXT_CODE_7ec87e8a')"
+                :aria-label="'取消上传'"
                 @click="uploadService.stop()"
               >
-                {{ t("TXT_CODE_7ec87e8a") }}
+                {{ "取消上传" }}
               </a-button>
             </div>
             <div v-if="uploadData.current" class="flex-nowrap w-100">
@@ -688,13 +685,13 @@ onUnmounted(() => {
               type="editable-card"
               class="file-tabs"
               :locale="{
-                addAriaLabel: t('TXT_CODE_file.addTab'),
-                removeAriaLabel: t('TXT_CODE_file.closeTab')
+                addAriaLabel: '新建标签页',
+                removeAriaLabel: '关闭标签页'
               }"
               @edit="onEditTabs"
               @change="(key) => handleChangeTab(key as string)"
             >
-              <template #addIcon>{{ t("TXT_CODE_file.addTab") }}</template>
+              <template #addIcon>{{ "新建标签页" }}</template>
               <a-tab-pane v-for="b in currentTabs" :key="b.key" :tab="b.name" :closable="true">
               </a-tab-pane>
             </a-tabs>
@@ -707,7 +704,7 @@ onUnmounted(() => {
                 style="width: 110px"
                 @change="toDisk(currentDisk)"
               >
-                <a-select-option value="/">{{ t("TXT_CODE_28124988") }}</a-select-option>
+                <a-select-option value="/">{{ "程序根目录" }}</a-select-option>
                 <a-select-option v-for="disk in safeDisks" :key="disk" :value="disk">
                   {{ disk }}
                 </a-select-option>
@@ -738,10 +735,10 @@ onUnmounted(() => {
                   v-if="dTask.status === 0"
                   type="link"
                   size="small"
-                  :aria-label="t('TXT_CODE_a0451c97')"
+                  :aria-label="'取消'"
                   @click="stopDownloadFileFromUrl(dTask.taskId)"
                 >
-                  {{ t("TXT_CODE_a0451c97") }}
+                  {{ "取消" }}
                 </a-button>
               </div>
               <div class="flex-nowrap w-100">
@@ -769,7 +766,7 @@ onUnmounted(() => {
               style="color: #1677ff"
             >
               <a-spin />
-              {{ t("TXT_CODE_dd06dea2") + fileStatus?.instanceFileTask + t("TXT_CODE_3e959ce7") }}
+              {{ "当前有 " + fileStatus?.instanceFileTask + " 个压缩 / 解压任务正在运行中..." }}
             </p>
             <a-spin :spinning="spinning">
               <a-table
@@ -810,7 +807,7 @@ onUnmounted(() => {
                         <a-menu mode="vertical" :items="menuList(record as DataType)"></a-menu>
                       </template>
                       <a-button size="middle">
-                        {{ t("TXT_CODE_fe731dfc") }}
+                        {{ "操作" }}
                       </a-button>
                     </a-dropdown>
                     <div v-else class="row-actions">
@@ -820,10 +817,10 @@ onUnmounted(() => {
                         size="small"
                         @click="rowClickTable(record.name, record.type)"
                       >
-                        {{ t("TXT_CODE_FILE_QUICK_OPEN") }}
+                        {{ "进入" }}
                       </a-button>
                       <a-button v-else type="link" size="small" @click="editFile(record.name)">
-                        {{ t("TXT_CODE_ad207008") }}
+                        {{ "编辑" }}
                       </a-button>
                       <a-button
                         type="link"
@@ -831,7 +828,7 @@ onUnmounted(() => {
                         size="small"
                         @click="deleteFile(record.name)"
                       >
-                        {{ t("TXT_CODE_ecbd7449") }}
+                        {{ "删除" }}
                       </a-button>
                       <a-dropdown>
                         <template #overlay>
@@ -845,7 +842,7 @@ onUnmounted(() => {
                           size="small"
                           @click="oneSelected(record.name, record as DataType)"
                         >
-                          {{ t("TXT_CODE_FILE_MORE") }}
+                          {{ "更多" }}
                         </a-button>
                       </a-dropdown>
                     </div>
@@ -873,20 +870,20 @@ onUnmounted(() => {
       v-if="dialog.mode == ''"
       :ref="dialog.ref"
       v-model:value="dialog.value"
-      :placeholder="t('TXT_CODE_4ea93630')"
+      :placeholder="'请输入内容'"
     />
 
     <a-space v-if="dialog.mode == 'unzip'" direction="vertical" class="w-100">
-      <a-typography-title :level="5">{{ t("TXT_CODE_a6453188") }}</a-typography-title>
+      <a-typography-title :level="5">{{ "请选择解压模式" }}</a-typography-title>
       <a-radio-group v-model:value="dialog.unzipmode">
-        <a-radio-button value="0">{{ t("TXT_CODE_7907c99") }}</a-radio-button>
-        <a-radio-button value="1">{{ t("TXT_CODE_329fb904") }}</a-radio-button>
+        <a-radio-button value="0">{{ "解压到当前目录" }}</a-radio-button>
+        <a-radio-button value="1">{{ "解压到新文件夹" }}</a-radio-button>
       </a-radio-group>
 
       <a-input
         v-if="dialog.unzipmode == '1'"
         v-model:value="dialog.value"
-        :placeholder="t('TXT_CODE_377e5535')"
+        :placeholder="'请输入文件夹名'"
       />
     </a-space>
 
@@ -894,19 +891,19 @@ onUnmounted(() => {
       <a-input
         :ref="dialog.ref"
         v-model:value="dialog.value"
-        :placeholder="t('TXT_CODE_366bad15')"
+        :placeholder="'请输入压缩后的文件名'"
         addon-after=". zip"
       />
     </a-space>
 
     <a-space v-if="dialog.mode == 'unzip'" direction="vertical" class="w-100 mt-16">
-      <a-typography-title :level="5">{{ t("TXT_CODE_2841f4a") }}</a-typography-title>
-      <a-typography-text v-if="getCurrentLang() == 'zh_cn'" type="secondary">
-        {{ t("TXT_CODE_b278707d") }}
+      <a-typography-title :level="5">{{ "请选择压缩文件的格式" }}</a-typography-title>
+      <a-typography-text type="secondary">
+        {{ "在解压/压缩文件时发现文件名存在乱码现象时，可以修改此选项解决。" }}
         <br />
-        {{ t("TXT_CODE_48044fc2") }}
+        {{ "如果压缩包来源是中国大陆，一般可选 GBK;" }}
         <br />
-        {{ t("TXT_CODE_76a82338") }}
+        {{ "如果是来自台湾，香港地区，可以选择BIG5，如果来自其他地区可以选择 UTF-8。" }}
       </a-typography-text>
       <a-radio-group v-model:value="dialog.code">
         <a-radio-button value="utf-8">UTF-8</a-radio-button>
@@ -917,7 +914,7 @@ onUnmounted(() => {
 
     <a-space v-if="dialog.mode == 'zip'" direction="vertical" class="w-100 mt-16">
       <a-typography-text>
-        {{ t("TXT_CODE_92ebdc7f") }}
+        {{ "面板压缩后的 ZIP 文件，将全部以 UTF-8 编码打包，如需要进行解压操作，请选择 UTF-8 编码进行解压！" }}
       </a-typography-text>
     </a-space>
 
@@ -934,19 +931,19 @@ onUnmounted(() => {
                 <strong>{{ item.key }}</strong>
               </a-typography-text>
               <a-col class="mb-10 options">
-                <a-checkbox value="4">{{ t("TXT_CODE_798f592e") }}</a-checkbox>
+                <a-checkbox value="4">{{ "读取" }}</a-checkbox>
               </a-col>
               <a-col class="mb-10 options">
-                <a-checkbox value="2">{{ t("TXT_CODE_46c4e9ac") }}</a-checkbox>
+                <a-checkbox value="2">{{ "写入" }}</a-checkbox>
               </a-col>
               <a-col class="mb-10 options">
-                <a-checkbox value="1">{{ t("TXT_CODE_e97669d8") }}</a-checkbox>
+                <a-checkbox value="1">{{ "执行" }}</a-checkbox>
               </a-col>
             </a-row>
           </a-checkbox-group>
         </div>
         <a-checkbox v-model:checked="permission.deep" class="mt-15">
-          {{ t("TXT_CODE_74fd665e") }}
+          {{ "应用到子目录" }}
         </a-checkbox>
       </a-spin>
     </a-space>
@@ -962,12 +959,12 @@ onUnmounted(() => {
 
   <a-modal
     v-model:open="recycleBin.open"
-    :title="t('TXT_CODE_file.recycle.title')"
+    :title="'实例回收站'"
     :width="920"
     :footer="null"
   >
     <div class="recycle-bin-toolbar">
-      <p class="recycle-bin-note">{{ t("TXT_CODE_file.recycle.description") }}</p>
+      <p class="recycle-bin-note">{{ "本实例各目录中已删除的文件和文件夹会统一存放在此处。" }}</p>
     </div>
     <a-spin :spinning="recycleBin.loading || recycleBin.emptying">
       <a-table
@@ -980,7 +977,7 @@ onUnmounted(() => {
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'type'">
-            {{ t(`TXT_CODE_file.recycle.type.${record.type}`) }}
+            {{ ({ file: "文件", directory: "目录", link: "符号链接", other: "其他" } as Record<string, string>)[record.type] ?? "其他" }}
           </template>
           <template v-else-if="column.key === 'deletedAt'">
             {{ dayjs(record.deletedAt).format("YYYY-MM-DD HH:mm:ss") }}
@@ -996,13 +993,13 @@ onUnmounted(() => {
                 :disabled="recycleBin.loading || recycleBin.emptying"
                 @click="restoreRecycleItem(record as RecycleBinItem)"
               >
-                {{ t("TXT_CODE_file.recycle.restore") }}
+                {{ "恢复" }}
               </a-button>
             </div>
           </template>
         </template>
         <template #emptyText>
-          <span>{{ t("TXT_CODE_file.recycle.empty") }}</span>
+          <span>{{ "回收站为空" }}</span>
         </template>
       </a-table>
       <div class="recycle-bin-pagination" v-if="recycleBin.total > recycleBin.pageSize">

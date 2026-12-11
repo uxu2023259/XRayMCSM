@@ -13,7 +13,6 @@ import path from "path";
 import { v4 } from "uuid";
 import RedisStorage from "./app/common/storage/redis_storage";
 import Storage from "./app/common/storage/sys_storage";
-import { $t } from "./app/i18n";
 import { mountRouters } from "./app/index";
 import { preCheckMiddleware } from "./app/middleware/precheck";
 import { middleware as protocolMiddleware } from "./app/middleware/protocol";
@@ -49,20 +48,20 @@ function setupHttp(
   }
 
   httpServer.on("error", (err) => {
-    logger.error($t("TXT_CODE_app.httpSetupError"));
+    logger.error("HTTP/Socket 服务启动错误，可能是端口被占用，权限不足或网卡设备不可用。");
     logger.error(err);
     process.exit(1);
   });
 
   httpServer.listen(port, host);
   logger.info("==================================");
-  logger.info($t("TXT_CODE_app.panelStarted"));
-  logger.info($t("TXT_CODE_app.reference"));
-  let appHost = $t("TXT_CODE_app.host", { port });
+  logger.info("控制面板端已启动");
+  logger.info("项目参考: XRayMC");
+  let appHost = `访问地址: http://localhost:${port}`;
   if (ssl) appHost = appHost.replace("http", "https");
   logger.info(appHost);
-  logger.info($t("TXT_CODE_app.portTip", { port }));
-  logger.info($t("TXT_CODE_app.exitTip", { port }));
+  logger.info(`软件公网访问需开放端口 ${port} 与守护进程端口`);
+  logger.info("你可以使用 Ctrl+C 快捷键即可关闭程序");
   logger.info("==================================");
 
   if (os.platform() == "win32" && hasParams("--open")) {
@@ -72,8 +71,8 @@ function setupHttp(
 
 async function processExit() {
   try {
-    logger.warn($t("TXT_CODE_cea5dba1"));
-    logger.warn($t("TXT_CODE_b0aa2db9"));
+    logger.warn("程序已收到退出信号，正在准备关闭中...");
+    logger.warn("已关闭！");
   } catch (err) {
     logger.error(err);
   } finally {

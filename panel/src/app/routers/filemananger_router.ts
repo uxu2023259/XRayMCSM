@@ -1,7 +1,6 @@
 import Router from "@koa/router";
 import type Koa from "koa";
 import { ROLE } from "../entity/user";
-import { $t } from "../i18n";
 import { speedLimit } from "../middleware/limit";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
@@ -45,7 +44,7 @@ function getBatchFailureSummary(result: any) {
     : [];
   return failedItems
     .slice(0, 20)
-    .map((item: any) => `${item.target}: ${item.error || $t("TXT_CODE_6a365d01")}`)
+    .map((item: any) => `${item.target}: ${item.error || "操作失败"}`)
     .join("; ");
 }
 
@@ -58,14 +57,14 @@ router.use(async (ctx, next) => {
   const userUuid = getUserUuid(ctx);
   if (systemConfig?.canFileManager === false && getUserPermission(ctx) < 10) {
     ctx.status = 403;
-    ctx.body = new Error($t("TXT_CODE_router.file.off"));
+    ctx.body = new Error("管理员已限制普通用户使用文件管理功能");
     return;
   }
   if (isHaveInstanceByUuid(userUuid, daemonId, instanceUuid)) {
     await next();
   } else {
     ctx.status = 403;
-    ctx.body = $t("TXT_CODE_permission.forbiddenInstance");
+    ctx.body = "[Forbidden] [中间件] 参数不正确或非法访问实例";
   }
 });
 
@@ -222,7 +221,7 @@ router.post("/recycle-bin/all/empty", permission({ level: ROLE.ADMIN }), async (
           type: "instance_file_delete",
           daemonId,
           instanceUuid: source.uuid,
-          action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+          action: "清空回收站",
           detail: result ? `永久删除 ${result.removed} 项，失败 ${result.failed} 项` : "清空结果未确认",
           file: "回收站",
           success: result?.failed === 0,
@@ -251,8 +250,8 @@ router.post(
         type: "instance_file_restore",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileRestore"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: result.path }),
+        action: "恢复文件",
+        detail: `路径：${result.path}`,
         file: result.path,
         success: true
       });
@@ -264,8 +263,8 @@ router.post(
         type: "instance_file_restore",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileRestore"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: id }),
+        action: "恢复文件",
+        detail: `路径：${id}`,
         file: id,
         success: false,
         level: "error",
@@ -299,7 +298,7 @@ router.post(
         type: "instance_file_delete",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+        action: "清空回收站",
         detail: `共 ${result.total} 项，永久删除 ${result.removed} 项，失败 ${result.failed} 项`,
         file: "回收站",
         success: result.failed === 0,
@@ -312,7 +311,7 @@ router.post(
         type: "instance_file_delete",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileRecycleBinEmpty"),
+        action: "清空回收站",
         detail: "清空回收站请求失败",
         file: "回收站",
         success: false,
@@ -348,14 +347,10 @@ router.put(
         type: "instance_file_chmod",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileChmod"),
-        detail: $t("TXT_CODE_operation_logger.fileChmodDetail", {
-          target,
-          chmod,
-          deep: deep
-            ? $t("TXT_CODE_operation_logger.yes")
-            : $t("TXT_CODE_operation_logger.no")
-        }),
+        action: "修改文件权限",
+        detail: `路径：${target}；权限值：${chmod}；递归处理：${deep
+            ? "是"
+            : "否"}`,
         file: target,
         chmod,
         deep,
@@ -371,14 +366,10 @@ router.put(
         type: "instance_file_chmod",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileChmod"),
-        detail: $t("TXT_CODE_operation_logger.fileChmodDetail", {
-          target,
-          chmod,
-          deep: deep
-            ? $t("TXT_CODE_operation_logger.yes")
-            : $t("TXT_CODE_operation_logger.no")
-        }),
+        action: "修改文件权限",
+        detail: `路径：${target}；权限值：${chmod}；递归处理：${deep
+            ? "是"
+            : "否"}`,
         file: target,
         chmod,
         deep,
@@ -420,14 +411,10 @@ router.put(
         type: "instance_file_chmod_batch",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileChmodBatch"),
-        detail: $t("TXT_CODE_operation_logger.fileChmodBatchDetail", {
-          targets: stringifyPathList(targets),
-          chmod,
-          deep: deep
-            ? $t("TXT_CODE_operation_logger.yes")
-            : $t("TXT_CODE_operation_logger.no")
-        }),
+        action: "批量修改文件权限",
+        detail: `路径：${stringifyPathList(targets)}；权限值：${chmod}；递归处理：${deep
+            ? "是"
+            : "否"}`,
         file: targets,
         chmod,
         deep,
@@ -445,14 +432,10 @@ router.put(
         type: "instance_file_chmod_batch",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileChmodBatch"),
-        detail: $t("TXT_CODE_operation_logger.fileChmodBatchDetail", {
-          targets: stringifyPathList(targets),
-          chmod,
-          deep: deep
-            ? $t("TXT_CODE_operation_logger.yes")
-            : $t("TXT_CODE_operation_logger.no")
-        }),
+        action: "批量修改文件权限",
+        detail: `路径：${stringifyPathList(targets)}；权限值：${chmod}；递归处理：${deep
+            ? "是"
+            : "否"}`,
         file: targets,
         chmod,
         deep,
@@ -482,8 +465,8 @@ router.post(
         type: "instance_file_touch",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileTouch"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        action: "新建文件",
+        detail: `路径：${target}`,
         file: target,
         success: true
       });
@@ -495,8 +478,8 @@ router.post(
         type: "instance_file_touch",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileTouch"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        action: "新建文件",
+        detail: `路径：${target}`,
         file: target,
         success: false,
         level: "error",
@@ -524,8 +507,8 @@ router.post(
         type: "instance_file_mkdir",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileMkdir"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        action: "新建文件夹",
+        detail: `路径：${target}`,
         file: target,
         success: true
       });
@@ -537,8 +520,8 @@ router.post(
         type: "instance_file_mkdir",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileMkdir"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target }),
+        action: "新建文件夹",
+        detail: `路径：${target}`,
         file: target,
         success: false,
         level: "error",
@@ -572,11 +555,8 @@ router.put(
         type: "instance_file_update",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileUpdate"),
-        detail: $t("TXT_CODE_operation_logger.fileUpdateDetail", {
-          target,
-          size: typeof text === "string" ? text.length : 0
-        }),
+        action: "编辑并保存文件",
+        detail: `路径：${target}；保存内容长度：${typeof text === "string" ? text.length : 0} 字符（未记录文件内容）`,
         file: target,
         size: typeof text === "string" ? text.length : undefined,
         success: true
@@ -590,11 +570,8 @@ router.put(
         type: "instance_file_update",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileUpdate"),
-        detail: $t("TXT_CODE_operation_logger.fileUpdateDetail", {
-          target,
-          size: typeof text === "string" ? text.length : 0
-        }),
+        action: "编辑并保存文件",
+        detail: `路径：${target}；保存内容长度：${typeof text === "string" ? text.length : 0} 字符（未记录文件内容）`,
         file: target,
         size: typeof text === "string" ? text.length : undefined,
         success: false,
@@ -623,10 +600,8 @@ router.post(
         type: "instance_file_copy",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileCopy"),
-        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
-          targets: stringifyPathPairs(targets)
-        }),
+        action: "复制文件或文件夹",
+        detail: `源路径与目标路径：${stringifyPathPairs(targets)}`,
         file: stringifyPathPairs(targets),
         success: isBatchOperationSuccessful(result),
         level: isBatchOperationSuccessful(result) ? "info" : "warning",
@@ -640,10 +615,8 @@ router.post(
         type: "instance_file_copy",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileCopy"),
-        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
-          targets: stringifyPathPairs(targets)
-        }),
+        action: "复制文件或文件夹",
+        detail: `源路径与目标路径：${stringifyPathPairs(targets)}`,
         file: stringifyPathPairs(targets),
         success: false,
         level: "error",
@@ -669,7 +642,7 @@ router.post(
       const fileName = String(ctx.request.body.file_name);
 
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
 
       const downloadId = timeUuid();
       ctx.body = downloadId;
@@ -678,11 +651,8 @@ router.post(
         type: "instance_file_download_from_url",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrl"),
-        detail: $t("TXT_CODE_operation_logger.fileDownloadFromUrlDetail", {
-          url,
-          fileName
-        }),
+        action: "从 URL 下载文件",
+        detail: `来源 URL：${url}；保存路径：${fileName}`,
         file: fileName,
         url,
         fileName,
@@ -703,11 +673,8 @@ router.post(
         type: "instance_file_download_from_url",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrl"),
-        detail: $t("TXT_CODE_operation_logger.fileDownloadFromUrlDetail", {
-          url,
-          fileName
-        }),
+        action: "从 URL 下载文件",
+        detail: `来源 URL：${url}；保存路径：${fileName}`,
         file: fileName,
         url,
         fileName,
@@ -734,7 +701,7 @@ router.post(
       const taskId = String(ctx.request.body.taskId);
 
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
 
       const result = await new RemoteRequest(remoteService).request("file/download_from_url_stop", {
         taskId,
@@ -744,8 +711,8 @@ router.post(
         type: "instance_file_download_from_url_stop",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrlStop"),
-        detail: $t("TXT_CODE_operation_logger.fileDownloadStopDetail", { taskId }),
+        action: "停止 URL 下载任务",
+        detail: `任务 ID：${taskId}`,
         taskId,
         success: true
       });
@@ -757,8 +724,8 @@ router.post(
         type: "instance_file_download_from_url_stop",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownloadFromUrlStop"),
-        detail: $t("TXT_CODE_operation_logger.fileDownloadStopDetail", { taskId }),
+        action: "停止 URL 下载任务",
+        detail: `任务 ID：${taskId}`,
         taskId,
         success: false,
         level: "error",
@@ -786,10 +753,8 @@ router.put(
         type: "instance_file_move",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileMove"),
-        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
-          targets: stringifyPathPairs(targets)
-        }),
+        action: "移动或重命名文件",
+        detail: `源路径与目标路径：${stringifyPathPairs(targets)}`,
         file: stringifyPathPairs(targets),
         success: isBatchOperationSuccessful(result),
         level: isBatchOperationSuccessful(result) ? "info" : "warning",
@@ -803,10 +768,8 @@ router.put(
         type: "instance_file_move",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileMove"),
-        detail: $t("TXT_CODE_operation_logger.filePairsDetail", {
-          targets: stringifyPathPairs(targets)
-        }),
+        action: "移动或重命名文件",
+        detail: `源路径与目标路径：${stringifyPathPairs(targets)}`,
         file: stringifyPathPairs(targets),
         success: false,
         level: "error",
@@ -834,10 +797,8 @@ router.delete(
         type: "instance_file_delete",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDelete"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetsDetail", {
-          targets: stringifyPathList(targets)
-        }),
+        action: "删除文件或文件夹",
+        detail: `路径：${stringifyPathList(targets)}`,
         file: Array.isArray(targets) ? targets.map((target) => String(target)) : stringifyPath(targets),
         success: isBatchOperationSuccessful(result),
         level: isBatchOperationSuccessful(result) ? "warning" : "error",
@@ -851,10 +812,8 @@ router.delete(
         type: "instance_file_delete",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDelete"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetsDetail", {
-          targets: stringifyPathList(targets)
-        }),
+        action: "删除文件或文件夹",
+        detail: `路径：${stringifyPathList(targets)}`,
         file: Array.isArray(targets) ? targets.map((target) => String(target)) : stringifyPath(targets),
         success: false,
         level: "error",
@@ -893,18 +852,14 @@ router.post(
       );
       const isCompress = type === 1;
       const action = isCompress
-        ? $t("TXT_CODE_operation_logger.actionFileCompress")
-        : $t("TXT_CODE_operation_logger.actionFileUnzip");
+        ? "压缩文件或文件夹"
+        : "解压文件";
       logInstanceFileOperation(ctx, {
         type: isCompress ? "instance_file_compress" : "instance_file_unzip",
         daemonId,
         instanceUuid,
         action,
-        detail: $t("TXT_CODE_operation_logger.fileCompressDetail", {
-          source,
-          targets: stringifyPathList(targets),
-          code
-        }),
+        detail: `源路径：${source}；目标路径：${stringifyPathList(targets)}；编码：${code}`,
         file: stringifyPathList(targets),
         source,
         success: true
@@ -918,18 +873,14 @@ router.post(
       const code = String(ctx.request.body?.code || "");
       const isCompress = type === 1;
       const action = isCompress
-        ? $t("TXT_CODE_operation_logger.actionFileCompress")
-        : $t("TXT_CODE_operation_logger.actionFileUnzip");
+        ? "压缩文件或文件夹"
+        : "解压文件";
       logInstanceFileOperation(ctx, {
         type: isCompress ? "instance_file_compress" : "instance_file_unzip",
         daemonId,
         instanceUuid,
         action,
-        detail: $t("TXT_CODE_operation_logger.fileCompressDetail", {
-          source,
-          targets: stringifyPathList(targets),
-          code
-        }),
+        detail: `源路径：${source}；目标路径：${stringifyPathList(targets)}；编码：${code}`,
         file: stringifyPathList(targets),
         source,
         success: false,
@@ -951,7 +902,7 @@ router.all(
       const { daemonId, instanceUuid } = getFileIds(ctx);
       const fileName = String(ctx.query.file_name);
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
       const addr = remoteService.config.fullAddr;
       const remoteMappings = remoteService.config.getConvertedRemoteMappings();
       const password = timeUuid();
@@ -967,8 +918,8 @@ router.all(
         type: "instance_file_download",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownload"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: fileName }),
+        action: "申请下载文件",
+        detail: `路径：${fileName}`,
         file: fileName,
         success: true
       });
@@ -984,8 +935,8 @@ router.all(
         type: "instance_file_download",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileDownload"),
-        detail: $t("TXT_CODE_operation_logger.fileTargetDetail", { target: fileName }),
+        action: "申请下载文件",
+        detail: `路径：${fileName}`,
         file: fileName,
         success: false,
         level: "error",
@@ -1005,7 +956,7 @@ router.all(
       const { daemonId, instanceUuid } = getFileIds(ctx);
       const uploadDir = String(ctx.query.upload_dir);
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId);
-      if (!remoteService) throw new Error($t("TXT_CODE_dd559000") + ` Daemon ID: ${daemonId}`);
+      if (!remoteService) throw new Error("无法找到具有对应daemon ID的远程节点！" + ` Daemon ID: ${daemonId}`);
       const addr = remoteService.config.fullAddr;
       const remoteMappings = remoteService.config.getConvertedRemoteMappings();
       const password = timeUuid();
@@ -1021,8 +972,8 @@ router.all(
         type: "instance_file_upload",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileUpload"),
-        detail: $t("TXT_CODE_operation_logger.fileUploadDetail", { uploadDir }),
+        action: "申请上传文件",
+        detail: `上传目录：${uploadDir}（实际文件内容由浏览器直连节点上传，此处记录申请上传凭证的目录）`,
         file: uploadDir,
         uploadDir,
         success: true
@@ -1039,8 +990,8 @@ router.all(
         type: "instance_file_upload",
         daemonId,
         instanceUuid,
-        action: $t("TXT_CODE_operation_logger.actionFileUpload"),
-        detail: $t("TXT_CODE_operation_logger.fileUploadDetail", { uploadDir }),
+        action: "申请上传文件",
+        detail: `上传目录：${uploadDir}（实际文件内容由浏览器直连节点上传，此处记录申请上传凭证的目录）`,
         file: uploadDir,
         uploadDir,
         success: false,

@@ -2,7 +2,6 @@ import fs from "fs-extra";
 import { constants as fsConstants } from "fs";
 import path from "path";
 import type Instance from "../entity/instance/instance";
-import { $t } from "../i18n";
 import { getLinuxSystemId } from "./system_user";
 
 export interface FileOwnership {
@@ -21,7 +20,7 @@ function isInside(root: string, target: string): boolean {
 function parseId(value: string, label: string): number {
   const id = Number(value);
   if (!Number.isSafeInteger(id) || id < 0 || id >= 0xffffffff) {
-    throw new Error($t("TXT_CODE_file_ownership.invalidId", { label }));
+    throw new Error(`实例 runAs 设置中的 ${label} 无效`);
   }
   return id;
 }
@@ -62,7 +61,7 @@ export async function syncPathOwnershipWithinRoot(
   const rootPath = path.resolve(workspaceRoot);
   const targetPath = path.resolve(target);
   if (!isInside(rootPath, targetPath)) {
-    throw new Error($t("TXT_CODE_file_ownership.invalidTarget"));
+    throw new Error("访问被拒绝：无效的所有权目标");
   }
 
   const rootRealPath = await fs.realpath(rootPath);
@@ -70,7 +69,7 @@ export async function syncPathOwnershipWithinRoot(
   const pathToValidate = targetInfo.isSymbolicLink() ? path.dirname(targetPath) : targetPath;
   const targetRealPath = await fs.realpath(pathToValidate);
   if (!isInside(rootRealPath, targetRealPath)) {
-    throw new Error($t("TXT_CODE_file_ownership.outsideWorkspace"));
+    throw new Error("访问被拒绝：所有权目标超出实例工作目录");
   }
 
   // Node cannot safely chown a symlink through a directory descriptor. Its owner
@@ -86,7 +85,7 @@ export async function syncPathOwnershipWithinRoot(
   try {
     const openedInfo = await fs.fstat(fd);
     if (openedInfo.dev !== targetInfo.dev || openedInfo.ino !== targetInfo.ino) {
-      throw new Error($t("TXT_CODE_file_ownership.targetChanged"));
+      throw new Error("访问被拒绝：所有权目标在验证过程中发生变化");
     }
     await fs.fchown(fd, ownership.uid, ownership.gid);
   } finally {

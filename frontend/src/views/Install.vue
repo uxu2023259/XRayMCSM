@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CardPanel from "@/components/CardPanel.vue";
 import { useAppRouters } from "@/hooks/useAppRouters";
-import { t } from "@/lang/i18n";
 import { panelInstall } from "@/services/apis";
 import { useAppStateStore } from "@/stores/useAppStateStore";
 import { reportErrorMsg } from "@/tools/validator";
@@ -57,11 +56,11 @@ const toOverview = () => {
       <template #body>
         <a-typography>
           <a-typography-title :level="3">
-            {{ t("TXT_CODE_00000001") }}
+            {{ "欢迎使用 XRayMC 管理面板" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text>
-              {{ t("TXT_CODE_81d7e7c5") }}
+              {{ "开源，分布式，开箱即用，支持 Minecraft 游戏服务端和所有控制台程序的管理面板" }}
             </a-typography-text>
           </a-typography-paragraph>
         </a-typography>
@@ -72,7 +71,7 @@ const toOverview = () => {
           type="primary"
           size="large"
         >
-          {{ t("TXT_CODE_3371000d") }}
+          {{ "面板已安装，不可重复安装" }}
         </a-button>
         <a-button
           v-else
@@ -82,7 +81,7 @@ const toOverview = () => {
           style="min-width: 160px; height: 48px; font-size: 16px"
           @click="step = 2"
         >
-          {{ t("TXT_CODE_351aaf7") }}
+          {{ "开始使用" }}
         </a-button>
       </template>
     </CardPanel>
@@ -92,23 +91,23 @@ const toOverview = () => {
       <template #body>
         <a-typography>
           <a-typography-title :level="3">
-            {{ t("TXT_CODE_f880b5ad") }}
+            {{ "创建一个访问面板的管理员账号" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text>
-              {{ t("TXT_CODE_3a056dc8") }}
+              {{ "用户名支持任何语言，请务必保证您的密码安全。" }}
             </a-typography-text>
           </a-typography-paragraph>
         </a-typography>
         <a-form ref="formRef" :model="formData" :label-col="{ span: 4 }" autocomplete="off">
           <a-form-item
             name="username"
-            :rules="[{ required: true, message: t('TXT_CODE_2695488c') }]"
+            :rules="[{ required: true, message: '请输入用户名' }]"
           >
             <a-input
               v-model:value="formData.username"
               autocomplete="off"
-              :placeholder="t('TXT_CODE_eb9fcdad')"
+              :placeholder="'用户名'"
             />
           </a-form-item>
 
@@ -118,7 +117,7 @@ const toOverview = () => {
               {
                 required: true,
                 pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{9,36}$/,
-                message: t('TXT_CODE_ad533c70')
+                message: '密码必须是 9 到 36 个字符，并且包含大小写字母和数字'
               }
             ]"
           >
@@ -126,13 +125,13 @@ const toOverview = () => {
               :visibility-toggle="false"
               v-model:value="formData.password"
               autocomplete="off"
-              :placeholder="t('TXT_CODE_551b0348')"
+              :placeholder="'密码'"
             />
           </a-form-item>
 
           <a-form-item :wrapper-col="{ span: 16 }">
             <a-button :loading="installLoading" type="primary" @click="createUser">
-              {{ t("TXT_CODE_11d5caea") }}
+              {{ "创建账号" }}
             </a-button>
           </a-form-item>
         </a-form>
@@ -144,20 +143,20 @@ const toOverview = () => {
       <template #body>
         <a-typography>
           <a-typography-title :level="3">
-            {{ t("TXT_CODE_97be50a8") }}
+            {{ "大功告成！" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text>
-              {{ t("TXT_CODE_cd923ade") }}
+              {{ "最后，您是第一次使用此软件吗？" }}
             </a-typography-text>
           </a-typography-paragraph>
         </a-typography>
         <div class="final-btn" @click="toOverview">
           <a-typography-title :level="5">
-            {{ t("TXT_CODE_b69550bf") }}
+            {{ "老用户" }}
           </a-typography-title>
           <a-typography-text>
-            {{ t("TXT_CODE_95df80df") }}
+            {{ "以更专业化的界面供你使用。" }}
           </a-typography-text>
         </div>
       </template>

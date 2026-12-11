@@ -1,7 +1,6 @@
 import { openLoadingDialog, useImageViewerDialog } from "@/components/fc";
 import OverwriteFilesPopUpContent from "@/components/OverwriteFilesPopUpContent.vue";
 
-import { t } from "@/lang/i18n";
 import {
   addFolder as addFolderApi,
   changePermission as changePermissionApi,
@@ -123,7 +122,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
       closable: false
     });
     activeTab.value = key;
-    currentDisk.value = t("TXT_CODE_28124988");
+    currentDisk.value = "程序根目录";
     handleChangeTab(key);
   };
 
@@ -169,7 +168,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   const onEditTabs = (targetKey: MouseEvent | Key | KeyboardEvent, action: "remove" | "add") => {
     if (action === "add") {
       if (currentTabs.value.length >= 10) {
-        message.warning(t("TXT_CODE_22042570"));
+        message.warning("最多同时打开10个选项卡，请关闭其他选项卡后再打开！");
         return;
       }
       const path = "/";
@@ -182,7 +181,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         pushedTime: Date.now()
       });
       activeTab.value = key;
-      currentDisk.value = t("TXT_CODE_28124988");
+      currentDisk.value = "程序根目录";
       handleChangeTab(key);
     } else {
       handleRemoveTab(targetKey as string);
@@ -205,7 +204,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         });
       });
     } else {
-      currentDisk.value = t("TXT_CODE_28124988");
+      currentDisk.value = "程序根目录";
       breadcrumbPaths.forEach((p) => {
         breadcrumbs.push({
           path: p,
@@ -309,7 +308,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           dialog.value.mode != "unzip" &&
           dialog.value.mode != "permission"
         ) {
-          return reportErrorMsg(t("TXT_CODE_4ea93630"));
+          return reportErrorMsg("请输入内容");
         }
         resolve(dialog.value.value);
         dialog.value.show = false;
@@ -377,14 +376,14 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
 
   const reloadList = async () => {
     await getFileList();
-    return message.success(t("TXT_CODE_8ccb5428"));
+    return message.success("刷新文件列表成功");
   };
 
   const touchFile = async (dir?: boolean) => {
     clearSelected();
     const dirname = dir
-      ? await openDialog(t("TXT_CODE_6215388a"), t("TXT_CODE_1b450b79"))
-      : await openDialog(t("TXT_CODE_791c73e9"), t("TXT_CODE_59cb16ff"));
+      ? await openDialog("新建目录", "请输入目录名称")
+      : await openDialog("新建文件", "请输入文件名");
     const execute = dir ? addFolderApi().execute : touchFileApi().execute;
 
     try {
@@ -397,7 +396,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         }
       });
       await getFileList();
-      message.success(t("TXT_CODE_d28c05df"));
+      message.success("创建成功");
     } catch (error: any) {
       return reportErrorMsg(error.message);
     }
@@ -411,19 +410,19 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
       };
     } else {
       if (!selectionData.value || selectionData.value.length === 0)
-        return reportErrorMsg(t("TXT_CODE_b152cd75"));
+        return reportErrorMsg("请先选择文件");
       clipboard.value = {
         type,
         value: getSelectedPaths()
       };
     }
-    message.success(t("TXT_CODE_25cb04bb"));
+    message.success("已保存至剪切板");
     clearSelected();
   };
 
   const paste = async () => {
     if (!clipboard?.value?.type || !clipboard.value.value)
-      return reportErrorMsg(t("TXT_CODE_b152cd75"));
+      return reportErrorMsg("请先选择文件");
     const api = clipboard.value.type == "copy" ? copyFileApi() : moveFileApi();
     const { state: resultState, execute } = api;
     const pairs = clipboard.value.value.map((source) => [
@@ -441,7 +440,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
       });
       const result = resultState.value;
       if (!result || !Array.isArray(result.results))
-        throw new Error(t("TXT_CODE_file.recycle.unsupportedBatchResult"));
+        throw new Error("服务器返回了无法识别的批量操作结果。");
       await getFileList();
       const failures = result.results.filter((item) => !item.success);
       if (failures.length > 0) {
@@ -449,14 +448,11 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           .filter(([source, destination]) => failures.some((item) => item.target === `${source} -> ${destination}`))
           .map(([source]) => source);
         message.warning(
-          t("TXT_CODE_file.recycle.partialTransfer", {
-            success: result.success,
-            failed: result.failed
-          })
+          `部分操作成功：成功 ${result.success} 项，失败 ${result.failed} 项。`
         );
         Modal.error({
           icon: null,
-          title: t("TXT_CODE_file.recycle.transferFailedTitle"),
+          title: "部分文件操作失败",
           content: createVNode("ul", { class: "file-delete-confirm-list" }, [
             ...failures.map((item) =>
               createVNode("li", { title: item.target }, `${item.target}: ${item.error || ""}`)
@@ -464,7 +460,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           ])
         });
       } else {
-        message.success(t("TXT_CODE_93d4b66a"));
+        message.success("文件操作任务开始，如果文件数量过多，则需要一定时间");
         clearSelected();
         clipboard.value.value = [];
       }
@@ -475,7 +471,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   };
 
   const resetName = async (file: string) => {
-    const newname = await openDialog(t("TXT_CODE_c83551f5"), t("TXT_CODE_a5830778"), file);
+    const newname = await openDialog("重命名", "请输入新名称", file);
     try {
       const { execute } = moveFileApi();
       await execute({
@@ -486,7 +482,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           targets: [[joinCurrentPath(file), joinCurrentPath(newname)]]
         }
       });
-      message.success(t("TXT_CODE_5b990e2e"));
+      message.success("重命名成功");
       await getFileList();
     } catch (error: any) {
       return error.message;
@@ -496,7 +492,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   const deleteFile = async (file?: string) => {
     const { state: resultState, execute } = deleteFileApi();
     const useDeleteFileApi = async (files: string[]) => {
-      if (files.length === 0) return reportErrorMsg(t("TXT_CODE_f41ad30a"));
+      if (files.length === 0) return reportErrorMsg("请选择要删除的内容");
       try {
         await execute({
           params: {
@@ -508,7 +504,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         });
         const result = resultState.value;
         if (!result || !Array.isArray(result.results))
-          throw new Error(t("TXT_CODE_file.recycle.unsupportedBatchResult"));
+          throw new Error("服务器返回了无法识别的批量操作结果。");
 
         const succeeded = Number(result.success) || 0;
         const failures = result.results.filter((item) => !item.success);
@@ -518,14 +514,11 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         }
         if (failures.length > 0) {
           message.warning(
-            t("TXT_CODE_file.recycle.partialDelete", {
-              success: succeeded,
-              failed: failures.length
-            })
+            `部分项目已移入回收站：成功 ${succeeded} 项，失败 ${failures.length} 项。`
           );
           Modal.error({
             icon: null,
-            title: t("TXT_CODE_file.recycle.failedTitle"),
+            title: "移入回收站失败",
             content: createVNode("ul", { class: "file-delete-confirm-list" }, [
               ...failures.map((item) =>
                 createVNode("li", { title: item.target }, `${item.target}: ${item.error || ""}`)
@@ -533,7 +526,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
             ])
           });
         } else {
-          message.success(t("TXT_CODE_file.recycle.deletedCount", { count: succeeded }));
+          message.success(`已将 ${succeeded} 项移入回收站。`);
         }
       } catch (error: any) {
         reportErrorMsg(error.message);
@@ -542,14 +535,12 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
 
     const files = getSingleOrSelectedPaths(file);
     Modal.confirm({
-      title: t("TXT_CODE_file.recycle.confirmTitle"),
+      title: "确认移入回收站？",
       content: createVNode("div", { class: "file-delete-confirmation" }, [
         createVNode(
           "p",
           { class: "file-delete-confirm-warning" },
-          t(files.length > 1 ? "TXT_CODE_file.recycle.multiWarning" : "TXT_CODE_file.recycle.singleWarning", {
-            count: files.length
-          })
+          `将删除所选的 ${files.length} 项，并移入回收站。`
         ),
         createVNode(
           "ul",
@@ -561,8 +552,8 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         await useDeleteFileApi(files);
       },
       okType: "danger",
-      okText: t("TXT_CODE_file.recycle.moveToBin"),
-      cancelText: t("TXT_CODE_file.recycle.cancel")
+      okText: "移入回收站",
+      cancelText: "取消"
     });
     return;
   };
@@ -579,7 +570,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         }
       });
       const result = resultState.value;
-      if (!result) throw new Error(t("TXT_CODE_6a365d01"));
+      if (!result) throw new Error("操作失败");
       recycleBin.items = result.items;
       recycleBin.total = result.total;
       return result;
@@ -613,7 +604,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         params: { ...getInstanceParams() },
         data: { id: item.id }
       });
-      message.success(t("TXT_CODE_file.recycle.restored", { path: item.path }));
+      message.success(`已恢复：${item.path}`);
       await reloadRecycleBin();
       await getFileList();
     } catch (error: any) {
@@ -626,14 +617,14 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
 
     const itemCount = recycleBin.total;
     Modal.confirm({
-      title: t("TXT_CODE_file.recycle.emptyConfirmTitle"),
+      title: "确认永久清空回收站？",
       content: createVNode("div", { class: "file-delete-confirmation" }, [
         createVNode(
           "p",
           { class: "file-delete-confirm-warning" },
-          t("TXT_CODE_file.recycle.emptyConfirmMessage", { count: itemCount })
+          `将永久删除当前实例回收站中的全部 ${itemCount} 项，包含此实例各目录下已删除的文件和文件夹。`
         ),
-        createVNode("p", null, t("TXT_CODE_file.recycle.emptyIrreversible"))
+        createVNode("p", null, "此操作无法撤销。")
       ]),
       async onOk() {
         recycleBin.emptying = true;
@@ -648,14 +639,10 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           recycleBin.page = 0;
           if (result.failed > 0) {
             message.error(
-              t("TXT_CODE_file.recycle.emptyPartial", {
-                removed: result.removed,
-                total: result.total,
-                failed: result.failed
-              })
+              `回收站未能完全清空：已永久删除 ${result.removed}/${result.total} 项，${result.failed} 项删除失败，可重试。`
             );
           } else {
-            message.success(t("TXT_CODE_file.recycle.emptySuccess", { count: result.removed }));
+            message.success(`已永久删除 ${result.removed} 项回收内容。`);
           }
         } catch (error: any) {
           refreshAfterOperation = true;
@@ -669,20 +656,20 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         }
       },
       okType: "danger",
-      okText: t("TXT_CODE_file.recycle.emptyConfirmAction"),
-      cancelText: t("TXT_CODE_file.recycle.cancel")
+      okText: "永久删除",
+      cancelText: "取消"
     });
   };
 
   const zipFile = async () => {
     if (!selectionData.value || selectionData.value.length === 0)
-      return reportErrorMsg(t("TXT_CODE_b152cd75"));
-    const filename = await openDialog(t("TXT_CODE_f8a15a94"), t("TXT_CODE_366bad15"), "", "zip");
+      return reportErrorMsg("请先选择文件");
+    const filename = await openDialog("压缩文件", "请输入压缩后的文件名", "", "zip");
     const { execute } = compressFileApi();
     const loadingDialog = await openLoadingDialog(
-      t("TXT_CODE_b3825da"),
-      t("TXT_CODE_ba027d6c"),
-      t("TXT_CODE_e1070b52")
+      "处理中..",
+      "正在压缩文件，请耐心等待...",
+      "我们正在全力处理文件中！"
     );
     try {
       await execute({
@@ -696,10 +683,10 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           targets: getSelectedPaths()
         }
       });
-      message.success(t("TXT_CODE_c3a933d3"));
+      message.success("任务执行完毕！");
       await getFileList();
     } catch (error: any) {
-      message.error(t("TXT_CODE_dba9bf61"));
+      message.error("压缩任务执行失败！");
       reportErrorMsg(error.message);
     } finally {
       loadingDialog.cancel();
@@ -707,12 +694,12 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   };
 
   const unzipFile = async (name: string) => {
-    const dirname = await openDialog(t("TXT_CODE_7669fd3f"), "", "", "unzip");
+    const dirname = await openDialog("解压文件", "", "", "unzip");
     const { execute } = compressFileApi();
     const loadingDialog = await openLoadingDialog(
-      t("TXT_CODE_b3825da"),
-      t("TXT_CODE_b82225c3"),
-      t("TXT_CODE_6f038f25")
+      "处理中..",
+      "正在解压文件，请耐心等待...",
+      "我们正在全力处理文件！"
     );
     try {
       await execute({
@@ -726,10 +713,10 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           targets: dialog.value.unzipmode == "0" ? currentPath.value : joinCurrentPath(dirname)
         }
       });
-      message.success(t("TXT_CODE_c3a933d3"));
+      message.success("任务执行完毕！");
       await getFileList();
     } catch (error: any) {
-      message.error(t("TXT_CODE_26d7316f"));
+      message.error("解压任务执行失败！");
       reportErrorMsg(error.message);
     } finally {
       loadingDialog.cancel();
@@ -811,7 +798,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     const action = ref("skip");
     const keep = await new Promise<boolean>((onComplete) => {
       Modal.confirm({
-        title: t("TXT_CODE_99ca8563"),
+        title: "文件冲突",
         content: createVNode(OverwriteFilesPopUpContent, {
           count: conflictCount,
           fileName: fileName,
@@ -888,7 +875,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
               file_name: f.file.name
             }
           });
-          if (!missionCfg.value) throw new Error(t("TXT_CODE_e8ce38c2"));
+          if (!missionCfg.value) throw new Error("获取上传地址失败");
 
           const addr = parseForwardAddress(getFileConfigAddr(missionCfg.value), "http");
           uploadService.append(
@@ -937,7 +924,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         const zipKey = `zip_${folderName}`;
 
         message.loading({
-          content: t("TXT_CODE_b3825da"),
+          content: "处理中..",
           key: zipKey
         });
 
@@ -949,14 +936,12 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         // prevent files from being too large causing excessive memory usage in the browser
         if (totalSize > MAX_FOLDER_SIZE) {
           return message.error(
-            t("TXT_CODE_upload_folder_too_large", {
-              size: convertFileSize(MAX_FOLDER_SIZE.toString())
-            })
+            `文件夹过大（超过 ${convertFileSize(MAX_FOLDER_SIZE.toString())}），请手动压缩后上传。`
           );
         }
 
         message.loading({
-          content: t("TXT_CODE_ba027d6c"),
+          content: "正在压缩文件，请耐心等待...",
           key: zipKey
         });
 
@@ -973,7 +958,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           }
         });
 
-        if (!res.value) throw new Error(t("TXT_CODE_e8ce38c2"));
+        if (!res.value) throw new Error("获取上传地址失败");
 
         const addr = parseForwardAddress(getFileConfigAddr(res.value), "http");
 
@@ -984,7 +969,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           deleteAfterUnzip: true
         });
 
-        message.loading({ content: t("TXT_CODE_b82225c3"), key: zipKey });
+        message.loading({ content: "正在解压文件，请耐心等待...", key: zipKey });
       } catch (error: any) {
         reportErrorMsg(error.message);
       } finally {
@@ -994,11 +979,11 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
 
     if (hasConflict) {
       Modal.confirm({
-        title: t("TXT_CODE_99ca8563"),
-        content: t("TXT_CODE_58a55f17", { name: folderName }),
+        title: "文件冲突",
+        content: `文件 ${folderName} 已经在目录中存在`,
         onOk: () => { startUpload(); },
-        okText: t("TXT_CODE_5bf41818"),
-        cancelText: t("TXT_CODE_518528d0")
+        okText: "覆盖",
+        cancelText: "跳过"
       });
     } else {
       await startUpload();
@@ -1080,18 +1065,18 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
   };
 
   const downloadFromUrl = async (downloadConfig: DownloadFileConfigItem) => {
-    if (!downloadConfig.url) throw new Error(t("TXT_CODE_f3031262"));
-    if (!downloadConfig.fileName) throw new Error(t("TXT_CODE_7b605ad8"));
+    if (!downloadConfig.url) throw new Error("URL必须填写!");
+    if (!downloadConfig.fileName) throw new Error("文件名称必须填写!");
 
     const targetPath = joinCurrentPath(downloadConfig.fileName);
     if (fileStatus.value?.downloadTasks?.some((t) => t.path === targetPath))
-      return reportErrorMsg(t("TXT_CODE_2bda9d65"));
+      return reportErrorMsg("已经有一个下载请求在这个位置下载文件了！");
 
     const { execute } = downloadFromUrlApi();
     const loadingDialog = await openLoadingDialog(
-      t("TXT_CODE_b3825da"),
-      t("TXT_CODE_2b5b8a3d"),
-      t("TXT_CODE_6f038f25")
+      "处理中..",
+      "正在下载文件，请耐心等待...",
+      "我们正在全力处理文件！"
     );
     try {
       await execute({
@@ -1103,10 +1088,10 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
           file_name: targetPath
         }
       });
-      message.success(t("TXT_CODE_c3a933d3"));
+      message.success("任务执行完毕！");
       await getFileList();
     } catch (error: any) {
-      message.error(t("TXT_CODE_9ea5696b"));
+      message.error("下载失败!");
       reportErrorMsg(error.message);
     } finally {
       loadingDialog.cancel();
@@ -1115,7 +1100,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
 
   const downloadFile = async (fileName: string) => {
     const link = await getFileLink(fileName);
-    if (!link) throw new Error(t("TXT_CODE_6d772765"));
+    if (!link) throw new Error("获取下载地址失败");
     window.open(link);
   };
 
@@ -1168,7 +1153,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         console.error("Failed to revert to old path after jump failure:", err)
       );
 
-      const errorMsg = `${t("TXT_CODE_96281410")} ${
+      const errorMsg = `${"找不到路径"} ${
         error.response?.data?.message || error.message || ""
       }`;
       return reportErrorMsg(errorMsg);
@@ -1209,15 +1194,15 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     loading: false,
     item: [
       {
-        key: t("TXT_CODE_2e5d3d0f"),
+        key: "所有者",
         role: "owner"
       },
       {
-        key: t("TXT_CODE_e7b75c0e"),
+        key: "用户组",
         role: "usergroup"
       },
       {
-        key: t("TXT_CODE_5c54f599"),
+        key: "任何人",
         role: "everyone"
       }
     ]
@@ -1227,7 +1212,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     permission.loading = true;
     permission.data = number2permission(mode);
     permission.loading = false;
-    await openDialog(t("TXT_CODE_16853efe"), "", "", "permission", {
+    await openDialog("更改权限", "", "", "permission", {
       maxWidth: "400px"
     });
     try {
@@ -1238,7 +1223,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
       );
       if (isMultiple.value) {
         if (!selectionData.value || selectionData.value.length === 0)
-          return reportErrorMsg(t("TXT_CODE_b152cd75"));
+          return reportErrorMsg("请先选择文件");
         const { state, execute } = changePermissionBatchApi();
         await execute({
           params: {
@@ -1252,15 +1237,12 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
         });
         const summary = state.value;
         if (!summary || summary.failed === 0) {
-          message.success(t("TXT_CODE_b05948d1"));
+          message.success("更改权限成功");
         } else if (summary.success === 0) {
-          message.error(t("TXT_CODE_6f8ce7f1", { total: summary.total }));
+          message.error(`${summary.total} 个目标权限修改失败`);
         } else {
           message.warning(
-            t("TXT_CODE_31b8fbd5", {
-              success: summary.success,
-              failed: summary.failed
-            })
+            `权限修改完成：成功 ${summary.success} 项，失败 ${summary.failed} 项`
           );
         }
       } else {
@@ -1275,7 +1257,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
             target: joinCurrentPath(name)
           }
         });
-        message.success(t("TXT_CODE_b05948d1"));
+        message.success("更改权限成功");
       }
       await getFileList();
     } catch (err: any) {
@@ -1284,7 +1266,7 @@ export const useFileManager = (instanceId: string = "", daemonId: string = "") =
     permission.deep = false;
   };
 
-  const currentDisk = ref(t("TXT_CODE_28124988"));
+  const currentDisk = ref("程序根目录");
 
   const toDisk = async (disk: string) => {
     const diskName = disk === "/" ? disk : disk + ":\\";

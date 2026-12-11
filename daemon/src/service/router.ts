@@ -13,7 +13,6 @@ import "../routers/schedule_router";
 import "../routers/stream_router";
 import "../routers/upgrade_router";
 
-import { $t } from "../i18n";
 import logger from "./log";
 
-logger.info($t("TXT_CODE_router.initComplete"));
+logger.info("所有功能模块与权限防火墙已初始化完毕");

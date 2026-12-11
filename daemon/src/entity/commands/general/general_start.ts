@@ -2,7 +2,6 @@ import { ChildProcess, spawn } from "child_process";
 import EventEmitter from "events";
 import fs from "fs-extra";
 import { killProcess } from "mcsmanager-common";
-import { $t } from "../../../i18n";
 import logger from "../../../service/log";
 import { getRunAsUserParams } from "../../../tools/system_user";
 import Instance from "../../instance/instance";
@@ -121,7 +120,7 @@ export default class GeneralStartCommand extends AbsStartCommand {
       (!instance.config.startCommand && instance.config.processType === "general") ||
       !instance.hasCwdPath()
     )
-      throw new StartupError($t("TXT_CODE_general_start.instanceConfigErr"));
+      throw new StartupError("启动命令，输入输出编码或工作目录为空值");
     if (!fs.existsSync(instance.absoluteCwdPath())) fs.mkdirpSync(instance.absoluteCwdPath());
 
     // command parsing
@@ -130,21 +129,21 @@ export default class GeneralStartCommand extends AbsStartCommand {
     const commandExeFile = commandList[0];
     const commandParameters = commandList.slice(1);
     if (commandList.length === 0) {
-      throw new StartupError($t("TXT_CODE_general_start.cmdEmpty"));
+      throw new StartupError("无法启动实例，启动命令为空");
     }
 
     const runAsConfig = await getRunAsUserParams(instance);
 
     logger.info("----------------");
-    logger.info($t("TXT_CODE_general_start.startInstance", { source: source }));
-    logger.info($t("TXT_CODE_general_start.instanceUuid", { uuid: instance.instanceUuid }));
-    logger.info($t("TXT_CODE_general_start.startCmd", { cmdList: JSON.stringify(commandList) }));
-    logger.info($t("TXT_CODE_general_start.cwd", { cwd: instance.absoluteCwdPath() }));
-    logger.info($t("TXT_CODE_general_start.runAs", { user: runAsConfig.runAsName }));
+    logger.info(`会话 ${source}: 请求开启实例.`);
+    logger.info(`实例标识符: [${instance.instanceUuid}]`);
+    logger.info(`启动命令: ${JSON.stringify(commandList)}`);
+    logger.info(`工作目录: ${instance.absoluteCwdPath()}`);
+    logger.info(`尝试使用系统用户启动子进程，用户名：${runAsConfig.runAsName}`);
     logger.info("----------------");
 
     if (runAsConfig.isEnableRunAs) {
-      instance.println("INFO", $t("TXT_CODE_ba09da46", { name: runAsConfig.runAsName }));
+      instance.println("INFO", `正在尝试使用 Linux 用户 ${runAsConfig.runAsName} 启动子进程...`);
     }
 
     // create child process
@@ -164,13 +163,20 @@ export default class GeneralStartCommand extends AbsStartCommand {
     if (!subProcess || !subProcess.pid) {
       instance.println(
         "ERROR",
-        $t("TXT_CODE_general_start.pidErr", {
-          startCommand: instance.config.startCommand,
-          commandExeFile: commandExeFile,
-          commandParameters: JSON.stringify(commandParameters)
-        })
+        `检测到实例进程/容器启动失败（PID 为空），其可能的原因是：
+1. 实例启动命令编写错误，请前往实例设置界面检查启动命令与参数。
+2. 系统主机环境不正确或缺少环境，如 Java 环境等。
+
+原生启动命令：
+${instance.config.startCommand}
+
+启动命令解析体:
+程序：${commandExeFile}
+参数：${JSON.stringify(commandParameters)}
+
+请将此信息报告给管理员，技术人员或自行排查故障。`
       );
-      throw new StartupError($t("TXT_CODE_general_start.startErr"));
+      throw new StartupError("实例启动失败，请检查启动命令，主机环境和配置文件等");
     }
 
     // create process adapter
@@ -179,12 +185,9 @@ export default class GeneralStartCommand extends AbsStartCommand {
     // generate open event
     instance.started(processAdapter);
     logger.info(
-      $t("TXT_CODE_general_start.startSuccess", {
-        instanceUuid: instance.instanceUuid,
-        pid: subProcess.pid
-      })
+      `实例 ${instance.instanceUuid} 成功启动 PID: ${subProcess.pid}`
     );
-    instance.println("INFO", $t("TXT_CODE_general_start.startOrdinaryTerminal"));
-    instance.println("INFO", $t("TXT_CODE_b50ffba8"));
+    instance.println("INFO", "应用实例已运行，您可以在底部的命令输入框发送命令，如果您需要支持 Ctrl，Tab 等快捷键等高级控制台功能，请前往终端设置开启仿真终端功能");
+    instance.println("INFO", "实例已启动...");
   }
 }

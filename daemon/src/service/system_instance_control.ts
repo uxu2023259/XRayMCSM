@@ -1,7 +1,6 @@
 import schedule from "node-schedule";
 import StorageSubsystem from "../common/system_storage";
 import Instance from "../entity/instance/instance";
-import { $t } from "../i18n";
 import { sleep } from "../utils/sleep";
 import logger from "./log";
 import FileManager from "./system_file";
@@ -108,18 +107,16 @@ class InstanceControlSubsystem {
     }
     const registeredTask = this.taskMap.get(key);
     if (registeredTask && registeredTask?.length >= 8)
-      throw new Error($t("TXT_CODE_system_instance_control.execLimit"));
+      throw new Error("无法继续创建计划任务，以达到上限");
     if (!this.checkTask(key, task.name))
-      throw new Error($t("TXT_CODE_system_instance_control.existRepeatTask"));
+      throw new Error("已存在重复的任务");
     if (!FileManager.checkFileName(task.name))
-      throw new Error($t("TXT_CODE_system_instance_control.illegalName"));
-    if (task.actions?.length > 10) throw new Error($t("TXT_CODE_3e107108"));
+      throw new Error("非法的计划名，仅支持下划线，数字，字母和部分本地语言");
+    if (task.actions?.length > 10) throw new Error("一个计划任务最多只能创建10个动作");
     if (needStore)
       logger.info(
-        $t("TXT_CODE_system_instance_control.crateTask", {
-          name: task.name,
-          task: JSON.stringify(task)
-        })
+        `创建计划任务 ${task.name}:
+${JSON.stringify(task)}`
       );
 
     let job: IScheduleJob;
@@ -129,7 +126,7 @@ class InstanceControlSubsystem {
       // Unit: seconds
       const internalTime = Number(task.time);
       if (isNaN(internalTime) || internalTime < 3) {
-        throw new Error($t("TXT_CODE_ec96e2bf"));
+        throw new Error("循环类型的计划任务执行间隔不能小于3秒！");
       }
 
       // task.type=1: Time interval scheduled task, implemented with built-in timer
@@ -148,17 +145,16 @@ class InstanceControlSubsystem {
       // Expression validity check: 8 19 14 * * 1,2,3,4
       const timeArray = task.time.split(" ");
       if (timeArray[0] === "*") {
-        throw new Error($t("TXT_CODE_6b77cd52"));
+        throw new Error("此计划任务执行间隔太频繁，请更改执行间隔周期！");
       }
 
       const checkIndex = [0, 1, 2];
       checkIndex.forEach((item) => {
         if (isNaN(Number(timeArray[item])) && Number(timeArray[item]) >= 0) {
           throw new Error(
-            $t("TXT_CODE_system_instance_control.crateTaskErr", {
-              name: task.name,
-              timeArray: timeArray
-            })
+            `计划任务创建错误，不正确的时间表达式:
+${task.name}: ${timeArray}
+请尝试删除 data/TaskConfig/${task.name}.json 文件解决此问题`
           );
         }
       });
@@ -182,7 +178,7 @@ class InstanceControlSubsystem {
       StorageSubsystem.store("TaskConfig", `${key}_${newTask.config.name}`, newTask.config);
     }
     if (needStore)
-      logger.info($t("TXT_CODE_system_instance_control.crateSuccess", { name: task.name }));
+      logger.info(`创建计划任务 ${task.name} 完毕`);
   }
 
   public listScheduleJob(instanceUuid: string) {

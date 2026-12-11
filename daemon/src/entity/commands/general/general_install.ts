@@ -1,5 +1,4 @@
 import fs from "fs-extra";
-import { $t } from "../../../i18n";
 import { QuickInstallTask } from "../../../service/async_task_service/quick_install";
 import Instance from "../../instance/instance";
 import InstanceCommand from "../base/command";
@@ -19,19 +18,19 @@ export default class GeneralInstallCommand extends InstanceCommand {
 
   async exec(instance: Instance, params?: IQuickStartPackages) {
     if (instance.status() !== Instance.STATUS_STOP)
-      return instance.failure(new Error($t("TXT_CODE_general_update.statusErr_notStop")));
+      return instance.failure(new Error("实例状态不正确，无法执行更新任务，必须停止实例"));
     if (instance.asynchronousTask)
-      return instance.failure(new Error($t("TXT_CODE_general_update.statusErr_otherProgress")));
+      return instance.failure(new Error("实例状态不正确，有其他任务正在运行中"));
     if (!params) throw new Error("GeneralInstallCommand: No params");
     try {
       instance.setLock(true);
       instance.status(Instance.STATUS_BUSY);
-      instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_cbc235ad"));
+      instance.println("安装", "正在清空实例现有文件，请耐心等待...");
       if (instance.hasCwdPath()) {
         await fs.remove(instance.absoluteCwdPath());
         await fs.mkdirs(instance.absoluteCwdPath());
       }
-      instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_906c5d6a"));
+      instance.println("安装", "删除完成！");
 
       if (params.dockerOptional && instance.config.processType === "docker") {
         params.setupInfo.docker = {
@@ -51,13 +50,13 @@ export default class GeneralInstallCommand extends InstanceCommand {
       );
 
       instance.asynchronousTask = this;
-      instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_b9ca022b"));
+      instance.println("安装", "正在安装实例文件，请耐心等待...");
       await this.installTask?.start();
       await this.installTask?.wait();
     } catch (err: any) {
       instance.println(
-        $t("TXT_CODE_general_update.update"),
-        $t("TXT_CODE_general_update.error", { err })
+        "更新",
+        `更新错误: ${err}`
       );
     } finally {
       this.stopped(instance);
@@ -66,8 +65,8 @@ export default class GeneralInstallCommand extends InstanceCommand {
 
   async stop(instance: Instance): Promise<void> {
     instance.println(
-      $t("TXT_CODE_general_update.update"),
-      $t("TXT_CODE_general_update.killProcess")
+      "更新",
+      "正在强制杀死任务进程..."
     );
     this.stopped(instance);
     await this.installTask?.stop();

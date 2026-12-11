@@ -82,7 +82,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "@languages": fileURLToPath(new URL("../languages", import.meta.url))
     }
   },
   base: "./"
