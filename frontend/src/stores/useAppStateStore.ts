@@ -1,4 +1,3 @@
-import { panelStatus, userInfoApi } from "@/services/apis";
 import type { PanelStatus } from "@/types";
 import type { LoginUserInfo } from "@/types/user";
 import { createGlobalState } from "@vueuse/core";
@@ -10,8 +9,6 @@ interface AppStateInfo extends PanelStatus {
 }
 
 export const useAppStateStore = createGlobalState(() => {
-  const { execute: reqUserInfo } = userInfoApi();
-
   const state: AppStateInfo = reactive<AppStateInfo>({
     userInfo: null,
     isInstall: true,
@@ -43,7 +40,9 @@ export const useAppStateStore = createGlobalState(() => {
       if (userInfo) {
         state.userInfo = userInfo;
       } else {
-        const info = await reqUserInfo();
+        // Resolve endpoints after the store has initialized. The API transport reads this store.
+        const { userInfoApi } = await import("@/services/apis");
+        const info = await userInfoApi().execute();
         if (info.value) {
           state.userInfo = info.value;
         } else {
@@ -65,7 +64,7 @@ export const useAppStateStore = createGlobalState(() => {
   };
 
   const updatePanelStatus = async () => {
-    const { state } = useAppStateStore();
+    const { panelStatus } = await import("@/services/apis");
     const panelStatusRes = await panelStatus().execute();
     state.isInstall = panelStatusRes.value?.isInstall ?? true;
     if (panelStatusRes.value?.settings) {

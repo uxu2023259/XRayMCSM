@@ -139,7 +139,18 @@
 
     <script>
       (function (window) {
+        const startupTimeout = setTimeout(function () {
+          window.setAppLoadingError("面板启动超时，请重新加载。");
+        }, 90000);
+
+        window.addEventListener("error", function (event) {
+          if (event.target instanceof HTMLScriptElement && event.target.type === "module") {
+            window.setAppLoadingError("网页资源加载失败，请重新加载。");
+          }
+        }, true);
+
         window.closeLoadingContainer = function () {
+          clearTimeout(startupTimeout);
           document.getElementById("before-app-mounted").setAttribute("style", "display:none");
         };
 
@@ -150,7 +161,9 @@
         };
 
         window.setAppLoadingError = function (error) {
+          clearTimeout(startupTimeout);
           const container = document.getElementById("before-app-mounted");
+          if (!container || container.style.display === "none") return;
           const loadingBox = container.querySelector(".loading-box");
           const errorBox = container.querySelector(".loading-error");
           const errorMessage = errorBox.querySelector(".error-message");
@@ -173,7 +186,7 @@
       <noscript>You need to enable JavaScript to run this Website.</noscript>
       <div class="loading-box">
         <div class="loading"></div>
-        <div class="loading-title">Loading...</div>
+        <div class="loading-title">正在启动面板…</div>
         <div class="loading-error">
           <div class="error-title">服务启动失败</div>
           <div class="error-message"></div>
