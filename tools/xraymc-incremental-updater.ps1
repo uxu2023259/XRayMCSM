@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 
 param(
   [switch]$ValidateOnly,
@@ -78,7 +78,7 @@ function Resolve-ProductionCode {
   param([Parameter(Mandatory = $true)][string]$SelectedPath)
 
   if (!(Test-Path -LiteralPath $SelectedPath -PathType Container)) {
-    throw "选择的 XRayMC 目录不存在。"
+    throw "选择的 XRayMCSM 目录不存在。"
   }
 
   $resolved = (Resolve-Path -LiteralPath $SelectedPath).Path.TrimEnd("\")
@@ -89,7 +89,7 @@ function Resolve-ProductionCode {
   if (Test-Path -LiteralPath (Join-Path $resolved "web") -PathType Container) {
     return $resolved
   }
-  throw "未找到 production-code 目录，请选择 XRayMC 根目录或 production-code 目录。"
+  throw "未找到 production-code 目录，请选择 XRayMCSM 根目录或 production-code 目录。"
 }
 
 function Read-UpdatePackage {
@@ -266,7 +266,7 @@ function Start-Update {
       $details = ($running | ForEach-Object { "PID $($_.ProcessId) $($_.Name)" }) -join "、"
       [void][System.Windows.Forms.MessageBox]::Show(
         $script:Form,
-        "检测到 XRayMC 进程仍在运行：$details`r`n`r`n请先正常停止面板和 daemon，再重新执行更新。为避免数据损坏，更新器不会强制终止进程。",
+        "检测到 XRayMCSM 进程仍在运行：$details`r`n`r`n请先正常停止面板和 daemon，再重新执行更新。为避免数据损坏，更新器不会强制终止进程。",
         "无法开始更新",
         [System.Windows.Forms.MessageBoxButtons]::OK,
         [System.Windows.Forms.MessageBoxIcon]::Warning
@@ -326,7 +326,7 @@ function Start-Update {
 }
 
 $script:Form = New-Object System.Windows.Forms.Form
-$script:Form.Text = "XRayMC 增量更新器"
+$script:Form.Text = "XRayMCSM 增量更新器"
 $script:Form.StartPosition = "CenterScreen"
 $script:Form.ClientSize = New-Object System.Drawing.Size(780, 590)
 $script:Form.MinimumSize = New-Object System.Drawing.Size(780, 590)
@@ -334,21 +334,21 @@ $script:Form.MaximizeBox = $false
 $script:Form.Font = New-Object System.Drawing.Font("Microsoft YaHei UI", 9)
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "XRayMC 增量更新器"
+$title.Text = "XRayMCSM 增量更新器"
 $title.Location = New-Object System.Drawing.Point(24, 20)
 $title.AutoSize = $true
 $title.Font = New-Object System.Drawing.Font("Microsoft YaHei UI", 16, [System.Drawing.FontStyle]::Bold)
 $script:Form.Controls.Add($title)
 
 $description = New-Object System.Windows.Forms.Label
-$description.Text = "选择 XRayMC 目录和增量包，安全更新程序文件并保留运行数据。"
+$description.Text = "选择 XRayMCSM 目录和增量包，安全更新程序文件并保留运行数据。"
 $description.Location = New-Object System.Drawing.Point(26, 55)
 $description.AutoSize = $true
 $description.ForeColor = [System.Drawing.Color]::DimGray
 $script:Form.Controls.Add($description)
 
 $rootLabel = New-Object System.Windows.Forms.Label
-$rootLabel.Text = "XRayMC 目录："
+$rootLabel.Text = "XRayMCSM 目录："
 $rootLabel.Location = New-Object System.Drawing.Point(28, 99)
 $rootLabel.AutoSize = $true
 $script:Form.Controls.Add($rootLabel)
@@ -366,7 +366,7 @@ $rootButton.Size = New-Object System.Drawing.Size(90, 29)
 $rootButton.Anchor = "Top, Right"
 $rootButton.Add_Click({
   $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-  $dialog.Description = "请选择 XRayMC 根目录或 production-code 目录"
+  $dialog.Description = "请选择 XRayMCSM 根目录或 production-code 目录"
   $dialog.ShowNewFolderButton = $false
   if ($dialog.ShowDialog($script:Form) -eq [System.Windows.Forms.DialogResult]::OK) {
     $script:RootBox.Text = $dialog.SelectedPath
@@ -393,8 +393,8 @@ $packageButton.Size = New-Object System.Drawing.Size(90, 29)
 $packageButton.Anchor = "Top, Right"
 $packageButton.Add_Click({
   $dialog = New-Object System.Windows.Forms.OpenFileDialog
-  $dialog.Title = "请选择 XRayMC 增量更新包"
-  $dialog.Filter = "XRayMC 增量包 (*.zip)|*.zip|所有文件 (*.*)|*.*"
+  $dialog.Title = "请选择 XRayMCSM 增量更新包"
+  $dialog.Filter = "XRayMCSM 增量包 (*.zip)|*.zip|所有文件 (*.*)|*.*"
   $dialog.CheckFileExists = $true
   if ($dialog.ShowDialog($script:Form) -eq [System.Windows.Forms.DialogResult]::OK) {
     $script:PackageBox.Text = $dialog.FileName
@@ -465,5 +465,5 @@ $script:Form.Add_FormClosing({
   }
 })
 
-Add-Log "请选择 XRayMC 目录和增量 ZIP 文件。"
+Add-Log "请选择 XRayMCSM 目录和增量 ZIP 文件。"
 [System.Windows.Forms.Application]::Run($script:Form)

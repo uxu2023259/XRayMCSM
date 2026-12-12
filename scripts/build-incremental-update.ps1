@@ -1,7 +1,7 @@
 ﻿param(
   [string]$SourceProductionCode = "",
   [string]$OutputDir = "",
-  [string]$LatestPackageName = "XRayMC-latest-web-update.zip",
+  [string]$LatestPackageName = "XRayMCSM-latest-web-update.zip",
   [switch]$NoLatestCopy,
   [switch]$IncludeDaemon,
   [switch]$IncludeDaemonLib
@@ -56,16 +56,13 @@ if (!(Test-Path -LiteralPath $OutputDir)) {
 }
 
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$packageName = "XRayMC-update-web-$timestamp.zip"
+$packageName = "XRayMCSM-update-web-$timestamp.zip"
 if ($IncludeDaemon) {
-  $packageName = "XRayMC-update-web-daemon-$timestamp.zip"
+  $packageName = "XRayMCSM-update-web-daemon-$timestamp.zip"
 }
 $packagePath = Join-Path $OutputDir $packageName
-$stageRoot = Join-Path $OutputDir ".stage-$timestamp"
-
-if (Test-Path -LiteralPath $stageRoot) {
-  Remove-Item -LiteralPath $stageRoot -Recurse -Force
-}
+$OutputDir = (Resolve-Path -LiteralPath $OutputDir).Path
+$stageRoot = Join-Path $OutputDir (".stage-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $stageRoot | Out-Null
 
 try {
@@ -84,7 +81,7 @@ try {
   }
 
   $manifest = [ordered]@{
-    name = "XRayMC 增量更新包"
+    name = "XRayMCSM 增量更新包"
     createdAt = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     includeDaemon = [bool]$IncludeDaemon
     includeDaemonLib = [bool]$IncludeDaemonLib
@@ -110,23 +107,21 @@ try {
   $sourceRoot = Split-Path -Parent $PSScriptRoot
   $uiUpdater = Join-Path $sourceRoot "tools\xraymc-incremental-updater.ps1"
   $legacyUiUpdater = Join-Path $sourceRoot "tools\mcsm-incremental-updater.ps1"
-  $uiLauncher = Join-Path $sourceRoot "启动XRayMC增量更新器.bat"
-  $legacyUiLauncher = Join-Path $sourceRoot "启动MCSM增量更新器.bat"
-  if (!(Test-Path -LiteralPath $uiUpdater) -or !(Test-Path -LiteralPath $uiLauncher) -or !(Test-Path -LiteralPath $legacyUiUpdater) -or !(Test-Path -LiteralPath $legacyUiLauncher)) {
+  $uiLauncher = Join-Path $sourceRoot "启动XRayMCSM增量更新器.bat"
+  if (!(Test-Path -LiteralPath $uiUpdater) -or !(Test-Path -LiteralPath $uiLauncher) -or !(Test-Path -LiteralPath $legacyUiUpdater)) {
     throw "缺少图形更新器文件，无法生成增量更新包。"
   }
   Copy-Item -LiteralPath $uiUpdater -Destination (Join-Path $toolsDir "xraymc-incremental-updater.ps1") -Force
   Copy-Item -LiteralPath $legacyUiUpdater -Destination (Join-Path $toolsDir "mcsm-incremental-updater.ps1") -Force
-  Copy-Item -LiteralPath $uiLauncher -Destination (Join-Path $toolsDir "启动XRayMC增量更新器.bat") -Force
-  Copy-Item -LiteralPath $legacyUiLauncher -Destination (Join-Path $toolsDir "启动MCSM增量更新器.bat") -Force
+  Copy-Item -LiteralPath $uiLauncher -Destination (Join-Path $toolsDir "启动XRayMCSM增量更新器.bat") -Force
   @"
-XRayMC 增量更新包使用说明
+XRayMCSM 增量更新包使用说明
 
 图形界面更新（推荐）：
 1. 先停止正在运行的面板进程；如果更新包包含 daemon，也先停止节点进程。
 2. 将本 zip 上传到服务器任意临时目录并解压。
-3. 进入 _update-tools 目录，双击“启动XRayMC增量更新器.bat”。
-4. 在图形界面中选择 XRayMC 根目录和本 zip 文件，然后点击“开始更新”。
+3. 进入 _update-tools 目录，双击“启动XRayMCSM增量更新器.bat”。
+4. 在图形界面中选择 XRayMCSM 根目录和本 zip 文件，然后点击“开始更新”。
 
 命令行更新：
 1. 先停止正在运行的面板进程；如果更新包包含 daemon，也先停止节点进程。
@@ -163,6 +158,12 @@ XRayMC 增量更新包使用说明
   Write-Step "上传这个 zip 到服务器即可，不需要上传整个面板目录。"
 } finally {
   if (Test-Path -LiteralPath $stageRoot) {
-    Remove-Item -LiteralPath $stageRoot -Recurse -Force
+    $resolvedStage = Get-Item -LiteralPath $stageRoot -Force
+    if ($resolvedStage.Parent.FullName -ne $OutputDir -or
+        $resolvedStage.Name -notmatch "^\.stage-[0-9a-f]{32}$" -or
+        ($resolvedStage.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+      throw "增量更新暂存目录异常，已跳过清理。"
+    }
+    Remove-Item -LiteralPath $resolvedStage.FullName -Recurse -Force
   }
 }

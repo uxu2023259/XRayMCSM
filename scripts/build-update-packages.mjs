@@ -27,21 +27,21 @@ const PORT = 9999;
 // to English ("en_us") when missing. A plain string is also accepted as a
 // language-neutral fallback.
 const DAEMON_NOTES = {
-  en_us: `XRayMC Daemon v${DAEMON_NEW_VERSION}
+  en_us: `XRayMCSM Daemon v${DAEMON_NEW_VERSION}
 - Auto Update: manifest entries now carry multi-language release notes for the new version
 - Improved instance startup stability
 - Bug fixes and performance improvements`,
-  zh_cn: `XRayMC 守护进程 v${DAEMON_NEW_VERSION}
+  zh_cn: `XRayMCSM 守护进程 v${DAEMON_NEW_VERSION}
 - 自动更新：manifest 条目现携带多语言的新版本更新说明
 - 提升实例启动稳定性
 - 问题修复与性能改进`
 };
 const WEB_NOTES = {
-  en_us: `XRayMC Panel v${WEB_NEW_VERSION}
+  en_us: `XRayMCSM Panel v${WEB_NEW_VERSION}
 - Auto Update: the Settings page now shows the new version's multi-language release notes when an update is scanned
 - Improved auto-update reliability and error reporting
 - UI fixes and performance improvements`,
-  zh_cn: `XRayMC 面板 v${WEB_NEW_VERSION}
+  zh_cn: `XRayMCSM 面板 v${WEB_NEW_VERSION}
 - 自动更新：设置页扫描到新版本时展示新版本的多语言更新说明
 - 提升自动更新可靠性与错误反馈
 - 界面修复与性能改进`
@@ -70,7 +70,7 @@ function stageAndZip(name, newVersion, includePublic) {
   // proves "whatever the package ships gets overlaid".
   fs.writeFileSync(
     path.join(staging, "OVERLAY_MARKER.txt"),
-    `XRayMC auto-update overlay marker for ${name} v${newVersion}. This file is only ever shipped inside an update zip; its presence in the install dir proves the whole package was overlaid (not just a fixed file list).\n`
+    `XRayMCSM auto-update overlay marker for ${name} v${newVersion}. This file is only ever shipped inside an update zip; its presence in the install dir proves the whole package was overlaid (not just a fixed file list).\n`
   );
   const entries = ["app.js", "app.js.map", "package.json", "OVERLAY_MARKER.txt"];
   if (includePublic) {
