@@ -75,6 +75,8 @@ XRayMCSM 支持 **IDC 服务提供商**使用的游戏服务器托管工作流�
 
 ## 安装
 
+已有 Windows 部署请按 [完整程序包升级指南](WINDOWS_UPGRADE_ZH.md) 升级，保留原有数据和配置。
+
 ### Windows
 
 对于 Windows 系统，**已整合成直接运行版本，下载即可运行**:

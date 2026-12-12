@@ -44,6 +44,7 @@ jobs:
         run: |
           cp prod-scripts/linux/* dist_linux/
           cp prod-scripts/windows/* dist_windows/
+          cp WINDOWS_UPGRADE_ZH.md "dist_windows/使用说明.md"
 
       - name: Copy license
         run: |

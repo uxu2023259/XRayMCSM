@@ -1,6 +1,6 @@
 {
   "name": "xraymcsm-workspace",
-  "version": "1.2.19",
+  "version": "1.2.20",
   "scripts": {
     "daemon": "cd daemon &&  npm run dev",
     "frontend": "cd frontend && npm run dev",
