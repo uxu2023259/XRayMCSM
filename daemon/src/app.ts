@@ -43,7 +43,7 @@ checkDependencies();
 config.language = "zh_cn";
 
 logger.info("LANGUAGE: zh_cn");
-logger.info("欢迎使用 XRayMC 守护进程");
+logger.info("欢迎使用 XRayMCSM 守护进程");
 
 // Initialize HTTP service
 const koaApp = koa.initKoa();
@@ -130,13 +130,13 @@ process.on("unhandledRejection", (reason, p) => {
 
 logger.info("----------------------------");
 logger.info("守护进程现已成功启动");
-logger.info("参考文档：XRayMC");
+logger.info("参考文档：XRayMCSM");
 let appHost = `访问地址: http://localhost:${config.port}`;
 if (config.ssl) appHost = appHost.replace("http", "https");
 logger.info(appHost);
 logger.info("配置文件：data/Config/global.json");
 logger.info(`访问密钥：${config.key}`);
-logger.info("密钥作为唯一认证方式，请使用 XRayMC 面板的节点功能连接程序");
+logger.info("密钥作为唯一认证方式，请使用 XRayMCSM 面板的节点功能连接程序");
 logger.info("你可以使用 Ctrl+C 快捷键即可关闭程序");
 logger.info("----------------------------");
 console.log("");

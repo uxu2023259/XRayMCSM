@@ -16,7 +16,7 @@ services:
     # ports:
     #   - "24444:24444"
     environment:
-      - XRAYMC_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
+      - XRAYMCSM_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
       # Rootless Docker (Linux): set DOCKER_HOST to your user socket path
       # - DOCKER_HOST=unix:///run/user/1000/docker.sock
     volumes:

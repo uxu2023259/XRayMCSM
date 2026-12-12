@@ -4,7 +4,7 @@ import {
   type SidebarAppDropdownEntry,
   type SidebarEntry
 } from "@/hooks/useHeaderMenus";
-import brandLogo from "@/assets/logo-xraymc.svg";
+import brandLogo from "@/assets/logo-xraymcsm.svg";
 import type { Key } from "ant-design-vue/es/table/interface";
 import { useRoute } from "vue-router";
 
@@ -31,7 +31,7 @@ const onAppDropdownClick = (item: SidebarAppDropdownEntry, info: { key: Key }) =
 
 <template>
   <aside class="left-sidebar">
-    <a href="." class="logo" :aria-label="'管理面板'">
+    <a href="." class="logo" :aria-label="'XRayMCSM 管理面板'">
       <img class="brand-logo" :src="brandLogo" alt="" width="204" height="48" />
     </a>
     <nav class="sidebar-menu" :aria-label="'菜单'">

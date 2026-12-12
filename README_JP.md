@@ -1,3 +1,7 @@
+# XRayMCSM
+
+> This page preserves upstream MCSManager documentation for reference. For XRayMCSM builds and setup, see [English](README.md) or [简体中文](README_ZH.md).
+
 <div align="center">
   <a href="https://mcsmanager.com/" target="_blank">
     <img src="https://public-link.oss-cn-shenzhen.aliyuncs.com/mcsm_picture/logo.png" alt="MCSManagerLogo.png" width="510px" />    

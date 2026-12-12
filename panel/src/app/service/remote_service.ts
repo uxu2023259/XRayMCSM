@@ -105,7 +105,7 @@ class RemoteServiceSubsystem extends UniversalRemoteSubsystem<RemoteService> {
       const port = 24444;
       return await this.registerRemoteService({ apiKey: key, port, ip });
     }
-    logger.warn("无法自动获取本地守护进程配置文件，请前往面板手动连接守护进程，前往 XRayMC 了解更多。");
+    logger.warn("无法自动获取本地守护进程配置文件，请前往面板手动连接守护进程，前往 XRayMCSM 了解更多。");
 
     // After 5 seconds, determine whether the daemon has been connected until a daemon is connected
     setTimeout(() => {

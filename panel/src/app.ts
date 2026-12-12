@@ -56,7 +56,7 @@ function setupHttp(
   httpServer.listen(port, host);
   logger.info("==================================");
   logger.info("控制面板端已启动");
-  logger.info("项目参考: XRayMC");
+  logger.info("项目参考: XRayMCSM");
   let appHost = `访问地址: http://localhost:${port}`;
   if (ssl) appHost = appHost.replace("http", "https");
   logger.info(appHost);

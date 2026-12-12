@@ -1,6 +1,6 @@
 ## Setting Up Development Environment
 
-This section is **for developers**. If you want to develop MCSManager or contribute code, please read this content carefully:
+This section is **for developers**. If you want to develop XRayMCSM or contribute code, please read this content carefully:
 
 ### Required Environment
 
@@ -19,8 +19,8 @@ We use `Visual Studio Code` to develop MCSManager, we **highly recommend** these
 #### 1. Download the Source Code
 
 ```bash
-git clone https://github.com/MCSManager/MCSManager.git
-cd MCSManager
+git clone https://github.com/uxu2023259/XRayMCSM.git
+cd XRayMCSM
 ```
 
 #### 2. Download Binary Dependency Files
@@ -64,7 +64,7 @@ wget https://github.com/MCSManager/Zip-Tools/releases/download/latest/7z_linux_x
 ./install-dependents.bat
 ```
 
-#### 4. Run MCSManager
+#### 4. Run XRayMCSM
 
 ```bash
 npm run dev

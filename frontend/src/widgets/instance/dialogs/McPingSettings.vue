@@ -71,7 +71,7 @@ defineExpose({
     <div>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ "XRayMC 将使用 Minecraft Ping 协议尝试获取服务器在线人数，版本，延迟等信息。" }}
+          {{ "XRayMCSM 将使用 Minecraft Ping 协议尝试获取服务器在线人数，版本，延迟等信息。" }}
           <br />
           {{ "完成配置后，实例运行时，每分钟刷新一次服务器状态。" }}
         </a-typography-text>

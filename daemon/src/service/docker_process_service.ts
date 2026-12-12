@@ -200,7 +200,7 @@ export class SetupDockerContainer extends AsyncTask {
       memorySwappiness = dockerConfig.memorySwappiness;
 
     // container name check
-    let containerName = dockerConfig.containerName || `XRayMC-${instance.instanceUuid.slice(0, 6)}`;
+    let containerName = dockerConfig.containerName || `XRayMCSM-${instance.instanceUuid.slice(0, 6)}`;
     if (containerName && (containerName.length > 64 || containerName.length < 2)) {
       throw new Error(`非法的容器名 ${containerName}`);
     }
@@ -302,9 +302,9 @@ export class SetupDockerContainer extends AsyncTask {
 
     let cwd = instance.absoluteCwdPath();
     const defaultInstanceDir = InstanceSubsystem.getInstanceDataDir();
-    // Prefer the XRayMC variable while continuing to honor existing deployments.
+    // Prefer the XRayMCSM variable while continuing to honor existing deployments.
     const hostRealPath = toText(
-      process.env.XRAYMC_DOCKER_WORKSPACE_PATH || process.env.MCSM_DOCKER_WORKSPACE_PATH
+      process.env.XRAYMCSM_DOCKER_WORKSPACE_PATH || process.env.XRAYMC_DOCKER_WORKSPACE_PATH || process.env.MCSM_DOCKER_WORKSPACE_PATH
     );
     if (hostRealPath && cwd.includes(defaultInstanceDir)) {
       cwd = path.normalize(path.join(hostRealPath, instance.instanceUuid));
@@ -433,6 +433,7 @@ export class SetupDockerContainer extends AsyncTask {
             return { [key]: rest.join("=") };
           })
           .reduce((acc, cur) => ({ ...acc, ...cur }), {}),
+        "xraymcsm.instance.uuid": instance.instanceUuid,
         "xraymc.instance.uuid": instance.instanceUuid,
         // Retain the legacy label so older management tools can still find the container.
         "mcsmanager.instance.uuid": instance.instanceUuid
@@ -611,7 +612,7 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
     const { items, droppedBytes } = this.pendingData.drain();
     if (droppedBytes > 0) {
       this.emitData(
-        Buffer.from(`\n[XRAYMC] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
+        Buffer.from(`\n[XRAYMCSM] 输出过快，已丢弃 ${droppedBytes} 字节旧输出。\n`, "utf-8")
       );
     }
     if (items.length) {

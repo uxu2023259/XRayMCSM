@@ -31,7 +31,7 @@ const closePhoneMenu = () => {
   <div class="app-header-shell">
     <header class="app-header-wrapper">
       <a href="." class="brand-text" :aria-label="'管理面板'">
-        <strong>XRayMC</strong>
+        <strong>XRayMCSM</strong>
         <span>{{ "管理面板" }}</span>
       </a>
 

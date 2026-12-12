@@ -25,7 +25,7 @@ function getDefaultFrontendLayoutConfig(): IPageLayoutConfig[] {
       page: "__settings__",
       items: [],
       theme: {
-        pageTitle: "XRayMC服务器管理面板",
+        pageTitle: "XRayMCSM 服务器管理面板",
         logoImage: "",
         backgroundImage: "",
         sidebarPosition: "right"

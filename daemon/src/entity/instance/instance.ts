@@ -81,7 +81,7 @@ const TERM_RESET = "\x1B[0m";
 const IGNORE_TEXT = [
   "\n\n",
   TERM_TEXT_GOLD,
-  "[XRAYMC] ",
+  "[XRAYMCSM] ",
   TERM_RESET,
   TERM_TEXT_YELLOW,
   "此刻瞬时输出内容过长，已拒绝显示...",
@@ -300,7 +300,7 @@ export default class Instance extends EventEmitter {
 
     if (
       cfg.startCommand &&
-      !/^\{(?:xraymc|mcsm)_java\}$/i.test(commandStringToArray(cfg.startCommand)[0] || "")
+      !/^\{(?:xraymcsm|xraymc|mcsm)_java\}$/i.test(commandStringToArray(cfg.startCommand)[0] || "")
     ) {
       this.config.java.id = "";
     } else if (cfg.java) {
@@ -603,9 +603,9 @@ export default class Instance extends EventEmitter {
 
   public async parseTextParams(text: string) {
     if (typeof text !== "string") return "";
-    // Keep resolving saved MCSM placeholders while new defaults use XRayMC names.
+    // Accept both legacy spellings while new defaults use XRayMCSM.
     const replaceParam = (name: string, value: string) => {
-      text = text.replace(new RegExp(`\\{(?:xraymc|mcsm)_${name}\\}`, "gim"), () => value);
+      text = text.replace(new RegExp(`\\{(?:xraymcsm|xraymc|mcsm)_${name}\\}`, "gim"), () => value);
     };
     replaceParam("workspace", this.absoluteCwdPath());
     replaceParam("cwd", this.absoluteCwdPath());
@@ -630,7 +630,7 @@ export default class Instance extends EventEmitter {
     ports.forEach((portOffset) => {
       const replacement = String(basePort + portOffset);
       text = text.replace(
-        new RegExp(`\\{(?:xraymc|mcsm)_port${portOffset}\\}`, "gim"),
+        new RegExp(`\\{(?:xraymcsm|xraymc|mcsm)_port${portOffset}\\}`, "gim"),
         () => replacement
       );
     });

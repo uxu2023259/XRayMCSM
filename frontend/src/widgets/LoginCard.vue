@@ -103,7 +103,7 @@ onMounted(async () => {
             {{ props.card?.title ? props.card?.title : "用户验证" }}
           </a-typography-title>
           <a-typography-paragraph class="mb-18">
-            {{ "请使用服务器的 XRayMC 账号进入面板" }}
+            {{ "请使用服务器的 XRayMCSM 账号进入面板" }}
           </a-typography-paragraph>
           <div class="account-input-container">
             <form @submit.prevent>
@@ -146,7 +146,7 @@ onMounted(async () => {
                   class="global-markdown-html"
                   v-html="markdownToHTML(pageInfoResult?.loginInfo || '')"
                 ></div>
-                技术支持：XRayMC
+                技术支持：XRayMCSM
               </div>
               <div class="justify-end" style="gap: 10px">
                 <a-button size="large" type="primary" style="min-width: 95px" @click="handleLogin">

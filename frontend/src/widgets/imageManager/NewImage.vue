@@ -60,22 +60,22 @@ const selectType = (type: number) => {
   switch (type) {
     case 1:
       dockerFile.value = isZH ? jdk8DockerfileCN : jdk8Dockerfile;
-      name.value = "xraymc-eclipse-temurin";
+      name.value = "xraymcsm-eclipse-temurin";
       version.value = "8";
       break;
     case 2:
       dockerFile.value = isZH ? jdk17DockerfileCN : jdk17Dockerfile;
-      name.value = "xraymc-eclipse-temurin";
+      name.value = "xraymcsm-eclipse-temurin";
       version.value = "17";
       break;
     case 3:
       dockerFile.value = isZH ? ubuntu22DockerfileCN : ubuntu22Dockerfile;
-      name.value = "xraymc-ubuntu";
+      name.value = "xraymcsm-ubuntu";
       version.value = "22.04";
       break;
     case 4:
       dockerFile.value = defaultDockerfile;
-      name.value = "xraymc-custom";
+      name.value = "xraymcsm-custom";
       version.value = "latest";
       break;
     default:

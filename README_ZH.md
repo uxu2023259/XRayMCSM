@@ -1,5 +1,6 @@
 <div align="center">
-  <h1>XRayMC</h1>
+  <h1>XRayMCSM</h1>
+  <p><a href="https://github.com/uxu2023259/XRayMCSM/releases">XRayMCSM 下载</a> · <a href="https://github.com/MCSManager/MCSManager">上游 MCSManager</a></p>
 
   <br />
   <br />
@@ -26,13 +27,13 @@
 
 ## 这是什么？
 
-**XRayMC** 是一个支持分布式架构和多用户管理的游戏服务器 Web 面板，可用于管理 Minecraft、Steam 等服务器。
+**XRayMCSM** 是一个支持分布式架构和多用户管理的游戏服务器 Web 面板，可用于管理 Minecraft、Steam 等服务器。
 
-XRayMC 在 `Minecraft` 和 `Steam` 游戏社区内中已有一定的流行程度，它可以帮助你集中管理多个物理服务器，实现在任何主机上创建游戏服务器，并且提供安全可靠的多用户权限系统，可以很轻松的帮助你管理多个服务器，一直在为 `Minecraft`，`Terraria` 和 `Steam` 游戏服务器的管理员，运维人员和个人开发者提供健康的软件支持。
+XRayMCSM 在 `Minecraft` 和 `Steam` 游戏社区内中已有一定的流行程度，它可以帮助你集中管理多个物理服务器，实现在任何主机上创建游戏服务器，并且提供安全可靠的多用户权限系统，可以很轻松的帮助你管理多个服务器，一直在为 `Minecraft`，`Terraria` 和 `Steam` 游戏服务器的管理员，运维人员和个人开发者提供健康的软件支持。
 
-XRayMC 支持 **IDC 服务提供商**使用的游戏服务器托管工作流。当前管理界面提供**简体中文**。
+XRayMCSM 支持 **IDC 服务提供商**使用的游戏服务器托管工作流。当前管理界面提供**简体中文**。
 
-> 下方下载和安装链接由上游项目维护，并非 XRayMC 专用发行包。构建 XRayMC 时请使用本仓库源码。
+> 下方下载和安装链接由上游项目维护，并非 XRayMCSM 专用发行包。构建 XRayMCSM 时请使用本仓库源码。
 
 <img width="3164" height="2060" alt="1" src="https://github.com/user-attachments/assets/570d2447-66dc-4c0b-b2d2-4c3176b51d67" />
 
@@ -51,7 +52,7 @@ XRayMC 支持 **IDC 服务提供商**使用的游戏服务器托管工作流。�
 3. 固定的文字优先界面，用于管理实例、节点、文件和计划任务。
 4. 支持 `Docker Hub` 上的所有镜像，支持多用户，支持商业化的实例出售服务。
 5. 支持分布式，一个网页即可同时管理数台机器。
-6. 技术栈简单，仅需擅长 Typescript 即可完成整个 XRayMC 开发！
+6. 技术栈简单，仅需擅长 Typescript 即可完成整个 XRayMCSM 开发！
 7. 更多...
 
 <br />
@@ -143,7 +144,7 @@ chmod 775 install.sh
 # 一般来说，网络应用会自动扫描并连接到本地守护进程。
 ```
 
-这种安装方式不会自动注册面板到系统服务（Service），所以必须使用 `screen` 软件来管理，如果你希望由系统服务来接管 XRayMC，请参考文档。
+这种安装方式不会自动注册面板到系统服务（Service），所以必须使用 `screen` 软件来管理，如果你希望由系统服务来接管 XRayMCSM，请参考文档。
 
 <br />
 
@@ -203,7 +204,7 @@ services:
     ports:
       - "24444:24444"
     environment:
-      - XRAYMC_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
+      - XRAYMCSM_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
     volumes:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
@@ -255,7 +256,7 @@ docker compose pull && docker compose up -d
 
 ### 鸣谢
 
-感谢以下开发者为 XRayMC 安全性提供重要的代码贡献！
+感谢以下开发者为 XRayMCSM 安全性提供重要的代码贡献！
 
 > [@Cuo256](https://github.com/Cuo256), [@xiaosu](https://github.com/xiaosuawa), [@tianjiefeifei](https://github.com/tianjiefeifei)
 

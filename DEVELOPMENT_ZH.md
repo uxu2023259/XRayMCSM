@@ -1,6 +1,6 @@
 ## 搭建开发环境
 
-此段落**面向开发人员**，如果你想对 MCSManager 进行开发，或者提交代码贡献，请务必仔细的阅读这些内容：
+此段落**面向开发人员**，如果你想对 XRayMCSM 进行开发，或者提交代码贡献，请务必仔细的阅读这些内容：
 
 ### 所需环境
 
@@ -19,8 +19,8 @@
 #### 1. 下载源代码
 
 ```bash
-git clone https://github.com/MCSManager/MCSManager.git
-cd MCSManager
+git clone https://github.com/uxu2023259/XRayMCSM.git
+cd XRayMCSM
 ```
 
 #### 2. 下载二进制依赖文件
@@ -64,7 +64,7 @@ wget https://github.com/MCSManager/Zip-Tools/releases/download/latest/7z_linux_x
 ./install-dependents.bat
 ```
 
-#### 4. 运行 MCSManager
+#### 4. 运行 XRayMCSM
 
 ```bash
 npm run dev

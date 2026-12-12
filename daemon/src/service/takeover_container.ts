@@ -16,7 +16,9 @@ export default async function takeoverContainer() {
   (await docker.listContainers()).forEach((containerInfo) => {
     // New containers carry both labels; old containers only have the legacy one.
     const label =
-      containerInfo.Labels["xraymc.instance.uuid"] ?? containerInfo.Labels["mcsmanager.instance.uuid"];
+      containerInfo.Labels["xraymcsm.instance.uuid"] ??
+      containerInfo.Labels["xraymc.instance.uuid"] ??
+      containerInfo.Labels["mcsmanager.instance.uuid"];
     if (label == null) {
       return;
     }

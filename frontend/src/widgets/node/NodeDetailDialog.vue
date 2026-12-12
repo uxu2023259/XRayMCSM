@@ -191,7 +191,7 @@ defineExpose({ openDialog });
               <a-typography-text type="secondary">
                 {{ "必须使用能从面板服务器访问的地址。如果使用的既不是外网地址也不是 localhost 地址且使用了反向代理暴露给外部访问，则需要配置节点直连映射以使相关功能正常运作。" }}
                 <br />
-                {{ "可以是域名或者 IP 地址，例如 XRayMC，43.123.211.12" }}
+                {{ "可以是域名或者 IP 地址，例如 127.0.0.1 或服务器域名" }}
               </a-typography-text>
             </a-typography-paragraph>
             <a-input v-model:value="dialog.data.ip" />

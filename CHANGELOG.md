@@ -1,3 +1,7 @@
+# XRayMCSM v1.2.19
+
+- 产品界面、日志、启动窗口、构建产物和项目文档统一使用 XRayMCSM。兼容旧的实例占位符、嵌入协议标识、Docker 配置和存量数据，不迁移或转码已有文件。
+
 # Changelog
 
 ## [Unreleased]

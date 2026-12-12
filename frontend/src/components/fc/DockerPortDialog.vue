@@ -33,13 +33,13 @@ const columns = computed<AntColumnsType[]>(() => [
     align: "center",
     dataIndex: "host",
     title: "主机端口",
-    placeholder: "eg: 8080 or {xraymc_port1}"
+    placeholder: "eg: 8080 or {xraymcsm_port1}"
   },
   {
     align: "center",
     dataIndex: "container",
     title: "容器端口",
-    placeholder: "eg: 25565 or {xraymc_port1}"
+    placeholder: "eg: 25565 or {xraymcsm_port1}"
   },
   {
     align: "center",
@@ -63,17 +63,17 @@ const emptyPortMapping: DockerPortMappingWithAutoAssign = {
   autoAssignHostPort: false
 };
 
-const hasXRayMCPort = (str: string) => String(str).match(/\{(?:xraymc|mcsm)_port(\d+)\}/i);
+const hasXRayMCSMPort = (str: string) => String(str).match(/\{(?:xraymcsm|xraymc|mcsm)_port(\d+)\}/i);
 
 const cleanupPort = (portValue: string, currentIndex: number) => {
-  const portMatch = hasXRayMCPort(portValue);
+  const portMatch = hasXRayMCSMPort(portValue);
   if (portMatch) {
     const port = parseInt(portMatch[1]);
     const isPortStillUsed = dataSource.value.some(
       (rec, idx) =>
         idx !== currentIndex &&
-        ((rec.autoAssignHostPort && hasXRayMCPort(rec.host)?.[1] === portMatch[1]) ||
-          (rec.autoAssignContainerPort && hasXRayMCPort(rec.container)?.[1] === portMatch[1]))
+        ((rec.autoAssignHostPort && hasXRayMCSMPort(rec.host)?.[1] === portMatch[1]) ||
+          (rec.autoAssignContainerPort && hasXRayMCSMPort(rec.container)?.[1] === portMatch[1]))
     );
     if (!isPortStillUsed) {
       usedPorts.value = usedPorts.value.filter((p) => p !== port);
@@ -120,11 +120,11 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
   const otherAutoAssignField = field === "host" ? "autoAssignContainerPort" : "autoAssignHostPort";
 
   if (record[autoAssignField]) {
-    const port = hasXRayMCPort(record[field]);
+    const port = hasXRayMCSMPort(record[field]);
     if (port) {
       const portNum = parseInt(port[1]);
       // check if other field is using the same port
-      const otherPort = hasXRayMCPort(record[otherField]);
+      const otherPort = hasXRayMCSMPort(record[otherField]);
       if (!otherPort || parseInt(otherPort[1]) !== portNum || !record[otherAutoAssignField]) {
         // if other field is not using the same port, or other field is not auto assign, then release the port
         usedPorts.value = usedPorts.value.filter((p) => p !== portNum);
@@ -135,7 +135,7 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
   } else {
     let portToUse: number;
 
-    const otherPort = hasXRayMCPort(record[otherField]);
+    const otherPort = hasXRayMCSMPort(record[otherField]);
     if (otherPort && record[otherAutoAssignField]) {
       // Use port from other field
       portToUse = parseInt(otherPort[1]);
@@ -144,7 +144,7 @@ const handleAutoAssignChange = (record: DockerPortMappingWithAutoAssign, field: 
       usedPorts.value.push(portToUse);
     }
 
-    record[field] = `{xraymc_port${portToUse}}`;
+    record[field] = `{xraymcsm_port${portToUse}}`;
     record[autoAssignField] = true;
   }
 };
@@ -176,15 +176,15 @@ onMounted(() => {
     props.data instanceof Array
       ? props.data.map((item) => ({
           ...item,
-          autoAssignHostPort: hasXRayMCPort(item.host) !== null,
-          autoAssignContainerPort: hasXRayMCPort(item.container) !== null
+          autoAssignHostPort: hasXRayMCSMPort(item.host) !== null,
+          autoAssignContainerPort: hasXRayMCSMPort(item.container) !== null
         }))
       : [];
 
   // Initialize used ports
   dataSource.value.forEach((record: DockerPortMappingWithAutoAssign) => {
     (["host", "container"] as const).forEach((key) => {
-      const match = hasXRayMCPort(record[key]);
+      const match = hasXRayMCSMPort(record[key]);
       if (match) {
         const portNum = parseInt(match[1]);
         if (!usedPorts.value.includes(portNum)) {
@@ -210,7 +210,7 @@ onMounted(() => {
   >
     <div class="dialog-overflow-container">
       <div style="font-size: 14px" class="text-gray-400 mb-4">
-        默认情况下，XRayMC 为每个实例按序分配 5 个端口。可填写 {xraymc_port1} 到 {xraymc_port5} 来引用对应端口。
+        默认情况下，XRayMCSM 为每个实例按序分配 5 个端口。可填写 {xraymcsm_port1} 到 {xraymcsm_port5} 来引用对应端口。
       </div>
       <div class="flex justify-end mb-20">
         <a-button @click="operation('add')">

@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>XRayMC</h1>
+  <h1>XRayMCSM</h1>
 
   <br />
   <br />
@@ -26,13 +26,15 @@
 
 ## What is this?
 
-**XRayMC** is a fast-deploying, distributed, multi-user web panel for managing **`Minecraft`**, **`Steam`**, and other game servers.
+[XRayMCSM builds](https://github.com/uxu2023259/XRayMCSM/releases) are published separately from upstream [MCSManager](https://github.com/MCSManager/MCSManager).
 
-XRayMC has gained popularity within the **`Minecraft`** and **`Steam`** gaming communities. It enables you to manage multiple physical or virtual servers from a single platform, and offers a **secure**, **reliable**, and **granular multi-user permission system**. The XRayMC Panel continues to support server administrators, operators, and independent developers, managing servers like **`Minecraft`**, **`Terraria`**, and other **`Steam`**-based games for them.
+**XRayMCSM** is a fast-deploying, distributed, multi-user web panel for managing **`Minecraft`**, **`Steam`**, and other game servers.
 
-XRayMC also supports server-hosting workflows used by **IDC service providers**. The current interface is provided in **Simplified Chinese**.
+XRayMCSM has gained popularity within the **`Minecraft`** and **`Steam`** gaming communities. It enables you to manage multiple physical or virtual servers from a single platform, and offers a **secure**, **reliable**, and **granular multi-user permission system**. The XRayMCSM Panel continues to support server administrators, operators, and independent developers, managing servers like **`Minecraft`**, **`Terraria`**, and other **`Steam`**-based games for them.
 
-> The download and installation URLs below are maintained by the upstream project and are not XRayMC-specific releases. Use this repository when building XRayMC from source.
+XRayMCSM also supports server-hosting workflows used by **IDC service providers**. The current interface is provided in **Simplified Chinese**.
+
+> The download and installation URLs below are maintained by the upstream project and are not XRayMCSM-specific releases. Use this repository when building XRayMCSM from source.
 
 <img width="1871" height="1342" alt="terminal" src="https://github.com/user-attachments/assets/7f6ed988-e402-4347-94ee-a0469f6658da" />
 
@@ -107,7 +109,7 @@ systemctl stop mcsm-{web,daemon}  # Stop panel
 
 **Linux Manual Installation**
 
-- If the one-click installation method doesn't work, you can install XRayMC manually by following the steps below:
+- If the one-click installation method doesn't work, you can install XRayMCSM manually by following the steps below:
 
 ```bash
 # Step 1: Navigate to the installation directory (create it if it doesn't exist)
@@ -151,7 +153,7 @@ http://<public IP>:23333/
 > The above steps do **not** register the panel as a system service.  
 > To keep it running in the background, you’ll need to use tools like **`screen`** or **`tmux`**.
 
-If you prefer to run XRayMC as a system service, please refer to the official documentation for setup instructions.
+If you prefer to run XRayMCSM as a system service, please refer to the official documentation for setup instructions.
 
 <br />
 
@@ -213,7 +215,7 @@ services:
     ports:
       - "24444:24444"
     environment:
-      - XRAYMC_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
+      - XRAYMCSM_DOCKER_WORKSPACE_PATH=<CHANGE_ME_TO_INSTALL_PATH>/daemon/data/InstanceData
     volumes:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
@@ -261,7 +263,7 @@ Before contributing code to this project, please make sure to review the followi
 
 We welcome all bug reports and feedback. Your contributions help us improve the project.
 
-If you encounter any issues, please report them via the [GitHub Issues](https://github.com/MCSManager/MCSManager/issues) page, and we’ll address them as soon as possible.
+If you encounter any issues, please report them via the [GitHub Issues](https://github.com/uxu2023259/XRayMCSM/issues) page, and we’ll address them as soon as possible.
 
 For serious **security vulnerabilities** that should not be disclosed publicly, please contact us directly at: **support@mcsmanager.com**
 
@@ -269,7 +271,7 @@ Once resolved, we will credit the discoverer in the relevant code or release not
 
 ### Acknowledgements
 
-Thanks to the following developers for making important contributions to the security testing of XRayMC!
+Thanks to the following developers for making important contributions to the security testing of XRayMCSM!
 
 > [@Cuo256](https://github.com/Cuo256), [@xiaosu](https://github.com/xiaosuawa), [@tianjiefeifei](https://github.com/tianjiefeifei)
 
@@ -313,7 +315,7 @@ See: [DEVELOPMENT.md](./DEVELOPMENT.md)
 
 ## Browser Compatibility
 
-XRayMC supports all major modern browsers, including:
+XRayMCSM supports all major modern browsers, including:
 
 - `Chrome`
 - `Firefox`
@@ -335,4 +337,4 @@ XRayMC supports all major modern browsers, including:
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-&copy; 2025 XRayMC. All rights reserved.
+&copy; 2025 XRayMCSM. All rights reserved.

@@ -33,7 +33,7 @@ export async function middleware(
       "Content-Type, Content-Length, Authorization, Accept, X-Requested-With, X-Request-Api-Key"
     );
   }
-  ctx.response.set("X-Powered-By", "XRayMC");
+  ctx.response.set("X-Powered-By", "XRayMCSM");
   ctx.response.set("X-Version", getVersion());
 
   // Serialize and display when sending Error class

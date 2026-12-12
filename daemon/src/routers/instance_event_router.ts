@@ -13,7 +13,7 @@ const LOG_FLUSH_INTERVAL_MS = 500;
 const LOG_WRITE_WAIT_TIMEOUT_MS = 5000;
 const MAX_FLUSH_ROUNDS = 8;
 const LOG_TRUNCATE_NOTICE =
-  "\n[XRAYMC] 输出过快，已丢弃部分旧日志，面板将继续保存最新日志。\n";
+  "\n[XRAYMCSM] 输出过快，已丢弃部分旧日志，面板将继续保存最新日志。\n";
 const LOG_WRITE_FAIL_NOTICE =
   "实例日志写入失败，已保留最新日志并将在后台重试，请检查磁盘空间和文件占用状态。";
 

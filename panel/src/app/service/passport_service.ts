@@ -89,7 +89,7 @@ export async function bind2FA(ctx: Koa.ParameterizedContext) {
   try {
     const secret = authenticator.generateSecret();
     const qrCode = await QRCode.toDataURL(
-      authenticator.keyuri(userName, "XRayMC Panel", secret)
+      authenticator.keyuri(userName, "XRayMCSM Panel", secret)
     );
     userSystem.edit(user.uuid, { secret, open2FA: false });
     return qrCode;

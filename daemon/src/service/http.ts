@@ -35,7 +35,7 @@ export function initKoa() {
       "Content-Type, Cookie, Accept-Encoding, User-Agent, Host, Referer, " +
         "X-Requested-With, Accept, Accept-Language, Cache-Control, Connection"
     );
-    ctx.response.set("X-Power-by", "XRayMC");
+    ctx.response.set("X-Power-by", "XRayMCSM");
   });
 
   if (config.prefix != "") {

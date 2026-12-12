@@ -27,6 +27,13 @@ describe("isAppMode", () => {
     expect(isAppMode()).toBe(true);
   });
 
+  it.each(["__xraymcsm_app", "__xraymc_app", "__mcsmanager_app"])("accepts desktop marker %s", key => {
+    const win = stubWindow("?"+key+"=1");
+    expect(isAppMode()).toBe(true);
+    expect(win.__XRAYMCSM_IS_APP__).toBe(true);
+    expect(win.__XRAYMC_IS_APP__).toBe(true);
+  });
+
   it("ignores other marker values", () => {
     stubWindow("?__mcsmanager_app=0");
     expect(isAppMode()).toBe(false);

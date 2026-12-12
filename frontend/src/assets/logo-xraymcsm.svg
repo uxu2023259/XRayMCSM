@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="204" height="48" viewBox="0 0 204 48" role="img" aria-labelledby="title description">
-  <title id="title">XRayMC</title>
-  <desc id="description">A simple server rack emblem and XRayMC wordmark.</desc>
+  <title id="title">XRayMCSM</title>
+  <desc id="description">A simple server rack emblem and XRayMCSM wordmark.</desc>
 
   <g stroke-linejoin="miter">
     <rect x="2.5" y="2.5" width="43" height="43" fill="#e9e7de" stroke="#263f56" stroke-width="2" />
@@ -18,5 +18,5 @@
   </g>
 
   <path d="M55.5 8v32" stroke="#a5adb0" stroke-width="1" />
-  <text x="65" y="34" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="0.1"><tspan fill="#263f56">XRay</tspan><tspan fill="#3d7f80">MC</tspan></text>
+  <text x="65" y="34" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="0.1"><tspan fill="#263f56">XRay</tspan><tspan fill="#3d7f80">MCSM</tspan></text>
 </svg>

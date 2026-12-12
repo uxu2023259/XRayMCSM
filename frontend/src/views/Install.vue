@@ -56,7 +56,7 @@ const toOverview = () => {
       <template #body>
         <a-typography>
           <a-typography-title :level="3">
-            {{ "欢迎使用 XRayMC 管理面板" }}
+            {{ "欢迎使用 XRayMCSM 管理面板" }}
           </a-typography-title>
           <a-typography-paragraph>
             <a-typography-text>

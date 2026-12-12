@@ -248,7 +248,7 @@ onUnmounted(() => {
                   <a-form-item>
                     <a-typography-title :level="5">面板标识</a-typography-title>
                     <a-typography-paragraph type="secondary">
-                      {{ "此 ID 是 XRayMC 的唯一标识，用于区分不同的面板，所有由 XRayMC 提供的在线服务都将以此 ID 区分用户。" }}
+                      {{ "此 ID 是 XRayMCSM 的唯一标识，用于区分不同的面板，所有由 XRayMCSM 提供的在线服务都将以此 ID 区分用户。" }}
                       <br />
                       <span v-if="formData.panelId">
                         {{ "请勿随意修改，如果与其他面板冲突，可能会导致服务无法正常使用。" }}
@@ -642,7 +642,7 @@ onUnmounted(() => {
           <template #about>
             <div class="content-box" :style="{ maxHeight: isPhone ? undefined : card.height }">
               <a-typography-paragraph class="about-text">
-                {{ "XRayMC服务器管理面板 修改 MCSM\nby uxu" }}
+                {{ "XRayMCSM 服务器管理面板\n基于 MCSManager，由 uxu 维护" }}
               </a-typography-paragraph>
             </div>
           </template>
@@ -654,7 +654,7 @@ onUnmounted(() => {
               </a-typography-title>
               <a-typography-paragraph>
                 <p>
-                  {{ "XRayMC 管理面板的进步离不开贡献者们与赞助者们的无私奉献。" }}
+                  {{ "XRayMCSM 管理面板的进步离不开贡献者们与赞助者们的无私奉献。" }}
                 </p>
               </a-typography-paragraph>
             </div>

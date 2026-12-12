@@ -178,9 +178,9 @@ defineExpose({
     <div>
       <a-typography-paragraph>
         <a-typography-text type="secondary">
-          {{ "在 XRayMC 中选择并安装一个你需要的 Java 版本，仅适用于在没有使用 Docker 容器的情况下生效。" }}
+          {{ "在 XRayMCSM 中选择并安装一个你需要的 Java 版本，仅适用于在没有使用 Docker 容器的情况下生效。" }}
           <br />
-          {{ "完成配置后，将会使用 <mcsm_java> 来替代原本的 java应用命令。".replace("<xraymc_java>", "{xraymc_java}") }}
+          {{ "完成配置后，将用 {xraymcsm_java} 替代原来的 Java 启动命令。" }}
         </a-typography-text>
       </a-typography-paragraph>
 

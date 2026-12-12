@@ -4,7 +4,7 @@ export const DAEMON_INDEX_HTML = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>XRayMC 守护进程</title>
+    <title>XRayMCSM 守护进程</title>
     <style>
       body {
         margin: 0;
@@ -70,10 +70,10 @@ export const DAEMON_INDEX_HTML = `<!doctype html>
   </head>
   <body>
     <main>
-      <header>XRayMC 守护进程</header>
+      <header>XRayMCSM 守护进程</header>
       <section>
         <h1>守护进程正在运行</h1>
-        <p>当前端口运行着 XRayMC 守护进程。请从管理面板添加节点并使用访问令牌连接。</p>
+        <p>当前端口运行着 XRayMCSM 守护进程。请从管理面板添加节点并使用访问令牌连接。</p>
         <p>如果此端口经过反向代理或网络映射，请确认 WebSocket 连接可以正常通过。</p>
         <div class="protocol">连接协议：WebSocket</div>
         <p>连接方式请参阅：<a href="https://docs.mcsmanager.com/advanced/distributed.html#daemon-key" target="_blank" rel="noopener noreferrer">节点连接文档</a></p>

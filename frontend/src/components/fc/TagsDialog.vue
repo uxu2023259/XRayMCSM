@@ -84,7 +84,7 @@ defineExpose({ openDialog });
         <div class="flex direction-column">
           <a-typography-paragraph>
             <a-typography-text type="secondary">
-              {{ "实例拥有标签之后，XRayMC 在显示这些实例时，将自动按照标签名字对实例进行分类供用户筛选，标签名字支持任何语言。" }}
+              {{ "实例拥有标签之后，XRayMCSM 在显示这些实例时，将自动按照标签名字对实例进行分类供用户筛选，标签名字支持任何语言。" }}
             </a-typography-text>
           </a-typography-paragraph>
           <div>

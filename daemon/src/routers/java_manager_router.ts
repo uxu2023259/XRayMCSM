@@ -98,7 +98,7 @@ routerApp.on("java_manager/using", async (ctx, data) => {
     if (!instance) throw new Error("找不到目标实例!");
 
     const startCommandList = commandStringToArray(instance.config.startCommand);
-    startCommandList[0] = "{xraymc_java}";
+    startCommandList[0] = "{xraymcsm_java}";
     instance.parameters({
       java: {
         id: data.id

@@ -1,4 +1,4 @@
-name: Release Build
+name: Build XRayMCSM releases
 
 on:
   push:
@@ -57,15 +57,15 @@ jobs:
 
       - name: Create archive
         run: |
-          mv dist_linux/ mcsmanager/
-          tar czf mcsmanager_linux_release.tar.gz mcsmanager/
-          tar --exclude='mcsmanager/daemon' --exclude='mcsmanager/start-daemon.sh' -czf mcsmanager_linux_web_only_release.tar.gz mcsmanager/
-          tar --exclude='mcsmanager/web' --exclude='mcsmanager/start-web.sh' -czf mcsmanager_linux_daemon_only_release.tar.gz mcsmanager/
-          rm -rf mcsmanager/
-          mv dist_windows/ mcsmanager/
-          zip -r mcsmanager_windows_release.zip mcsmanager/
-          zip -r mcsmanager_windows_web_only_release.zip mcsmanager/ -x "mcsmanager/daemon/*"
-          zip -r mcsmanager_windows_daemon_only_release.zip mcsmanager/ -x "mcsmanager/web/*"
+          mv dist_linux/ XRayMCSM/
+          tar czf XRayMCSM_linux_release.tar.gz XRayMCSM/
+          tar --exclude='XRayMCSM/daemon' --exclude='XRayMCSM/start-daemon.sh' -czf XRayMCSM_linux_web_only_release.tar.gz XRayMCSM/
+          tar --exclude='XRayMCSM/web' --exclude='XRayMCSM/start-web.sh' -czf XRayMCSM_linux_daemon_only_release.tar.gz XRayMCSM/
+          rm -rf XRayMCSM/
+          mv dist_windows/ XRayMCSM/
+          zip -r XRayMCSM_windows_release.zip XRayMCSM/
+          zip -r XRayMCSM_windows_web_only_release.zip XRayMCSM/ -x "XRayMCSM/daemon/*"
+          zip -r XRayMCSM_windows_daemon_only_release.zip XRayMCSM/ -x "XRayMCSM/web/*"
 
       - name: Upload assets to release
         uses: softprops/action-gh-release@v2
@@ -73,9 +73,9 @@ jobs:
           token: ${{ github.token }}
           fail_on_unmatched_files: true
           files: |
-            mcsmanager_windows_release.zip
-            mcsmanager_windows_web_only_release.zip
-            mcsmanager_windows_daemon_only_release.zip
-            mcsmanager_linux_release.tar.gz
-            mcsmanager_linux_web_only_release.tar.gz
-            mcsmanager_linux_daemon_only_release.tar.gz
+            XRayMCSM_windows_release.zip
+            XRayMCSM_windows_web_only_release.zip
+            XRayMCSM_windows_daemon_only_release.zip
+            XRayMCSM_linux_release.tar.gz
+            XRayMCSM_linux_web_only_release.tar.gz
+            XRayMCSM_linux_daemon_only_release.tar.gz

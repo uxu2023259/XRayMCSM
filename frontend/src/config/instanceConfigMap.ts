@@ -86,7 +86,7 @@ export const configData: {
         "update-folder": "插件更新文件夹，放进新版本插件的文件夹名字，这个文件夹会在服务器重新启动时自动更新插件",
         "plugin-profiling": "允许使用命令 /timings。用于测量插件为事件所花费的时间",
         "connection-throttle": "客户端在最近一次连接尝试后，在允许再次连接之前的间隔",
-        "query-plugins": "在 XRayMC 内置控制台查询时，服务器是否返回插件列表",
+        "query-plugins": "在 XRayMCSM 内置控制台查询时，服务器是否返回插件列表",
         "deprecated-verbose": "当插件注册已弃用事件时，服务器是否显示警告",
         "shutdown-message": "服务器关闭后游戏客户端提示的信息",
         "minimum-api": "防止加载具有不兼容 API 的插件",

@@ -1,8 +1,8 @@
 {
-  "name": "xraymc-panel",
+  "name": "xraymcsm-panel",
   "version": "10.21.6",
   "daemonVersion": "4.19.4",
-  "description": "Provide XRayMC with the ability to connect and control all daemons, and provide API services for the front end.",
+  "description": "Provide XRayMCSM with the ability to connect and control all daemons, and provide API services for the front end.",
   "scripts": {
     "dev": "nodemon --watch src --ext ts,js --exec \"npm run build && node --enable-source-maps production/app.js\"",
     "build": "webpack --config webpack.config.js",
